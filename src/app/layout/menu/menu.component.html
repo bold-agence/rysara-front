@@ -1,0 +1,52 @@
+<div class="menu__main">
+  <nav
+    class="menu__nav"
+    id="menuNav"
+    i18n-aria-label="@@layout.menu.navLabel"
+    aria-label="Menu principal"
+  >
+    @for (item of items; track $index) {
+      <a
+        [routerLink]="item.key | routePath"
+        [fragment]="item.fragment"
+        [attr.aria-current]="isCurrent(item) ? 'page' : null"
+        ><span [style.transition-delay]="transitionDelay($index)">{{ item.label }}</span></a
+      >
+    }
+  </nav>
+  <div class="menu__small label">
+    <a [routerLink]="'contact' | routePath" class="link" i18n="@@layout.menu.contact">Contact</a>
+    <a
+      [href]="contact.mapsUrl"
+      target="_blank"
+      rel="noopener"
+      class="link"
+      i18n="@@layout.menu.location"
+      >Emplacement</a
+    >
+    <span class="menu__lang"
+      ><a
+        [href]="languageLinks()[0].href"
+        [class.on]="languageLinks()[0].current"
+        [attr.aria-current]="languageLinks()[0].current ? 'true' : null"
+        [attr.lang]="languageLinks()[0].current ? null : 'fr'"
+        [attr.hreflang]="languageLinks()[0].current ? null : 'fr'"
+        >FR</a
+      >
+      /
+      <a
+        [href]="languageLinks()[1].href"
+        [class.on]="languageLinks()[1].current"
+        [attr.aria-current]="languageLinks()[1].current ? 'true' : null"
+        [attr.lang]="languageLinks()[1].current ? null : 'en'"
+        [attr.hreflang]="languageLinks()[1].current ? null : 'en'"
+        >EN</a
+      ></span
+    >
+  </div>
+  <div class="menu__social label">
+    @for (social of socialLinks; track social.href) {
+      <a [href]="social.href" target="_blank" rel="noopener">{{ social.label }}</a>
+    }
+  </div>
+</div>

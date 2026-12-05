@@ -1,0 +1,124 @@
+<!-- Fond du panneau : masqué par rysara.css (display:none), gardé pour suivre le template. -->
+<div class="booking-backdrop" id="bookBackdrop" aria-hidden="true"></div>
+<aside
+  class="booking"
+  id="book"
+  data-lenis-prevent
+  i18n-aria-label="@@layout.booking.label"
+  aria-label="Réserver un séjour"
+  [attr.aria-hidden]="!overlay.bookingOpen()"
+  [inert]="!overlay.bookingOpen()"
+>
+  <div
+    class="bk-cats"
+    id="bkCats"
+    role="tablist"
+    i18n-aria-label="@@layout.booking.typeLabel"
+    aria-label="Type d'hébergement"
+  >
+    @for (category of categories; track category.key) {
+      <button
+        type="button"
+        class="bk-cat"
+        [class.on]="activeCategory() === category.key"
+        role="tab"
+        [attr.aria-selected]="activeCategory() === category.key"
+        (mouseenter)="activeCategory.set(category.key)"
+        (focus)="activeCategory.set(category.key)"
+        (click)="choose(category.key)"
+      >
+        <img decoding="async" [src]="category.image" alt="" /><span>{{ category.label }}</span
+        ><small>{{ category.unit }}</small>
+      </button>
+    }
+  </div>
+  <!-- Liste des hébergements de la catégorie : remplie avec les données de l'API. -->
+  <div class="bk-rooms" id="bkRooms"></div>
+  <div class="bk-form">
+    <form id="bookForm" novalidate (submit)="$event.preventDefault()">
+      <fieldset class="book">
+        <legend i18n="@@common.book">Réserver</legend>
+        <div class="book__grid">
+          <button
+            type="button"
+            class="f f--date"
+            id="bkInBtn"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="bkCal"
+          >
+            <span class="f__lbl" i18n="@@layout.booking.checkIn">Arrivée</span
+            ><span class="f__val is-empty" id="bkInVal" i18n="@@layout.booking.choose"
+              >Choisir</span
+            >
+          </button>
+          <button
+            type="button"
+            class="f f--date"
+            id="bkOutBtn"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="bkCal"
+          >
+            <span class="f__lbl" i18n="@@layout.booking.checkOut">Départ</span
+            ><span class="f__val is-empty" id="bkOutVal" i18n="@@layout.booking.choose"
+              >Choisir</span
+            >
+          </button>
+          <input type="hidden" id="bkIn" /><input type="hidden" id="bkOut" />
+          <div
+            class="cal cal--dark"
+            id="bkCal"
+            role="dialog"
+            i18n-aria-label="@@layout.booking.datesLabel"
+            aria-label="Dates du séjour"
+            hidden
+          ></div>
+          <div class="f">
+            <label for="bkAd" i18n="@@layout.booking.adults">Adultes</label
+            ><select id="bkAd">
+              <option>1</option>
+              <option selected>2</option>
+              <option>3</option>
+              <option>4</option>
+            </select>
+          </div>
+          <div class="f">
+            <label for="bkCh" i18n="@@layout.booking.children">Enfants</label
+            ><select id="bkCh">
+              <option selected>0</option>
+              <option>1</option>
+              <option>2</option>
+            </select>
+          </div>
+          <div class="f full">
+            <label for="bkType" i18n="@@layout.booking.typeLabel">Type d'hébergement</label
+            ><select id="bkType" [value]="selectedType()" (change)="onTypeChange($event)">
+              <option value="" i18n="@@layout.booking.allTypes">Tous les types</option>
+              @for (category of categories; track category.key) {
+                <option [value]="category.key">{{ category.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="f full">
+            <label for="bkRoom" i18n="@@layout.booking.category">Catégorie</label
+            ><select id="bkRoom" disabled>
+              <option value="">
+                <ng-container i18n="@@layout.booking.chooseTypeFirst"
+                  >Choisissez d'abord un type</ng-container
+                >
+              </option>
+            </select>
+          </div>
+          <button type="submit" class="label">
+            <ng-container i18n="@@layout.booking.submit">Vérifier les disponibilités</ng-container>
+          </button>
+          <p class="book__msg" id="bookMsg" role="status"></p>
+        </div>
+      </fieldset>
+    </form>
+    <p class="booking__note" i18n="@@layout.booking.question">
+      Une question ? <a [href]="phone.href">{{ phone.display }}</a>
+    </p>
+  </div>
+</aside>

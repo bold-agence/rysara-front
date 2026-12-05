@@ -1,0 +1,62 @@
+/* back-to-top : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+@media (max-width: 900px) {
+  :host-context(.page-resa) {
+    bottom: calc(68px + 18px + env(safe-area-inset-bottom, 0px));
+  }
+}
+:host {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: calc(52px + 18px + env(safe-area-inset-bottom, 0px));
+  z-index: 41;
+  width: 46px;
+  height: 46px;
+  background: var(--black);
+  color: var(--white);
+  border: 1px solid #ffffff26;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.5s var(--slow),
+    transform 0.5s var(--slow),
+    visibility 0s 0.5s,
+    background 0.35s,
+    color 0.35s;
+}
+:host {
+  translate: 0 calc(var(--lift, 0px) * -1);
+}
+:host(.show) {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.5s var(--slow),
+    transform 0.5s var(--slow),
+    background 0.35s,
+    color 0.35s;
+}
+:host(:hover) {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--black);
+}
+:host svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  transition: transform 0.4s var(--slow);
+}
+:host(:hover) svg {
+  transform: translateY(-3px);
+}
+:host-context(.menu-open),
+:host-context(.book-open) {
+  opacity: 0;
+  visibility: hidden;
+}

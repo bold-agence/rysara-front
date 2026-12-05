@@ -23,14 +23,64 @@ npm install
 
 | Commande                         | Rôle                                                               |
 | -------------------------------- | ------------------------------------------------------------------ |
-| `npm start`                      | Serveur de développement sur `http://localhost:4200`               |
+| `npm start`                      | Serveur de développement sur `http://localhost:4200` (français)    |
+| `npm run start:en`               | Serveur de développement en anglais                                |
+| `npm run extract-i18n`           | Extrait les textes à traduire dans `src/locale/messages.json`      |
 | `npm run build`                  | Construction de production (navigateur + serveur SSR) dans `dist/` |
 | `npm run serve:ssr:rysara-front` | Lance le serveur SSR construit (`dist/rysara-front/server/`)       |
 | `npm test`                       | Tests unitaires (Vitest)                                           |
-| `npm run lint`                   | ESLint sur `src/` (TypeScript et templates HTML)                   |
+| `npm run lint`                   | ESLint sur `src/` et `e2e/` (TypeScript et templates HTML)         |
 | `npm run format`                 | Met en forme tout le projet avec Prettier                          |
 | `npm run format:check`           | Vérifie la mise en forme sans rien modifier                        |
 | `npm run check:secrets`          | Cherche des secrets dans tout le dépôt (secretlint)                |
+| `npm run visual:reference`       | Captures de référence du template (Playwright)                     |
+| `npm run visual`                 | Construit le site et compare ses captures au template              |
+
+## Traduction
+
+Le français est servi à la racine (`/`), l'anglais sous `/en/`. Chaque langue est une construction
+séparée (`@angular/localize`) ; les adresses finissent par une barre (`/notre-hotel/`).
+
+- Textes marqués avec un identifiant fixe : `i18n="@@layout.menu.contact"` dans les templates,
+  `` $localize`:@@home.draft.pageTitle:…` `` dans le code.
+- Traductions anglaises : `src/locale/messages.en.json`. Après l'ajout d'un texte, lancer
+  `npm run extract-i18n`, puis reporter le nouvel identifiant dans `messages.en.json`.
+- La construction échoue s'il manque une traduction ou si un identifiant est en double.
+- Adresses des pages dans chaque langue : `ROUTE_PATHS` (`src/app/core/i18n/route-paths.ts`). Dans
+  les templates : `[routerLink]="'ourHotel' | routePath"`.
+- Coordonnées de l'hôtel et liens externes : un seul fichier,
+  `src/app/core/constants/hotel.constants.ts`.
+
+## Styles et polices
+
+- `src/styles/rysara.css` : la feuille du template, sans réécriture. Les règles d'un composant
+  partent dans son `.css` (sélecteur d'hôte `:host`, classes de `<body>` avec `:host-context(…)`,
+  jamais `::ng-deep`). Le fichier est exclu de Prettier pour rester comparable au template.
+- `src/styles/additions.css` : ce que le template n'avait pas (lien « Aller au contenu », texte
+  réservé aux lecteurs d'écran).
+- `node scripts/css-inventory.mjs [--out rapport.md]` classe chaque règle du template (déplacée,
+  globale, à traiter, morte) et échoue si le CSS du site ne correspond pas à ce classement.
+- Polices : fichiers woff2 dans `public/assets/fonts/`, extraits du CSS du template par
+  `node scripts/extract-fonts.mjs` (licences OFL copiées à côté).
+
+## Captures (comparaison avec le template)
+
+Playwright compare le site au template servi en local, en trois tailles (375, 768 et 1440 px) et
+dans plusieurs états (en-tête en haut de page et noir, menu ouvert, panneau ouvert, pied de page…).
+
+1. `npm run visual:reference` : captures du template (`../rysara-template`, ou le dossier indiqué
+   par `RYSARA_TEMPLATE_DIR`) ;
+2. `npm run visual` : construit le site, le lance (`NG_ALLOWED_HOSTS=localhost`) et compare.
+
+Les captures et rapports (`e2e/visual/__screenshots__/`, `playwright-report/`, `test-results/`) ne
+sont pas suivis par git. Le navigateur utilisé est le Chrome installé sur la machine
+(`PLAYWRIGHT_CHANNEL` pour en choisir un autre, par exemple `chromium` après
+`npx playwright install chromium`).
+
+## Pages provisoires
+
+L'accueil (`src/app/pages/home/`) et la page 404 (`src/app/pages/not-found/`) sont provisoires :
+elles servent à tester la mise en page et seront remplacées par les vraies pages.
 
 ## Protection contre les secrets
 

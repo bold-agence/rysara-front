@@ -1,0 +1,27 @@
+/* reserve-bar : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(52px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--black);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+  border-top: 1px solid var(--line-dark);
+  transition:
+    background 0.4s,
+    color 0.4s;
+}
+:host(:hover) {
+  background: var(--white);
+  color: var(--black);
+}
+:host-context(.page-resa) {
+  display: none;
+}

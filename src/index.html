@@ -1,11 +1,46 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>RysaraFront</title>
+    <title>Rysara Hôtel Dakar</title>
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Fond noir et page masquée jusqu'au chargement de rysara.css (pas de flash blanc). -->
+    <style>
+      html {
+        background: #000;
+      }
+      body {
+        visibility: hidden;
+      }
+    </style>
+    <!-- Sans JavaScript, l'écran de chargement ne se lèverait jamais : on le retire. -->
+    <noscript>
+      <style>
+        .loader {
+          display: none;
+        }
+        body.loading {
+          overflow: visible;
+        }
+      </style>
+    </noscript>
+    <link rel="preload" href="/assets/logo-blanc.svg" as="image" />
+    <link
+      rel="preload"
+      href="/assets/fonts/bodoni-moda.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/jost-500.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href="/assets/favicon.png" />
   </head>
   <body>
     <ry-root></ry-root>

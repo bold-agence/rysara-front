@@ -1,0 +1,96 @@
+/* custom-cursor : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  display: contents;
+}
+
+.cur,
+.cur-lbl,
+.cur-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  will-change: transform;
+}
+.cur,
+.cur-dot {
+  mix-blend-mode: difference;
+}
+.cur,
+.cur-lbl {
+  width: 0;
+  height: 0;
+}
+.cur__ring {
+  position: absolute;
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  transform: scale(0.45);
+  transition:
+    transform 0.5s var(--slow),
+    background-color 0.35s,
+    opacity 0.3s;
+}
+.cur-lbl span {
+  position: absolute;
+  left: -46px;
+  top: -46px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--black);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: scale(0);
+  transition: transform 0.5s var(--slow);
+}
+.cur-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+}
+:host-context(.has-cur) .cur,
+:host-context(.has-cur) .cur-lbl,
+:host-context(.has-cur) .cur-dot {
+  opacity: 1;
+}
+.cur.is-link .cur__ring {
+  transform: scale(0.75);
+}
+.cur.is-label .cur__ring {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.cur-lbl.is-label span {
+  transform: scale(1);
+}
+.cur.is-down .cur__ring {
+  transform: scale(0.35);
+}
+.cur.is-link.is-down .cur__ring {
+  transform: scale(0.6);
+}
+.cur-lbl.is-label.is-down span {
+  transform: scale(0.9);
+}
+:host-context(.has-cur) .cur-dot.is-label {
+  opacity: 0;
+}
+:host-context(.has-cur) .is-off {
+  opacity: 0;
+}

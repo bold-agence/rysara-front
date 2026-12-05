@@ -1,0 +1,9 @@
+@if (enabled()) {
+  <div #ring class="cur" [class]="stateClasses()" aria-hidden="true">
+    <span class="cur__ring"></span>
+  </div>
+  <div #badge class="cur-lbl" [class]="stateClasses()" aria-hidden="true">
+    <span>{{ label() }}</span>
+  </div>
+  <div #dot class="cur-dot" [class]="stateClasses()" aria-hidden="true"></div>
+}

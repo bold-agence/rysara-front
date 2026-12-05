@@ -1,0 +1,65 @@
+/**
+ * Comparaison visuelle (Playwright) entre le template de référence et le site Angular.
+ *
+ * - Le template est servi en lecture seule par e2e/support/static-server.mjs (port 5500) ;
+ *   son dossier est ../rysara-template, ou la variable RYSARA_TEMPLATE_DIR.
+ * - Le site est la construction SSR (dist/) lancée sur le port 4000 : `npm run build` d'abord.
+ * - Chaque capture existe en 3 tailles d'écran. `npm run visual:reference` photographie le template
+ *   (références, non versionnées) ; `npm run visual` photographie le site et le compare.
+ * - Navigateur : le Chrome installé sur la machine (aucun téléchargement), ou PLAYWRIGHT_CHANNEL.
+ */
+import { defineConfig } from '@playwright/test';
+import { Source, VIEWPORTS, ViewportName } from './e2e/support/viewports';
+
+const TEMPLATE_DIR = process.env['RYSARA_TEMPLATE_DIR'] ?? '../rysara-template';
+const BASE_URLS: Record<Source, string> = {
+  template: 'http://localhost:5500',
+  site: 'http://localhost:4000',
+};
+
+const SOURCES: Source[] = ['template', 'site'];
+const VIEWPORT_NAMES = Object.keys(VIEWPORTS) as ViewportName[];
+
+export default defineConfig({
+  testDir: './e2e',
+  // Même nom de fichier pour le template et le site : la capture du site est comparée à celle du template.
+  snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
+  workers: 2,
+  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  expect: {
+    toHaveScreenshot: {
+      // Écart toléré : 0,5 % des pixels, avec une petite marge de couleur (lissage des polices).
+      maxDiffPixelRatio: 0.005,
+      threshold: 0.2,
+      animations: 'disabled',
+      caret: 'hide',
+    },
+  },
+  use: {
+    channel: process.env['PLAYWRIGHT_CHANNEL'] ?? 'chrome',
+    // Mouvements réduits : ni Lenis, ni curseur, ni attente au chargement, des deux côtés.
+    reducedMotion: 'reduce',
+    locale: 'fr-FR',
+    timezoneId: 'Africa/Dakar',
+  },
+  projects: SOURCES.flatMap((source) =>
+    VIEWPORT_NAMES.map((viewport) => ({
+      name: `${source}-${viewport}`,
+      metadata: { source, viewport },
+      use: { baseURL: BASE_URLS[source], viewport: VIEWPORTS[viewport] },
+    })),
+  ),
+  webServer: [
+    {
+      command: `node e2e/support/static-server.mjs "${TEMPLATE_DIR}" 5500`,
+      url: `${BASE_URLS.template}/`,
+      reuseExistingServer: true,
+    },
+    {
+      command: 'node dist/rysara-front/server/server.mjs',
+      url: `${BASE_URLS.site}/`,
+      reuseExistingServer: false,
+      env: { PORT: '4000', NG_ALLOWED_HOSTS: 'localhost' },
+    },
+  ],
+});
