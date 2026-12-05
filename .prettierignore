@@ -1,0 +1,10 @@
+# Feuille du template, gardée dans sa forme pour la comparer au template
+src/styles/rysara.css
+
+# Sorties générées
+/dist/
+/coverage/
+/test-results/
+/playwright-report/
+/e2e/visual/__screenshots__/
+src/locale/messages.json

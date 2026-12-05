@@ -1,0 +1,17 @@
+<!-- Recréé à chaque changement de page : l'icône et le logo rejouent leur animation. -->
+@for (cycle of [transition.cycle()]; track cycle) {
+  <div class="loader__inner">
+    <img decoding="async" class="loader__icon" src="/assets/icone-clair.svg" alt="" />
+    <img
+      decoding="async"
+      class="logo-open"
+      id="loaderLogo"
+      src="/assets/logo-blanc.svg"
+      alt=""
+      [class.is-open]="transition.logoOpen()"
+    />
+    <span class="loader__line"
+      ><i id="loaderLine" [style.transform]="transition.lineDrawn() ? 'scaleX(1)' : null"></i
+    ></span>
+  </div>
+}

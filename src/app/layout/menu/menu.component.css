@@ -1,0 +1,159 @@
+/* menu : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  color: var(--white);
+  z-index: 45;
+  display: grid;
+  grid-template-columns: 1fr;
+  padding-top: calc(var(--h-header) + env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 0.9s var(--ease),
+    visibility 0s 0.9s;
+}
+:host-context(.menu-open) {
+  clip-path: inset(0);
+  visibility: visible;
+  transition:
+    clip-path 0.9s var(--ease),
+    visibility 0s;
+}
+.menu__main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 48px;
+  padding: 56px var(--pad);
+  text-align: center;
+  overflow: hidden;
+  min-height: calc(100svh - var(--h-header));
+}
+.menu__nav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 46px;
+  max-width: 900px;
+}
+.menu__nav a {
+  display: block;
+  overflow: hidden;
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  text-transform: uppercase;
+  font-size: clamp(26px, 2.9vw, 42px);
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+.menu__nav a span {
+  display: inline-block;
+  transform: translateY(110%);
+  transition:
+    transform 1s var(--ease),
+    opacity 0.45s var(--slow);
+}
+:host-context(.menu-open) .menu__nav a span {
+  transform: none;
+}
+.menu__nav:hover a span {
+  opacity: 0.32;
+}
+.menu__nav a:hover span,
+.menu__nav a:focus-visible span {
+  opacity: 1;
+}
+.menu__nav a[aria-current='page'] span {
+  font-style: italic;
+}
+.menu__small,
+.menu__social {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 44px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.7s var(--slow),
+    transform 0.7s var(--slow);
+}
+.menu__social {
+  gap: 12px 28px;
+  color: var(--grey-dark);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+}
+:host-context(.menu-open) .menu__small {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.7s;
+}
+:host-context(.menu-open) .menu__social {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.8s;
+}
+.menu__small a,
+.menu__social a {
+  transition: color 0.3s;
+}
+.menu__lang {
+  display: none;
+}
+.menu__lang a {
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+.menu__lang a.on {
+  opacity: 1;
+}
+.menu__social a:hover {
+  color: var(--white);
+}
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: 1fr;
+  }
+  .menu__main {
+    padding-block: 48px 110px;
+    gap: 36px;
+  }
+  .menu__nav {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .menu__lang {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    flex-basis: 100%;
+    justify-content: center;
+    margin-top: 6px;
+    color: var(--grey-dark);
+  }
+  .menu__lang a {
+    color: var(--white);
+  }
+}

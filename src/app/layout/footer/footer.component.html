@@ -1,0 +1,144 @@
+<img
+  decoding="async"
+  class="watermark watermark--footer"
+  src="/assets/icone-clair.svg"
+  alt=""
+  aria-hidden="true"
+/>
+<div class="footer__pay">
+  <h4 class="label" i18n="@@layout.footer.payment">Paiement sur place</h4>
+  <ul>
+    <li>
+      <img
+        decoding="async"
+        src="/assets/paiement/wave.webp"
+        alt=""
+        width="44"
+        height="44"
+        loading="lazy"
+      /><span>Wave</span>
+    </li>
+    <li>
+      <img
+        decoding="async"
+        src="/assets/paiement/maxit.webp"
+        alt=""
+        width="44"
+        height="44"
+        loading="lazy"
+      /><span>Max it</span>
+    </li>
+    <li>
+      <img
+        decoding="async"
+        src="/assets/paiement/carte.svg"
+        alt=""
+        width="44"
+        height="44"
+        loading="lazy"
+      /><span i18n="@@layout.footer.card">Carte bancaire</span>
+    </li>
+    <li>
+      <img
+        decoding="async"
+        src="/assets/paiement/especes.webp"
+        alt=""
+        width="44"
+        height="44"
+        loading="lazy"
+      /><span i18n="@@layout.footer.cash">Espèces</span>
+    </li>
+  </ul>
+</div>
+<div class="footer__top">
+  <div>
+    <div class="footer__logo">
+      <img
+        decoding="async"
+        src="/assets/logo-blanc.svg"
+        i18n-alt="@@common.hotelName"
+        alt="Rysara Hôtel"
+      />
+    </div>
+    <p>{{ contact.address }}</p>
+    <p>
+      <a [href]="contact.phone.href">{{ contact.phone.display }}</a>
+    </p>
+    <p>
+      <a [href]="contact.email.href">{{ contact.email.display }}</a>
+    </p>
+  </div>
+  <div>
+    <h4 class="label" i18n="@@layout.footer.hotel">L'hôtel</h4>
+    <ul>
+      <li>
+        <a [routerLink]="'accommodations' | routePath" i18n="@@layout.footer.accommodations"
+          >Nos hébergements</a
+        >
+      </li>
+      <li>
+        <a [routerLink]="'restaurant' | routePath" i18n="@@layout.footer.restaurant"
+          >Restaurant & Bar</a
+        >
+      </li>
+      <li>
+        <a [routerLink]="'events' | routePath" i18n="@@layout.footer.events"
+          >Séminaires & Événements</a
+        >
+      </li>
+    </ul>
+  </div>
+  <div>
+    <h4 class="label" i18n="@@layout.footer.about">À propos</h4>
+    <ul>
+      <li>
+        <a [routerLink]="'ourHotel' | routePath" fragment="histoire" i18n="@@layout.footer.story"
+          >Notre histoire</a
+        >
+      </li>
+      <li>
+        <a [routerLink]="'ourHotel' | routePath" fragment="valeurs" i18n="@@layout.footer.values"
+          >Nos valeurs</a
+        >
+      </li>
+      <li>
+        <a [routerLink]="'ourHotel' | routePath" fragment="bienvenue" i18n="@@layout.footer.team"
+          >Notre équipe</a
+        >
+      </li>
+      <li>
+        <a [routerLink]="'contact' | routePath" i18n="@@layout.footer.contact">Contact</a>
+      </li>
+      <li>
+        <a [routerLink]="'contact' | routePath" fragment="faq" i18n="@@layout.footer.faq">FAQ</a>
+      </li>
+    </ul>
+  </div>
+  <div>
+    <h4 class="label" i18n="@@layout.footer.follow">Suivez-nous</h4>
+    <ul>
+      @for (social of socialLinks; track social.href) {
+        <li>
+          <a [href]="social.href" target="_blank" rel="noopener">{{ social.label }}</a>
+        </li>
+      }
+    </ul>
+  </div>
+</div>
+<div class="footer__bottom" ryFooterStack>
+  <span
+    ><a [routerLink]="'legalNotice' | routePath" i18n="@@layout.footer.legalNotice"
+      >Mentions légales</a
+    >
+    ·
+    <a [routerLink]="'terms' | routePath" i18n="@@layout.footer.terms">Conditions générales</a>
+    ·
+    <a [routerLink]="'privacyPolicy' | routePath" i18n="@@layout.footer.privacy"
+      >Confidentialité</a
+    ></span
+  >
+  <span i18n="@@layout.footer.copyright"
+    >© Rysara Hôtel · Created by
+    <a [href]="agency.href" target="_blank" rel="noopener">{{ agency.label }}</a></span
+  >
+</div>

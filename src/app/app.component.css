@@ -1,0 +1,4 @@
+/* La coquille n'ajoute aucune boîte : le DOM rendu suit celui du template (body > header, main…). */
+:host {
+  display: contents;
+}

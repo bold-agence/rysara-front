@@ -1,0 +1,72 @@
+/* loader : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  transition: clip-path 1.1s var(--ease);
+}
+:host(.done) {
+  clip-path: inset(0 0 100% 0);
+}
+.loader__inner {
+  width: min(220px, 52vw);
+  display: grid;
+  gap: 20px;
+}
+:host img {
+  height: auto;
+}
+#loaderLogo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto 1923/455;
+}
+.loader__line {
+  height: 0;
+  border-top: 1px solid #ffffff40;
+  position: relative;
+}
+.loader__line i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 0;
+  border-top: 1px solid var(--white);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.5s var(--slow);
+}
+:host(.leaving) {
+  clip-path: inset(0);
+  transition: clip-path 0.8s var(--ease);
+}
+:host(.leaving) .loader__inner {
+  opacity: 0;
+}
+.loader__icon {
+  width: 46px;
+  height: auto;
+  margin: 0 auto 6px;
+  opacity: 0;
+  animation: iconIn 1.2s 0.2s var(--slow) forwards;
+}
+@keyframes iconIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 0.9;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader__icon {
+    opacity: 0.9;
+  }
+}

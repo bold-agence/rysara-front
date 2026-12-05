@@ -1,0 +1,43 @@
+<section class="res-hero" id="hero">
+  <img
+    decoding="async"
+    class="watermark watermark--hero"
+    src="/assets/icone-clair.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <div class="res-hero__in">
+    <p class="label muted" i18n="@@home.draft.label">Page provisoire</p>
+    <h1 class="display" i18n="@@home.draft.title">Rysara Hôtel</h1>
+    <p class="legal__upd" i18n="@@home.draft.subtitle">La page d'accueil arrive bientôt.</p>
+  </div>
+</section>
+<section class="section res-simple">
+  <p class="body" i18n="@@home.draft.intro">
+    Cette page sert à vérifier la mise en page commune : en-tête, menu, panneau de réservation, pied
+    de page, défilement et changements de page.
+  </p>
+  <div class="res-actions">
+    <a href="#essai-ancre" class="label link" i18n="@@home.draft.anchorLink"
+      >Aller en bas de la page</a
+    >
+    <a [routerLink]="'accommodations' | routePath" class="btn label" i18n="@@home.draft.pageLink"
+      >Nos hébergements</a
+    >
+  </div>
+</section>
+@for (block of blocks; track block) {
+  <section class="section res-simple">
+    <p class="body reveal" ryReveal i18n="@@home.draft.block">
+      Contenu provisoire, pour pouvoir faire défiler la page et voir les éléments apparaître.
+    </p>
+  </section>
+}
+<section class="section res-simple" id="essai-ancre">
+  <p class="body reveal" ryReveal i18n="@@home.draft.anchorTarget">
+    Vous êtes arrivé à l'ancre en bas de la page.
+  </p>
+  <div class="res-actions">
+    <a href="#top" class="label link" i18n="@@home.draft.backToTop">Revenir en haut</a>
+  </div>
+</section>

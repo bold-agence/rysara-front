@@ -161,6 +161,16 @@ module.exports = defineConfig([
     },
   },
   {
+    // Tests unitaires : les petits composants hôtes déclarés dans un test gardent leur template en
+    // ligne (ils ne sont jamais livrés).
+    files: ['src/**/*.spec.ts'],
+    rules: {
+      '@angular-eslint/component-max-inline-declarations': 'off',
+      '@angular-eslint/component-class-suffix': 'off',
+      'no-restricted-syntax': 'off',
+    },
+  },
+  {
     // Le code exécuté dans le navigateur est public : aucune variable d'environnement n'y est lue.
     files: ['src/**/*.ts'],
     ignores: ['src/server.ts', 'src/**/*.server.ts', 'src/server/**'],

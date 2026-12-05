@@ -1,0 +1,29 @@
+<section class="res-hero" id="hero">
+  <img
+    decoding="async"
+    class="watermark watermark--hero"
+    src="/assets/icone-clair.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <div class="res-hero__in">
+    <p class="label muted" i18n="@@notFound.label">Erreur 404</p>
+    <h1 class="display" i18n="@@notFound.title">Page introuvable</h1>
+  </div>
+</section>
+<section class="section res-simple">
+  <p class="body" i18n="@@notFound.text">
+    La page demandée n'existe pas ou a changé d'adresse. Voici quelques pistes pour reprendre votre
+    visite.
+  </p>
+  <div class="res-actions">
+    <a [routerLink]="'home' | routePath" class="label link" i18n="@@notFound.home"
+      >Retour à l'accueil</a
+    ><a
+      [routerLink]="'accommodations' | routePath"
+      class="btn label"
+      i18n="@@notFound.accommodations"
+      >Nos hébergements</a
+    >
+  </div>
+</section>

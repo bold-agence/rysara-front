@@ -53,3 +53,7 @@ Thumbs.db
 AGENTS.md
 CLAUDE.md
 .claude/
+# Captures Playwright : références du template, résultats et rapports (régénérés, jamais versionnés)
+/e2e/visual/__screenshots__/
+/test-results/
+/playwright-report/
