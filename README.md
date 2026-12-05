@@ -1,59 +1,115 @@
-# RysaraFront
+# rysara-front
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Site public de l'hôtel Rysara (Dakar) : présentation de l'hôtel, hébergements, réservation et contact,
+en français et en anglais.
 
-## Development server
+Angular 22 avec rendu côté serveur (SSR), sans zone.js. Les données (hébergements, disponibilités,
+réservations, messages) viennent de l'API `rysara-api`.
 
-To start a local development server, run:
+## Prérequis
 
-```bash
-ng serve
-```
+- Node.js 22 ou plus récent, npm 10 ou plus récent ;
+- l'API `rysara-api` lancée en local pour les pages qui affichent des données.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Installation
 
 ```bash
-ng generate component component-name
+npm install
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+`npm install` installe aussi le hook git `pre-commit` (husky, via le script `prepare`).
 
-```bash
-ng generate --help
-```
+## Scripts
 
-## Building
+| Commande                         | Rôle                                                               |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `npm start`                      | Serveur de développement sur `http://localhost:4200`               |
+| `npm run build`                  | Construction de production (navigateur + serveur SSR) dans `dist/` |
+| `npm run serve:ssr:rysara-front` | Lance le serveur SSR construit (`dist/rysara-front/server/`)       |
+| `npm test`                       | Tests unitaires (Vitest)                                           |
+| `npm run lint`                   | ESLint sur `src/` (TypeScript et templates HTML)                   |
+| `npm run format`                 | Met en forme tout le projet avec Prettier                          |
+| `npm run format:check`           | Vérifie la mise en forme sans rien modifier                        |
+| `npm run check:secrets`          | Cherche des secrets dans tout le dépôt (secretlint)                |
 
-To build the project run:
+## Protection contre les secrets
 
-```bash
-ng build
-```
+Le code Angular est envoyé tel quel aux navigateurs : **il est public**. Il ne doit contenir aucun
+secret (clé d'API, jeton, mot de passe, clé privée). Seule l'adresse de l'API figure dans la
+configuration du site.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Trois protections :
 
-## Running unit tests
+1. **Hook `pre-commit`** (`.husky/pre-commit`), lancé à chaque `git commit` :
+   - refuse tout fichier `.env` ou `.env.*` indexé, dans n'importe quel dossier, même ajouté avec
+     `git add -f` (seul `.env.example`, aux valeurs fictives, est permis) —
+     voir `scripts/check-staged-files.mjs` ;
+   - lance secretlint (règles recommandées) sur les fichiers indexés, via lint-staged
+     (`.lintstagedrc.json`).
+2. **Vérification à la main** : `npm run check:secrets` analyse tout le dépôt, fichiers commençant
+   par un point compris. Les valeurs trouvées sont masquées dans le rapport.
+3. **`.gitignore`** : `.env`, `.env.*` (sauf `.env.example`) ne sont jamais suivis.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Configuration : `.secretlintrc.json` (règles) et `.secretlintignore` (dépendances, sorties de
+construction, fichiers binaires).
 
-```bash
-ng test
-```
+Si le hook bloque un commit :
 
-## Running end-to-end tests
+- fichier `.env` indexé : `git restore --staged <fichier>` ;
+- secret détecté : retirer la valeur du fichier (la placer côté serveur ou dans l'API), puis
+  indexer à nouveau. Si un secret a déjà été poussé, il doit être considéré comme compromis et
+  changé, même après sa suppression de l'historique.
 
-For end-to-end (e2e) testing, run:
+Les tests (unitaires et Playwright) n'utilisent que des données inventées : adresses
+`@example.com`, numéros fictifs.
 
-```bash
-ng e2e
-```
+## Règles de code
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+### Langue
 
-## Additional Resources
+- Noms (fichiers, classes, variables, sélecteurs) en anglais.
+- Commentaires et documentation en français.
+- Messages de commit et descriptions de PR en français, avec un préfixe en anglais
+  (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`…).
+- Fins de ligne LF (`.gitattributes`, `.editorconfig`).
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+### Composants
+
+- Préfixe `ry` : `ry-root`, `ry-header`, ou sélecteur d'attribut sur l'élément racine réel
+  (`article[ry-room-card]`) pour garder le même DOM que le template de référence.
+- Chaque composant a son dossier et **trois fichiers** : `nom.component.ts`, `nom.component.html`,
+  `nom.component.css`. Aucun template ni style en ligne (vérifié par ESLint), même si la feuille de
+  style est vide.
+- Suffixes de fichiers et de classes : `.component` / `Component`, `.directive` / `Directive`,
+  `.service` / `Service`, `.pipe`, `.guard`, `.resolver`, `.interceptor`. `ng generate` les ajoute
+  tout seul (options dans `angular.json`).
+- L'encapsulation des styles reste active (`ViewEncapsulation.None` interdit), pas de `::ng-deep`.
+
+### Dossiers et dépendances
+
+Le code de `src/app/` est rangé en quatre dossiers. Le sens des imports est vérifié par ESLint
+(règle locale `ry/layer-boundaries` dans `eslint.config.js`) :
+
+| Dossier   | Contenu                                         | Ne peut pas importer           |
+| --------- | ----------------------------------------------- | ------------------------------ |
+| `core/`   | Services, modèles, configuration, intercepteurs | `shared/`, `layout/`, `pages/` |
+| `shared/` | Composants et outils réutilisables              | `layout/`, `pages/`            |
+| `layout/` | En-tête, menu, pied de page, rideau…            | `pages/`                       |
+| `pages/`  | Une page par sous-dossier                       | `layout/`, ni une autre page   |
+
+### TypeScript et qualité
+
+- TypeScript en mode `strict`, templates Angular vérifiés (`strictTemplates`, `strictStandalone`).
+- `process.env` n'est lu que dans le code serveur (`src/server.ts`, `*.server.ts`, `src/server/`).
+- ESLint (`npm run lint`) et Prettier (`npm run format:check`) doivent passer avant une PR.
+
+## À décider
+
+Ces points attendent une décision. En attendant, le projet utilise les valeurs de développement
+ci-dessous.
+
+| Sujet                 | Valeur de développement                                             | À décider                                                                  |
+| --------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Serveur Node (SSR)    | `npm run serve:ssr:rysara-front` en local                           | Hébergeur, version de Node, gestion du processus, proxy devant le serveur  |
+| Domaine de production | Site `http://localhost:4200`, API `http://localhost:3000`           | Domaines du site et de l'API (l'API n'accepte qu'une origine : `SITE_URL`) |
+| Stockage des photos   | Chemins `/assets/…` renvoyés par l'API, fichiers servis par le site | Photos servies par le site, par l'API ou par un stockage externe           |
