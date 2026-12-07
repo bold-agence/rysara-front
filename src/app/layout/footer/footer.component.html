@@ -5,51 +5,54 @@
   alt=""
   aria-hidden="true"
 />
-<div class="footer__pay">
-  <h4 class="label" i18n="@@layout.footer.payment">Paiement sur place</h4>
-  <ul>
-    <li>
-      <img
-        decoding="async"
-        src="/assets/paiement/wave.webp"
-        alt=""
-        width="44"
-        height="44"
-        loading="lazy"
-      /><span>Wave</span>
-    </li>
-    <li>
-      <img
-        decoding="async"
-        src="/assets/paiement/maxit.webp"
-        alt=""
-        width="44"
-        height="44"
-        loading="lazy"
-      /><span>Max it</span>
-    </li>
-    <li>
-      <img
-        decoding="async"
-        src="/assets/paiement/carte.svg"
-        alt=""
-        width="44"
-        height="44"
-        loading="lazy"
-      /><span i18n="@@layout.footer.card">Carte bancaire</span>
-    </li>
-    <li>
-      <img
-        decoding="async"
-        src="/assets/paiement/especes.webp"
-        alt=""
-        width="44"
-        height="44"
-        loading="lazy"
-      /><span i18n="@@layout.footer.cash">Espèces</span>
-    </li>
-  </ul>
-</div>
+<!-- Comme la 404 du template : pas de bloc « Paiement sur place » sur les pages d'erreur. -->
+@if (showPayment()) {
+  <div class="footer__pay">
+    <h4 class="label" i18n="@@layout.footer.payment">Paiement sur place</h4>
+    <ul>
+      <li>
+        <img
+          decoding="async"
+          src="/assets/paiement/wave.webp"
+          alt=""
+          width="44"
+          height="44"
+          loading="lazy"
+        /><span>Wave</span>
+      </li>
+      <li>
+        <img
+          decoding="async"
+          src="/assets/paiement/maxit.webp"
+          alt=""
+          width="44"
+          height="44"
+          loading="lazy"
+        /><span>Max it</span>
+      </li>
+      <li>
+        <img
+          decoding="async"
+          src="/assets/paiement/carte.svg"
+          alt=""
+          width="44"
+          height="44"
+          loading="lazy"
+        /><span i18n="@@layout.footer.card">Carte bancaire</span>
+      </li>
+      <li>
+        <img
+          decoding="async"
+          src="/assets/paiement/especes.webp"
+          alt=""
+          width="44"
+          height="44"
+          loading="lazy"
+        /><span i18n="@@layout.footer.cash">Espèces</span>
+      </li>
+    </ul>
+  </div>
+}
 <div class="footer__top">
   <div>
     <div class="footer__logo">

@@ -39,6 +39,9 @@ export default defineConfig({
     channel: process.env['PLAYWRIGHT_CHANNEL'] ?? 'chrome',
     // Mouvements réduits : ni Lenis, ni curseur, ni attente au chargement, des deux côtés.
     reducedMotion: 'reduce',
+    // Les tests ajoutent leurs propres <style> (filigrane masqué, liste figée), sans nonce : la CSP
+    // du site les bloquerait. Elle est vérifiée à part (en-têtes, navigateur sans violation).
+    bypassCSP: true,
     locale: 'fr-FR',
     timezoneId: 'Africa/Dakar',
   },

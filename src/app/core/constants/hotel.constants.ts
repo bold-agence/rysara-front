@@ -25,3 +25,16 @@ export const HOTEL_SOCIAL_LINKS = [
 
 /** Agence qui a réalisé le site (crédit du pied de page). */
 export const AGENCY_LINK = { label: 'Bold Agence', href: 'https://bold-agence.com/' } as const;
+
+/** Adresse postale et position, pour les données structurées (schema.org Hotel). */
+export const HOTEL_LOCATION = {
+  streetAddress: '8, Avenue des Jambaars',
+  addressLocality: 'Dakar',
+  addressRegion: 'Plateau',
+  addressCountry: 'SN',
+  /** Position du lien Google Maps. */
+  latitude: 14.6595708,
+  longitude: -17.4370753,
+  /** Classement de l'hôtel (« 4 étoiles », titre du template). */
+  starRating: 4,
+} as const;
