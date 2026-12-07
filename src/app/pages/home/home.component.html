@@ -33,6 +33,28 @@
     </p>
   </section>
 }
+<!-- Essai de la couche API (provisoire) : liste lue par le serveur, liens vers les fiches. -->
+<section class="section res-simple" id="essai-api">
+  <p class="label muted" i18n="@@home.draft.apiLabel">Essai de l'API</p>
+  @switch (accommodations().state) {
+    @case ('ready') {
+      <ul class="body">
+        @for (item of accommodationList(); track item.slug) {
+          <li>
+            <a [routerLink]="'accommodationDetail' | routePath: { slug: item.slug }" class="link">{{
+              item.name | localized
+            }}</a>
+          </li>
+        }
+      </ul>
+    }
+    @case ('error') {
+      <p class="body" i18n="@@home.draft.apiError">
+        Les hébergements ne peuvent pas être affichés pour le moment.
+      </p>
+    }
+  }
+</section>
 <section class="section res-simple" id="essai-ancre">
   <p class="body reveal" ryReveal i18n="@@home.draft.anchorTarget">
     Vous êtes arrivé à l'ancre en bas de la page.

@@ -3,6 +3,7 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 import { LinkNavigationService } from './core/navigation/link-navigation.service';
 import { OverlayService } from './core/navigation/overlay.service';
 import { PageTransitionService } from './core/navigation/page-transition.service';
+import { SeoService } from './core/seo/seo.service';
 import { BackToTopComponent } from './layout/back-to-top/back-to-top.component';
 import { BookingPanelComponent } from './layout/booking-panel/booking-panel.component';
 import { CustomCursorComponent } from './layout/custom-cursor/custom-cursor.component';
@@ -47,6 +48,8 @@ export class AppComponent {
     const linkNavigation = inject(LinkNavigationService);
     const destroyRef = inject(DestroyRef);
     pageTransition.initBodyClasses();
+    // Balises de référencement de chaque page, écrites aussi pendant le rendu serveur.
+    inject(SeoService).watchRouter();
     afterNextRender(() => {
       pageTransition.start();
       linkNavigation.listen(destroyRef);

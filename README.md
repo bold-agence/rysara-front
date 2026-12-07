@@ -8,16 +8,41 @@ réservations, messages) viennent de l'API `rysara-api`.
 
 ## Prérequis
 
-- Node.js 22 ou plus récent, npm 10 ou plus récent ;
+- Node.js 22.22, 24.15 ou 26 et plus (la CI utilise Node 26), npm 10 ou plus récent ;
 - l'API `rysara-api` lancée en local pour les pages qui affichent des données.
 
 ## Installation
 
 ```bash
 npm install
+cp .env.example .env   # facultatif : les valeurs par défaut conviennent en local
 ```
 
 `npm install` installe aussi le hook git `pre-commit` (husky, via le script `prepare`).
+
+## Configuration (variables du serveur)
+
+Le site n'a **aucun fichier `environment`** : la configuration est lue par le serveur Node au
+démarrage (`src/server/environment.ts`, seul endroit avec `src/server.ts` où `process.env` est lu).
+Changer une valeur demande de redémarrer le serveur, pas de reconstruire le site.
+
+| Variable           | Rôle                                                                  | Hors production             |
+| ------------------ | --------------------------------------------------------------------- | --------------------------- |
+| `NODE_ENV`         | `production` : `API_URL` et `SITE_URL` obligatoires, HSTS envoyé      | `development`               |
+| `PORT`             | Port d'écoute                                                         | `4200`                      |
+| `API_URL`          | Adresse publique de l'API, appelée par le navigateur                  | `http://localhost:3000/api` |
+| `API_INTERNAL_URL` | Facultatif : adresse de l'API vue du serveur (même chemin qu'API_URL) | —                           |
+| `SITE_URL`         | Adresse publique du site, sans chemin (canonique, hreflang, sitemap)  | `http://localhost:4200`     |
+| `ALLOWED_HOSTS`    | Facultatif : autres noms d'hôte acceptés, séparés par des virgules    | —                           |
+
+- Le navigateur reçoit la partie publique (`apiUrl`, `siteUrl`) par `GET /config.json`, lu une
+  seule fois au premier appel à l'API. Rien de secret : le site n'en a besoin d'aucun.
+- `npm run serve:ssr:rysara-front` lit `.env` s'il existe (`node --env-file-if-exists=.env`).
+- Noms d'hôte acceptés (protection d'Angular contre les requêtes vers un hôte inconnu) : ceux
+  d'`ALLOWED_HOSTS`, celui de `SITE_URL`, et `localhost` hors production.
+- **En local, le site doit tourner sur le port 4200** : l'API n'accepte qu'une origine pour le
+  site (`SITE_URL=http://localhost:4200` dans `rysara-api`). C'est le port de `npm start` comme du
+  serveur construit.
 
 ## Scripts
 
@@ -27,7 +52,7 @@ npm install
 | `npm run start:en`               | Serveur de développement en anglais                                |
 | `npm run extract-i18n`           | Extrait les textes à traduire dans `src/locale/messages.json`      |
 | `npm run build`                  | Construction de production (navigateur + serveur SSR) dans `dist/` |
-| `npm run serve:ssr:rysara-front` | Lance le serveur SSR construit (`dist/rysara-front/server/`)       |
+| `npm run serve:ssr:rysara-front` | Lance le serveur SSR construit sur le port 4200 (lit `.env`)       |
 | `npm test`                       | Tests unitaires (Vitest)                                           |
 | `npm run lint`                   | ESLint sur `src/` et `e2e/` (TypeScript et templates HTML)         |
 | `npm run format`                 | Met en forme tout le projet avec Prettier                          |
@@ -42,7 +67,7 @@ Le français est servi à la racine (`/`), l'anglais sous `/en/`. Chaque langue 
 séparée (`@angular/localize`) ; les adresses finissent par une barre (`/notre-hotel/`).
 
 - Textes marqués avec un identifiant fixe : `i18n="@@layout.menu.contact"` dans les templates,
-  `` $localize`:@@home.draft.pageTitle:…` `` dans le code.
+  `` $localize`:@@home.pageTitle:…` `` dans le code.
 - Traductions anglaises : `src/locale/messages.en.json`. Après l'ajout d'un texte, lancer
   `npm run extract-i18n`, puis reporter le nouvel identifiant dans `messages.en.json`.
 - La construction échoue s'il manque une traduction ou si un identifiant est en double.
@@ -63,6 +88,71 @@ séparée (`@angular/localize`) ; les adresses finissent par une barre (`/notre-
 - Polices : fichiers woff2 dans `public/assets/fonts/`, extraits du CSS du template par
   `node scripts/extract-fonts.mjs` (licences OFL copiées à côté).
 
+## Appels à l'API
+
+- Services typés dans `src/app/core/data/` (un dossier par ressource, noms repris de
+  `docs/lexicon.md` de l'API) : hébergements, icônes, services, paramètres, disponibilités,
+  demandes de réservation (POST), messages (POST). Ils passent un chemin (`/accommodations`) ;
+  l'intercepteur `apiBaseUrlInterceptor` le complète avec l'adresse de l'API.
+- `HttpClient` avec `withFetch()`. Pendant le rendu serveur, les réponses sont glissées dans la
+  page (transfer cache) : le navigateur ne redemande rien au premier affichage. Si
+  `API_INTERNAL_URL` est fournie, `HTTP_TRANSFER_CACHE_ORIGIN_MAP` fait correspondre les deux
+  adresses.
+- **Erreurs** : toute erreur d'un appel devient une `ApiError` (statut, code stable, codes par
+  champ, nuits en cause). Le texte affiché vient de `api-error-messages.ts` (français) et de
+  `messages.en.json` (`error.*`, `field.*`) ; **le message anglais de l'API n'est jamais affiché**.
+  Sans réponse : `NO_RESPONSE` ; code inconnu du site : `UNKNOWN` (champ : « Valeur invalide »). Un
+  test vérifie que chaque code a ses deux textes. Ajouter un code de l'API : `error-codes.ts`,
+  `api-error-messages.ts` et `messages.en.json`.
+- **Cache du serveur** (`server-api-cache.ts`) : hébergements, icônes, services et paramètres sont
+  gardés 60 s ; si l'API tombe (aucune réponse, 5xx, 429), la dernière réponse valide est resservie.
+  Une 404 n'est jamais masquée. Disponibilités et envois de formulaires ne sont jamais gardés. Le
+  serveur n'attend pas l'API plus de 5 s.
+
+## Référencement
+
+- `SeoService` (`src/app/core/seo/`) : titre, description, `robots` (`noindex`), adresse
+  canonique absolue (`SITE_URL`), liens `hreflang` fr / en / x-default (le français), Open Graph,
+  données structurées (`Hotel` sur l'accueil, `BreadcrumbList` sur une fiche). Une route les
+  déclare dans `data.seo` ; une page dont les balises dépendent de l'API appelle `seo.update()`.
+- Pages `noindex` : pages légales, confirmation, 404 et 503 (ni canonique ni hreflang).
+- `robots.txt` et `sitemap.xml` sont produits par le serveur (`src/server/seo-files.ts`). Le
+  sitemap reprend les pages de celui du template, plus une fiche par hébergement en ligne (lus dans
+  l'API, gardés 60 s).
+
+## Serveur SSR (`src/server.ts`)
+
+- **En-têtes de sécurité** (`src/server/security-headers.ts`) : Content-Security-Policy,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`,
+  `Permissions-Policy`, `Cross-Origin-Opener-Policy`, HSTS en production seulement (sans
+  `includeSubDomains` tant que les domaines ne sont pas décidés).
+- **CSP et nonce** : `src/index.html` porte un marqueur (`ngCspNonce="RYCSPNONCEPLACEHOLDER"`).
+  Angular et la construction (CSS critique intégré dans la page) l'ajoutent à leurs `<style>` et
+  `<script>` en ligne ; le serveur le remplace dans chaque page par un nonce tiré au hasard, le
+  même que dans l'en-tête. Les attributs `style="…"` restent permis (`style-src-attr`).
+- **Compression** (gzip) de toutes les réponses.
+- **Durées de cache** (`src/server/cache-headers.ts`) : fichiers à empreinte 1 an (`immutable`),
+  `/assets/` 7 jours, `robots.txt` et `sitemap.xml` 1 heure, pages et `/config.json` toujours
+  revalidées.
+- **Redirections 301** (`src/server/redirects.ts`) : vers l'adresse avec barre finale
+  (`/notre-hotel` → `/notre-hotel/`), anciennes adresses WordPress (`_redirects` du template), et
+  anciennes adresses anglaises (`/en/notre-hotel/` → `/en/our-hotel/`). La partie `?…` est gardée.
+
+## Rendu des pages et pages d'état
+
+Mode de rendu de chaque route : `src/app/app.routes.server.ts`.
+
+| Route (FR et EN)                                                          | Mode         |
+| ------------------------------------------------------------------------- | ------------ |
+| Accueil, Nos hébergements, fiches, Réservation                            | Serveur      |
+| Notre hôtel, Restaurant, Séminaires, Contact, pages légales, Confirmation | Pré-rendu    |
+| Toute autre adresse                                                       | Serveur, 404 |
+
+Une page qui ne peut pas charger ses données affiche, **sous la même adresse**, la page 404
+(hébergement inconnu ou masqué) ou la page « service momentanément indisponible » (statut 503,
+`Retry-After: 120`) : voir `src/app/core/navigation/status-pages.ts`. Le pied de page de ces pages
+n'a pas le bloc « Paiement sur place », comme la 404 du template.
+
 ## Captures (comparaison avec le template)
 
 Playwright compare le site au template servi en local, en trois tailles (375, 768 et 1440 px) et
@@ -79,8 +169,9 @@ sont pas suivis par git. Le navigateur utilisé est le Chrome installé sur la m
 
 ## Pages provisoires
 
-L'accueil (`src/app/pages/home/`) et la page 404 (`src/app/pages/not-found/`) sont provisoires :
-elles servent à tester la mise en page et seront remplacées par les vraies pages.
+L'accueil (`src/app/pages/home/`), la fiche d'un hébergement (`src/app/pages/accommodation-detail/`)
+et la page 404 (`src/app/pages/not-found/`) sont provisoires : elles servent à tester la mise en
+page et la couche API, et seront remplacées par les vraies pages.
 
 ## Protection contre les secrets
 
@@ -88,7 +179,7 @@ Le code Angular est envoyé tel quel aux navigateurs : **il est public**. Il ne 
 secret (clé d'API, jeton, mot de passe, clé privée). Seule l'adresse de l'API figure dans la
 configuration du site.
 
-Trois protections :
+Quatre protections :
 
 1. **Hook `pre-commit`** (`.husky/pre-commit`), lancé à chaque `git commit` :
    - refuse tout fichier `.env` ou `.env.*` indexé, dans n'importe quel dossier, même ajouté avec
@@ -99,6 +190,9 @@ Trois protections :
 2. **Vérification à la main** : `npm run check:secrets` analyse tout le dépôt, fichiers commençant
    par un point compris. Les valeurs trouvées sont masquées dans le rapport.
 3. **`.gitignore`** : `.env`, `.env.*` (sauf `.env.example`) ne sont jamais suivis.
+4. **CI GitHub Actions** (`.github/workflows/ci.yml`), à chaque push et pull request : aucun
+   fichier `.env` versionné, `check:secrets`, lint, mise en forme, tests unitaires, construction.
+   Le hook local peut être contourné (`--no-verify`), pas la CI.
 
 Configuration : `.secretlintrc.json` (règles) et `.secretlintignore` (dépendances, sorties de
 construction, fichiers binaires).

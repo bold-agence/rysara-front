@@ -1,0 +1,27 @@
+<section class="res-hero" id="hero">
+  <img
+    decoding="async"
+    class="watermark watermark--hero"
+    src="/assets/icone-clair.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <div class="res-hero__in">
+    <p class="label muted" i18n="@@unavailable.label">Erreur 503</p>
+    <h1 class="display" i18n="@@unavailable.title">Service momentanément indisponible</h1>
+  </div>
+</section>
+<section class="section res-simple">
+  <p class="body" i18n="@@unavailable.text">
+    Cette page ne peut pas être affichée pour le moment. Réessayez dans quelques instants, ou
+    appelez-nous au <a class="link" [href]="contact.phone.href">{{ contact.phone.display }}</a>.
+  </p>
+  <div class="res-actions">
+    <button type="button" class="btn label" (click)="retry()" i18n="@@unavailable.retry">
+      Réessayer
+    </button>
+    <a [routerLink]="'home' | routePath" class="label link" i18n="@@unavailable.home"
+      >Retour à l'accueil</a
+    >
+  </div>
+</section>

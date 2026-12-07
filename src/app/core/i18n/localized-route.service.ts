@@ -20,7 +20,7 @@ export interface LanguageLink {
 }
 
 /** Lit la clé (`data.routeKey`) et les paramètres de la route la plus profonde. */
-function pageOf(root: ActivatedRouteSnapshot): CurrentPage {
+export function pageOf(root: ActivatedRouteSnapshot): CurrentPage {
   let route = root;
   const params: Record<string, string> = {};
   while (route.firstChild) {

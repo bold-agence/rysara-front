@@ -1,0 +1,36 @@
+@let item = accommodation();
+<section class="res-hero" id="hero">
+  <img
+    decoding="async"
+    class="watermark watermark--hero"
+    src="/assets/icone-clair.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <div class="res-hero__in">
+    <p class="label muted" i18n="@@accommodation.draft.label">Fiche provisoire</p>
+    <h1 class="display">{{ item.name | localized }}</h1>
+    <p class="legal__upd">{{ item.intro | localized }}</p>
+  </div>
+</section>
+<section class="section res-simple">
+  <ul class="body">
+    <li i18n="@@accommodation.draft.surface">Surface : {{ item.surfaceArea }} m²</li>
+    <li i18n="@@accommodation.draft.capacity">
+      Jusqu'à {{ item.maxAdults }} adultes et {{ item.maxChildren }} enfants
+    </li>
+    @if (item.nightlyRate !== null) {
+      <li i18n="@@accommodation.draft.nightlyRate">{{ item.nightlyRate | number }} FCFA la nuit</li>
+    }
+    @if (item.packages; as packages) {
+      <li i18n="@@accommodation.draft.oneWeek">
+        {{ packages.oneWeek | number }} FCFA la semaine ({{ item.minimumNights }} nuits minimum)
+      </li>
+    }
+  </ul>
+  <div class="res-actions">
+    <a [routerLink]="'home' | routePath" class="label link" i18n="@@accommodation.draft.home"
+      >Retour à l'accueil</a
+    >
+  </div>
+</section>
