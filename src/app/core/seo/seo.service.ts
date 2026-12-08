@@ -105,7 +105,8 @@ export class SeoService {
       page && !seo.noindex ? siteUrl + absolutePath(page.key, 'fr', page.params) : null,
     );
     this.setMeta('property', 'og:url', canonical);
-    this.setMeta('property', 'og:image', siteUrl + (seo.image ?? DEFAULT_SEO_IMAGE));
+    this.setMeta('property', 'og:image', absoluteImageUrl(siteUrl, seo.image ?? DEFAULT_SEO_IMAGE));
+    this.setMeta('property', 'og:image:alt', seo.imageAlt ?? null);
     this.setJsonLd(seo.jsonLd ? serializeJsonLd(seo.jsonLd({ siteUrl, lang: this.lang })) : null);
   }
 
@@ -164,4 +165,16 @@ function deepest(root: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
     route = route.firstChild;
   }
   return route;
+}
+
+/**
+ * Adresse absolue d'une image de partage : un chemin du site (`/assets/…`, caractères spéciaux
+ * encodés) est placé après SITE_URL ; une adresse déjà complète (photo hébergée ailleurs) est gardée
+ * telle quelle.
+ */
+export function absoluteImageUrl(siteUrl: string, image: string): string {
+  if (/^https?:\/\//i.test(image)) {
+    return image;
+  }
+  return siteUrl + encodeURI(image.startsWith('/') ? image : '/' + image);
 }

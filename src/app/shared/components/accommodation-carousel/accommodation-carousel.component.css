@@ -1,0 +1,151 @@
+/* accommodation-carousel : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  display: contents;
+}
+
+/* Photo en mode `fill` (NgOptimizedImage) : son cadre doit être positionné. */
+.card__img {
+  position: relative;
+}
+.carousel {
+  position: relative;
+}
+.track {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.track.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+.card {
+  flex: 0 0 min(80vw, 400px);
+  scroll-snap-align: start;
+  user-select: none;
+}
+.card__img {
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: var(--paper);
+}
+.card__img img {
+  pointer-events: none;
+  transition: transform 1.4s var(--slow);
+}
+.card:hover .card__img img {
+  transform: scale(1.05);
+}
+.card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+}
+.card__meta .muted {
+  position: relative;
+}
+.card__meta .muted::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 0;
+  border-top: 1px solid currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease);
+}
+.card:hover .card__meta .muted {
+  color: var(--ink);
+}
+.card:hover .card__meta .muted::after {
+  transform: scaleX(1);
+}
+.card__info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--grey);
+  font-size: 15px;
+  margin-top: 2px;
+}
+.card__info b {
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.arrow {
+  position: absolute;
+  top: calc(50% - 46px);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--white);
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  box-shadow: 0 2px 14px #0002;
+  transition:
+    opacity 0.4s,
+    transform 0.4s var(--slow);
+}
+.arrow svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.arrow:hover {
+  transform: scale(1.06);
+}
+.arrow[disabled] {
+  opacity: 0;
+  pointer-events: none;
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 30px;
+}
+.dots button {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line);
+  transition:
+    background 0.3s,
+    transform 0.3s;
+}
+.dots button.on {
+  background: var(--black);
+  transform: scale(1.15);
+}
+@media (max-width: 640px) {
+  .arrow {
+    display: none;
+  }
+}
+:host-context(#hebergements) .track {
+  gap: clamp(24px, 3vw, 44px);
+}
+:host-context(#hebergements) .card {
+  flex: 0 0 calc((100% - 2 * clamp(24px, 3vw, 44px)) / 2.25);
+}
+@media (max-width: 900px) {
+  :host-context(#hebergements) .card {
+    flex: 0 0 84%;
+  }
+}

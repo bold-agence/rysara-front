@@ -89,14 +89,7 @@ img[src$=".svg"]{object-fit:contain}
 
 /* ============ SECTIONS ============ */
 .section{padding:clamp(72px,10vw,140px) var(--pad)}
-.intro{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,100px);align-items:end}
 .intro__kicker{color:var(--grey);margin-bottom:20px;display:block}
-.intro h2{margin-bottom:24px}
-.intro .body{margin-bottom:34px}
-
-.quote{text-align:right;padding-top:0}
-.quote blockquote{font-family:var(--serif);font-weight:var(--sw);font-variation-settings:var(--sv);text-transform:uppercase;font-size:clamp(24px,3.4vw,40px);line-height:1.08;max-width:860px;margin-left:auto;text-wrap:balance}
-.quote cite{display:block;font-style:italic;font-family:var(--serif);font-weight:var(--sw);font-variation-settings:var(--sv);color:var(--grey);margin-top:16px}
 
 /* Intro : texte à gauche, mosaïque à droite collée au bord */
 
@@ -114,29 +107,7 @@ img[src$=".svg"]{object-fit:contain}
 /* Carrousel hébergements */
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:34px;flex-wrap:wrap}
 .head>.link:last-child{margin-left:auto} /* « Tout voir » reste à droite, même quand il passe sous le titre (téléphone) */
-.carousel{position:relative}
-.track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;cursor:grab}
-.track::-webkit-scrollbar{display:none}
-.track.dragging{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
-.card{flex:0 0 min(80vw,400px);scroll-snap-align:start;user-select:none}
-.card__img{aspect-ratio:4/3;overflow:hidden;background:var(--paper)}
-.card__img img{pointer-events:none;transition:transform 1.4s var(--slow)}
-.card:hover .card__img img{transform:scale(1.05)}
-.card__meta{display:flex;justify-content:space-between;gap:12px;padding-top:14px}
-.card__meta .muted{position:relative}
-.card__meta .muted::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:0;border-top:1px solid currentColor;transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
-.card:hover .card__meta .muted{color:var(--ink)}
-.card:hover .card__meta .muted::after{transform:scaleX(1)}
-.card__info{display:flex;justify-content:space-between;gap:12px;color:var(--grey);font-size:15px;margin-top:2px}
-.card__info b{font-weight:500;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-.arrow{position:absolute;top:calc(50% - 46px);width:46px;height:46px;border-radius:50%;background:var(--white);display:grid;place-items:center;z-index:2;box-shadow:0 2px 14px #0002;transition:opacity .4s,transform .4s var(--slow)}
-.arrow svg{width:14px;height:14px;fill:none;stroke:var(--ink);stroke-width:1.2}
-.arrow:hover{transform:scale(1.06)}
-.arrow[disabled]{opacity:0;pointer-events:none}
 .arrow--prev{left:-12px}.arrow--next{right:-12px}
-.dots{display:flex;justify-content:center;gap:8px;margin-top:30px}
-.dots button{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .3s,transform .3s}
-.dots button.on{background:var(--black);transform:scale(1.15)}
 
 /* Pleine page */
 
@@ -165,13 +136,8 @@ img[src$=".svg"]{object-fit:contain}
 .img-reveal.wait::before{transform:scaleY(1)}
 
 /* Responsive */
-@media (max-width:900px){
-  .intro{grid-template-columns:1fr}
-}
 @media (max-width:640px){
-  .arrow{display:none}
   .hscroll figure{height:clamp(220px,42vh,360px)}
-  .quote{text-align:left}.quote blockquote{margin-left:0}
 }
 /* Pied de page : 2 colonnes sur tablette, 1 colonne centrée sur téléphone */
 /* Très petits téléphones : le logo et « Réserver » ne doivent pas se toucher */
@@ -221,135 +187,23 @@ img[src$=".svg"]{object-fit:contain}
 }
 
 /* ============ NOS HÉBERGEMENTS ============ */
-.cat-head{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);align-items:end;margin-bottom:clamp(48px,6vw,80px)}
-.cat-head .body{justify-self:end}
-.cat-head .body + .body{margin-top:12px}
-.rooms{display:grid;gap:clamp(72px,9vw,130px)}
-.room{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center}
-.room.rev{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.specs{width:100%;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:6px}
-.specs div{display:grid;gap:2px;padding:14px 0;border-bottom:1px solid var(--line)}
-.specs div:nth-child(odd){padding-right:16px}
-.specs dt{font-size:11.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--grey)}
-.specs dd{font-size:16px;color:var(--ink)}
-.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.price small{font-size:12.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
-.price b{font-family:var(--serif);font-weight:var(--sw);font-variation-settings:var(--sv);font-size:30px;font-variant-numeric:tabular-nums;line-height:1}
-.price span{color:var(--grey)}
-.studios{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,4vw,64px) clamp(20px,3vw,40px)}
-.studio{display:flex;flex-direction:column;gap:16px;min-width:0}
-.rcard{min-width:0}
-.studio__media{overflow:hidden;aspect-ratio:3/2}
-.studio__media img{transition:transform 1.4s var(--slow)}
-.studio:hover .studio__media img{transform:scale(1.04)}
-.studio__head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
-.studio__head h3{font-family:var(--serif);font-weight:var(--sw);font-variation-settings:var(--sv);text-transform:uppercase;font-size:clamp(26px,2.6vw,36px);line-height:1}
-.studio__head span{color:var(--grey);font-size:15px}
-.studio .body{max-width:none}
 .rates{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .rates th{font-size:11.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);text-align:left;padding:10px 8px 8px 0;border-bottom:1px solid var(--line)}
 .rates td{padding:12px 8px 12px 0;font-size:16px;border-bottom:1px solid var(--line);white-space:nowrap}
 .rates td small{color:var(--grey)}
 .rates-wrap{overflow-x:auto;width:100%}
-.studio .btn{align-self:flex-start;margin-top:4px}
-
-.included{background:var(--black);color:var(--white)}
-.included .muted{color:var(--grey-dark)}
-.included ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0 clamp(20px,3vw,40px);margin-top:44px}
-.included li{padding:18px 0;border-top:1px solid var(--line-dark);color:var(--grey-dark)}
-.included li b{display:block;color:var(--white);font-family:var(--serif);font-weight:var(--sw);font-variation-settings:var(--sv);text-transform:uppercase;font-size:18px;letter-spacing:.02em;margin-bottom:4px}
-
-@media (max-width:900px){
-  .cat-head{grid-template-columns:1fr}.cat-head .body{justify-self:start}
-  .room,.room.rev{grid-template-columns:1fr}
-  .studios{grid-template-columns:1fr}
-  .included ul{grid-template-columns:1fr 1fr}
-}
-@media (max-width:640px){
-  .included ul{grid-template-columns:1fr}
-}
 
 /* Hébergements : manifeste, cartes chambres, appartements */
 .manifesto{text-align:center;display:grid;justify-items:center;gap:26px}
 .manifesto h2{font-size:clamp(30px,4vw,56px);line-height:1.04;max-width:22ch}
 .manifesto .body{text-align:center;max-width:640px}
-.rcards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,6vw,90px) clamp(20px,3vw,40px)}
-.rcard{display:flex;flex-direction:column;gap:12px}
-.rcard__media{overflow:hidden;aspect-ratio:4/3;margin-bottom:8px}
-.rcard__media img{transition:transform 1.4s var(--slow)}
-.rcard:hover .rcard__media img{transform:scale(1.04)}
-.rcard h3{font-family:var(--serif);font-weight:var(--sw);font-variation-settings:var(--sv);text-transform:uppercase;font-size:clamp(26px,2.6vw,36px);line-height:1}
-.rcard .body{max-width:none}
-.rcard__facts{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--ink)}
-.rcard__facts li{position:relative;padding-left:14px}
-.rcard__facts li::before{content:"";position:absolute;left:0;top:50%;width:6px;height:0;border-top:1px solid var(--grey)}
-.rcard__foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
-.apparts{background:var(--paper)}
-.studios-wrap{padding-top:clamp(72px,9vw,120px)}
-@media (max-width:900px){
-  .rcards{grid-template-columns:1fr}
-}
 
 /* Liens dans les cartes */
-.rcard h3 a,.studio__head h3 a{transition:opacity .3s}
-.rcard h3 a:hover,.studio__head h3 a:hover{opacity:.6}
-a.rcard__media,a.studio__media{display:block}
-.rcard__btns{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 
 /* ============ FICHE HÉBERGEMENT ============ */
-.crumbs{display:flex;flex-wrap:wrap;gap:10px;padding:22px var(--pad);border-bottom:1px solid var(--line);color:var(--grey)}
-.crumbs a{transition:color .3s}.crumbs a:hover{color:var(--ink)}
-.crumbs [aria-current]{color:var(--ink)}
-.room-intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,4fr);gap:clamp(40px,6vw,110px);align-items:start}
-.room-intro__text{display:flex;flex-direction:column;gap:24px}
-.room-lead{font-family:var(--serif);font-weight:var(--sw);font-variation-settings:var(--sv);font-size:clamp(22px,2.3vw,32px);line-height:1.3;color:var(--ink);text-wrap:pretty}
-.room-intro__text .body{max-width:620px}
-.facts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:10px}
-.facts li{padding:18px 12px 18px 0;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
-.room-card{position:sticky;top:calc(var(--h-header) + 32px);background:var(--black);color:var(--white);padding:clamp(26px,3vw,40px);display:flex;flex-direction:column;gap:14px}
-.room-card .muted{color:var(--grey-dark)}
-.room-card__price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.room-card__price b{font-family:var(--serif);font-weight:var(--sw);font-variation-settings:var(--sv);font-size:clamp(30px,3vw,40px);line-height:1;font-variant-numeric:tabular-nums}
-.room-card__price span{color:var(--grey-dark)}
-.room-card .specs{border-top-color:var(--line-dark)}
-.room-card .specs div{border-bottom-color:var(--line-dark)}
-.room-card .specs dt{color:var(--grey-dark)}
-.room-card .specs dd{color:var(--white)}
-.rates--dark th{color:var(--grey-dark);border-bottom-color:var(--line-dark)}
-.rates--dark td{border-bottom-color:var(--line-dark);font-size:15px}
-.room-card__unit{font-size:12.5px;color:var(--grey-dark)}
-.room-card__btn{background:var(--white);color:var(--black);border-color:var(--white);text-align:center;margin-top:6px}
-.room-card__btn:hover{background:transparent;color:var(--white)}
-.room-card__note{font-size:13.5px;line-height:20px;color:var(--grey-dark)}
-.room-card__note a{color:var(--white)}
-
-.room-gallery{padding:0 var(--pad) clamp(72px,9vw,130px)}
-.rg__head{display:flex;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
-.rg{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(150px,17vw,260px);gap:6px}
-.rg__item{position:relative;overflow:hidden;display:block;cursor:zoom-in;grid-column:span var(--span,3)}
-.rg__item--big{grid-column:span 6;grid-row:span 2}
-.rg__item img{transition:transform 1.4s var(--slow),opacity .4s}
-.rg__item:hover img{transform:scale(1.04)}
-
-.equip{background:var(--paper)}
-.equip__list{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(20px,3vw,48px);margin-top:44px;border-top:1px solid var(--line)}
-.equip__list li{padding:18px 0 18px 22px;border-bottom:1px solid var(--line);position:relative}
-.equip__list li::before{content:"";position:absolute;left:0;top:29px;width:10px;height:0;border-top:1px solid var(--ink)}
-.others .head{margin-bottom:34px}
 
 /* Agrandissement des photos */
 /* Pages du menu : grandes et lisibles, défilement vertical dans la visionneuse */
-
-@media (max-width:900px){
-  .room-intro{grid-template-columns:1fr}
-  .room-card{position:static}
-  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rg{grid-template-columns:repeat(2,1fr);grid-auto-rows:38vw}
-  .rg__item{grid-column:span 1}
-  .rg__item--big{grid-column:span 2;grid-row:span 1;}
-  .rg__item:last-child:nth-child(even){grid-column:span 2}
-  .equip__list{grid-template-columns:1fr}
-}
 
 /* ============ RÉSERVATION ============ */
 .page-resa{padding-bottom:0}
@@ -691,9 +545,6 @@ input,textarea,select,[contenteditable="true"]{caret-color:auto}
 /* galerie : plus de titre qui apparaît au survol */
 .hscroll figcaption{display:none}
 /* nos hébergements : cartes plus grandes (2 et 1/4 visibles), plus espacées */
-#hebergements .track{gap:clamp(24px,3vw,44px)}
-#hebergements .card{flex:0 0 calc((100% - 2 * clamp(24px,3vw,44px)) / 2.25)}
-@media (max-width:900px){#hebergements .card{flex:0 0 84%}}
 /* « Réservez la chambre de vos rêves » : photo plus claire */
 /* séminaires et événements : une seule section sur fond blanc, deux cartes */
 
@@ -708,7 +559,7 @@ input,textarea,select,[contenteditable="true"]{caret-color:auto}
 
 /* barre de réservation : intitulés au-dessus des champs (maquette de Ghita) */
 /* bouton + lien toujours sur une même ligne (sauf écran étroit) */
-.chapter__actions .btn,.chapter__actions .link,.rcard__btns .btn,.rcard__btns .link{white-space:nowrap}
+.chapter__actions .btn,.chapter__actions .link{white-space:nowrap}
 .chapter__text{max-width:520px}
 @media (max-width:1240px){.chapter__actions .btn{padding:14px 24px}.chapter__actions{gap:18px 22px}}
 @media (max-width:1100px){.chapter,.chapter--rev{gap:36px}.chapter__text{max-width:600px}}
@@ -728,47 +579,12 @@ input,textarea,select,[contenteditable="true"]{caret-color:auto}
    PAGE D'UN HÉBERGEMENT : retours de Ghita (17 nov.)
    ========================================================= */
 /* texte et titre justifiés */
-.room-lead,.room-intro__text .body{text-align:justify;hyphens:auto;-webkit-hyphens:auto;text-wrap:wrap}
-.room-intro__text .body{max-width:none}
 /* caractéristiques : une seule ligne, entre les deux rangées */
-.facts{border-top:0;margin-top:22px}
-.facts li{border-bottom:0;padding:16px 12px 16px 0}
-.facts li:nth-child(-n+3){border-bottom:1px solid var(--line)}
 /* galerie : plus de trait sous le titre ni de nombre de photos */
-.rg__head{border-bottom:0;padding-bottom:0;margin-bottom:18px}
 /* équipements : icônes fines, sans tirets ni lignes */
-.equip__list{border-top:0;gap:34px clamp(24px,3.5vw,56px);margin-top:40px}
-.equip__list li{border-bottom:0;padding:0;display:flex;align-items:flex-start;gap:18px}
-.equip__list li::before{content:none}
-.equip__ico{width:24px;height:24px;flex:none;margin-top:1px;fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
-.equip__list li span{display:flex;flex-direction:column;gap:3px;min-width:0}
-.equip__list li b{font-weight:400;line-height:1.45}
-.equip__list li small{font-size:13.5px;line-height:1.4;color:var(--grey)}
-@media (max-width:900px){
-  .facts li:nth-child(-n+3){border-bottom:0}
-  .facts li:nth-child(-n+4){border-bottom:1px solid var(--line)}
-  .equip__list{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:560px){.equip__list{grid-template-columns:1fr;gap:24px}.room-lead{text-align:left}}
-.room-lead{hyphens:manual;-webkit-hyphens:manual}
-@media (max-width:560px){.room-intro .room-lead{text-align:left}}
 /* récompense Booking : texte à côté de l'image, aussi sur mobile */
 /* Nos hébergements : photo, titre, texte, points et prix alignés d'une carte à l'autre, quelle que soit la largeur d'écran */
 @supports (grid-template-rows:subgrid){
   /* l'écart entre les rangées de cartes passe sous le pied de carte (la sous-grille reprend l'écart du parent) */
-  .rcards{row-gap:12px}
-  .rcards>.rcard{display:grid;grid-template-rows:subgrid;grid-row:span 6;gap:12px}
-  .rcards>.rcard>*{align-self:start}
-  .rcards>.rcard>.rcard__foot{align-self:end;margin-bottom:clamp(36px,5vw,78px)}
-  .rcards>.rcard:nth-last-child(-n+2)>.rcard__foot{margin-bottom:0}
-  @media (max-width:900px){.rcards>.rcard:nth-last-child(2)>.rcard__foot{margin-bottom:clamp(36px,5vw,78px)}}
 }
 /* Appartements : mêmes alignements d'une carte à l'autre */
-@supports (grid-template-rows:subgrid){
-  .studios{row-gap:16px}
-  .studios>.studio{display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:16px}
-  .studios>.studio>*{align-self:start}
-  .studios>.studio>.rcard__btns{margin-bottom:clamp(28px,3vw,48px)}
-  .studios>.studio:nth-last-child(-n+2)>.rcard__btns{margin-bottom:0}
-  @media (max-width:900px){.studios>.studio:nth-last-child(2)>.rcard__btns{margin-bottom:clamp(28px,3vw,48px)}}
-}

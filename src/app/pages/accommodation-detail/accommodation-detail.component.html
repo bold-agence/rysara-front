@@ -1,36 +1,159 @@
 @let item = accommodation();
-<section class="res-hero" id="hero">
-  <img
-    decoding="async"
-    class="watermark watermark--hero"
-    src="/assets/icone-clair.svg"
-    alt=""
-    aria-hidden="true"
-  />
-  <div class="res-hero__in">
-    <p class="label muted" i18n="@@accommodation.draft.label">Fiche provisoire</p>
-    <h1 class="display">{{ item.name | localized }}</h1>
-    <p class="legal__upd">{{ item.intro | localized }}</p>
+<section
+  ry-hero
+  [image]="heroImage()"
+  [kicker]="kicker()"
+  [heading]="name()"
+  [subtitle]="heroSubtitle()"
+></section>
+
+<nav class="crumbs label" aria-label="Fil d'Ariane" i18n-aria-label="@@accommodation.crumbs.label">
+  <a [routerLink]="'home' | routePath" i18n="@@breadcrumb.home">Accueil</a><span>/</span
+  ><a
+    [routerLink]="'accommodations' | routePath"
+    [fragment]="isRoom() ? sectionIds.ROOM : sectionIds.STUDIO"
+    i18n="@@breadcrumb.accommodations"
+    >Nos hébergements</a
+  ><span>/</span><span aria-current="page">{{ name() }}</span>
+</nav>
+
+<section class="section room-intro">
+  <div class="room-intro__text">
+    <p class="room-lead reveal" ryReveal>{{ item.intro[lang] }}</p>
+    <p class="body reveal" ryReveal>{{ item.description[lang] }}</p>
+    <ul class="facts reveal" ryReveal>
+      @for (fact of facts(); track $index) {
+        <li>{{ fact }}</li>
+      }
+    </ul>
   </div>
-</section>
-<section class="section res-simple">
-  <ul class="body">
-    <li i18n="@@accommodation.draft.surface">Surface : {{ item.surfaceArea }} m²</li>
-    <li i18n="@@accommodation.draft.capacity">
-      Jusqu'à {{ item.maxAdults }} adultes et {{ item.maxChildren }} enfants
-    </li>
-    @if (item.nightlyRate !== null) {
-      <li i18n="@@accommodation.draft.nightlyRate">{{ item.nightlyRate | number }} FCFA la nuit</li>
+  <aside
+    class="room-card reveal"
+    ryReveal
+    aria-label="Tarif et réservation"
+    i18n-aria-label="@@accommodation.card.label"
+  >
+    @if (cardPrice(); as price) {
+      <p class="label muted" i18n="@@accommodation.card.from">À partir de</p>
+      <p class="room-card__price">
+        <b>{{ price.amount }}</b><span>{{ price.unit }}</span>
+      </p>
     }
-    @if (item.packages; as packages) {
-      <li i18n="@@accommodation.draft.oneWeek">
-        {{ packages.oneWeek | number }} FCFA la semaine ({{ item.minimumNights }} nuits minimum)
-      </li>
+    <dl class="specs">
+      @for (spec of specs(); track spec.term) {
+        <div>
+          <dt>{{ spec.term }}</dt>
+          <dd>{{ spec.value }}</dd>
+        </div>
+      }
+    </dl>
+    @if (rates(); as rates) {
+      <div class="rates-wrap">
+        <table class="rates rates--dark">
+          <thead>
+            <tr>
+              <th scope="col" i18n="@@accommodation.rates.oneWeek">1 sem.</th>
+              <th scope="col" i18n="@@accommodation.rates.twoWeeks">2 sem.</th>
+              <th scope="col" i18n="@@accommodation.rates.threeWeeks">3 sem.</th>
+              <th scope="col" i18n="@@accommodation.rates.oneMonth">1 mois</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              @for (rate of rates; track $index) {
+                <td>{{ rate }}</td>
+              }
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="room-card__unit" i18n="@@accommodation.rates.unit">Tarifs en FCFA</p>
     }
-  </ul>
-  <div class="res-actions">
-    <a [routerLink]="'home' | routePath" class="label link" i18n="@@accommodation.draft.home"
-      >Retour à l'accueil</a
+    <a
+      [routerLink]="'booking' | routePath"
+      [queryParams]="{ room: item.slug }"
+      class="btn label room-card__btn"
+      >{{ isRoom() ? labels.bookRoom : labels.bookStudio }}</a
     >
-  </div>
+    <p class="room-card__note" i18n="@@accommodation.card.note">
+      * Prix estimatif, variable selon les saisons.<br />Une question ?
+      <a [href]="phone.href">{{ phone.display }}</a>
+    </p>
+  </aside>
 </section>
+
+@if (gallery().length) {
+  <section class="room-gallery" aria-label="Photos" i18n-aria-label="@@accommodation.gallery.label">
+    <div class="rg__head reveal" ryReveal>
+      <span class="label muted">{{ isRoom() ? labels.roomPictures : labels.studioPictures }}</span>
+    </div>
+    <div class="rg">
+      @for (photo of gallery(); track $index) {
+        <a
+          [href]="photo.src"
+          class="rg__item img-reveal"
+          [class.rg__item--big]="$first"
+          ryReveal
+          [attr.data-lb]="$index"
+          [attr.aria-label]="zoomLabel + ' ' + ($index + 1)"
+          [style.--span]="photo.span"
+          (click)="openPhoto($event, $index)"
+          ><img [ngSrc]="photo.src" fill decoding="async" [alt]="photo.alt"
+        /></a>
+      }
+    </div>
+  </section>
+}
+
+@if (amenities().length) {
+  <section class="section equip">
+    <div class="equip__head reveal" ryReveal>
+      <span class="label muted" i18n="@@accommodation.equip.kicker">Inclus dans votre séjour</span>
+      <h2 class="display h2" style="margin-top: 12px" i18n="@@accommodation.equip.title">
+        Équipements &amp; services
+      </h2>
+    </div>
+    <ul class="equip__list">
+      @for (amenity of amenities(); track $index) {
+        <li class="reveal" ryReveal>
+          <svg class="equip__ico" viewBox="0 0 24 24" aria-hidden="true">
+            @for (shape of amenity.shapes; track $index) {
+              @if (shape.kind === 'path') {
+                <svg:path [attr.d]="shape.d" />
+              } @else {
+                <svg:circle [attr.cx]="shape.cx" [attr.cy]="shape.cy" [attr.r]="shape.r" />
+              }
+            }
+          </svg>
+          <span
+            ><b>{{ amenity.title }}</b>
+            @if (amenity.detail) {
+              <small>{{ amenity.detail }}</small>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (others().length) {
+  <section class="section others">
+    <div class="head reveal" ryReveal>
+      <div>
+        <span class="label muted" i18n="@@accommodation.others.kicker"
+          >Chambres, suites &amp; appartements</span
+        >
+        <h2 class="display h2" style="margin-top: 12px" i18n="@@accommodation.others.title">
+          Nos autres hébergements
+        </h2>
+      </div>
+      <a [routerLink]="'accommodations' | routePath" class="label link" i18n="@@common.seeAll"
+        >Tout voir</a
+      >
+    </div>
+    <ry-accommodation-carousel [accommodations]="others()" />
+  </section>
+}
+
+<div ry-lightbox [items]="gallery()"></div>

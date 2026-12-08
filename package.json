@@ -8,7 +8,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:rysara-front": "node --env-file-if-exists=.env dist/rysara-front/server/server.mjs",
+    "serve:ssr:rysara-front": "node dist/rysara-front/server/server.mjs",
     "lint": "ng lint",
     "prepare": "husky",
     "check:secrets": "secretlint \"**/*\"",
@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "extract-i18n": "ng extract-i18n --format json --output-path src/locale",
     "visual:reference": "playwright test --project=\"template-*\" --update-snapshots",
-    "visual": "ng build && playwright test --project=\"site-*\""
+    "visual": "ng build && playwright test --project=\"site-*\"",
+    "flex": "ng build && playwright test --project=flex"
   },
   "private": true,
   "packageManager": "npm@11.21.2",

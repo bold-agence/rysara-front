@@ -1,9 +1,10 @@
 <div class="hero__bg">
   <img
+    [ngSrc]="image()"
+    fill
+    priority
     decoding="async"
-    [src]="image()"
     alt=""
-    fetchpriority="high"
     [style.object-position]="imagePosition()"
   />
 </div>

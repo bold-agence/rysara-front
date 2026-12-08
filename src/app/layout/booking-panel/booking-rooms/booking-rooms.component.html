@@ -1,0 +1,15 @@
+@for (list of lists(); track list.category) {
+  <ul [class.on]="list.category === activeCategory()" [attr.aria-label]="list.label">
+    @for (room of list.rooms; track room.slug) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-pressed]="room.slug === selected()"
+          (click)="onChoose(room.slug)"
+        >
+          <b>{{ room.name }}</b><small>{{ room.price }}</small>
+        </button>
+      </li>
+    }
+  </ul>
+}

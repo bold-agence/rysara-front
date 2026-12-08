@@ -1,7 +1,9 @@
 /* hero : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+/* Écart voulu avec le template (`to { top: 100% }`) : même trajet en transform, animé hors du fil
+   principal (le trait fait 50 % du cadre : de top -50 % à top 100 % = 300 % de sa hauteur). */
 @keyframes drop {
   to {
-    top: 100%;
+    transform: translateY(300%);
   }
 }
 :host {

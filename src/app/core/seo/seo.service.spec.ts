@@ -6,7 +6,7 @@ import { provideRouter } from '@angular/router';
 import { SERVER_RUNTIME_CONFIG } from '../config/runtime-config.token';
 import { CURRENT_LANG } from '../i18n/current-lang';
 import { Lang } from '../i18n/route-paths';
-import { SeoService } from './seo.service';
+import { SeoService, absoluteImageUrl } from './seo.service';
 import { breadcrumbJsonLd } from './structured-data';
 
 const SITE = 'https://www.example.com';
@@ -65,6 +65,7 @@ describe('SeoService', () => {
       description: 'Un studio',
       page: { key: 'accommodationDetail', params: { slug: 'studio-test' } },
       image: '/assets/accommodations/studio-test.webp',
+      imageAlt: 'Salon du studio',
       jsonLd: ({ siteUrl }) => [breadcrumbJsonLd([{ name: 'Accueil', url: `${siteUrl}/` }])],
     });
 
@@ -72,6 +73,7 @@ describe('SeoService', () => {
     expect(attr(head, 'meta[property="og:image"]', 'content')).toBe(
       `${SITE}/assets/accommodations/studio-test.webp`,
     );
+    expect(attr(head, 'meta[property="og:image:alt"]', 'content')).toBe('Salon du studio');
     const script = head.querySelector('#ry-structured-data');
     expect(script?.getAttribute('type')).toBe('application/ld+json');
     expect(JSON.parse(script?.textContent ?? '')).toMatchObject({ '@type': 'BreadcrumbList' });
@@ -81,6 +83,7 @@ describe('SeoService', () => {
     const { seo, head } = setUp('fr', [{ provide: SERVER_RUNTIME_CONFIG, useValue: serverConfig }]);
     seo.update({ title: 'Accueil', description: 'x', page: { key: 'home' }, jsonLd: () => [{}] });
     seo.update({ title: 'Page introuvable', description: 'y', page: null, noindex: true });
+    expect(attr(head, 'meta[property="og:image:alt"]', 'content')).toBeNull();
 
     expect(attr(head, 'meta[name="robots"]', 'content')).toBe('noindex');
     expect(head.querySelector('link[rel="canonical"]')).toBeNull();
@@ -102,5 +105,18 @@ describe('SeoService', () => {
 
     expect(attr(head, 'link[rel="canonical"]', 'href')).toBe(`${SITE}/contact/`);
     expect(head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+  });
+});
+
+describe('absoluteImageUrl', () => {
+  it('puts a site path after SITE_URL, encoded, and keeps a full address', () => {
+    expect(absoluteImageUrl(SITE, '/assets/g/r1.webp')).toBe(`${SITE}/assets/g/r1.webp`);
+    expect(absoluteImageUrl(SITE, '/assets/photo été.webp')).toBe(
+      `${SITE}/assets/photo%20%C3%A9t%C3%A9.webp`,
+    );
+    expect(absoluteImageUrl(SITE, 'assets/x.webp')).toBe(`${SITE}/assets/x.webp`);
+    expect(absoluteImageUrl(SITE, 'https://cdn.example.com/x.webp')).toBe(
+      'https://cdn.example.com/x.webp',
+    );
   });
 });

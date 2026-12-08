@@ -1,7 +1,7 @@
 import { ApplicationConfig, Provider, mergeApplicationConfig } from '@angular/core';
 import { HTTP_TRANSFER_CACHE_ORIGIN_MAP, HttpBackend } from '@angular/common/http';
 import { provideServerRendering, withRoutes } from '@angular/ssr';
-import { serverEnvironment } from '../server/environment';
+import { serverEnvironment } from '../server/server-environment';
 import { SITE_URL_PLACEHOLDER } from '../server/site-url';
 import { appConfig } from './app.config';
 import { serverRoutes } from './app.routes.server';

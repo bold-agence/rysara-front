@@ -17,11 +17,6 @@ const PAGES: Record<Source, Record<'fr' | 'en', string>> = {
 /** Le filigrane de la bannière dépend de la hauteur de la bannière, donc du contenu de la page. */
 const HIDE_PAGE_ARTWORK = '.res-hero .watermark { visibility: hidden !important; }';
 
-/** Zone de la liste des hébergements du panneau, à hauteur fixe pour comparer la coquille seule. */
-const BOOKING_LIST_PLACEHOLDER =
-  '.bk-rooms > * { visibility: hidden !important; } ' +
-  '@media (max-width: 900px) { .bk-rooms { height: 400px !important; overflow: hidden !important; } }';
-
 /** Ouvre la page et attend la fin du chargement (classe `ready`) et des polices. */
 async function openPage(page: Page, path: string): Promise<void> {
   await page.goto(path, { waitUntil: 'load' });
@@ -69,13 +64,10 @@ for (const lang of ['fr', 'en'] as const) {
     test('panneau de réservation ouvert', async ({ page }) => {
       await page.click('.header__right [data-open-book]');
       await expect(page.locator('body')).toHaveClass(/book-open/);
+      // Liste des hébergements : écrite par rysara.js (template) ou chargée depuis l'API (site).
+      await expect(page.locator('.bk-rooms ul.on button').first()).toBeVisible();
       await page.waitForTimeout(1200);
-      // La liste des hébergements vient des données (simulées dans le template, API plus tard) :
-      // même hauteur des deux côtés (elle est dans le flux sous 900 px), contenu masqué.
-      await page.addStyleTag({ content: BOOKING_LIST_PLACEHOLDER });
-      await expect(page).toHaveScreenshot(shot('booking-open'), {
-        mask: [page.locator('.bk-rooms')],
-      });
+      await expect(page).toHaveScreenshot(shot('booking-open'));
     });
 
     test('pied de page', async ({ page }) => {

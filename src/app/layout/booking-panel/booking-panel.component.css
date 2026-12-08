@@ -106,55 +106,6 @@
   min-height: 0;
   overflow-y: auto;
 }
-.bk-rooms ul {
-  list-style: none;
-  display: none;
-  gap: 4px;
-  text-align: center;
-}
-.bk-rooms ul.on {
-  display: grid;
-  animation: bkFade 0.6s var(--slow);
-}
-@keyframes bkFade {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.bk-rooms button {
-  width: 100%;
-  padding: 12px 6px;
-  display: grid;
-  gap: 3px;
-  transition: opacity 0.3s;
-}
-.bk-rooms b {
-  font-weight: 600;
-  font-size: 13.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.bk-rooms small {
-  font-size: 13.5px;
-  color: var(--grey-dark);
-  font-variant-numeric: tabular-nums;
-}
-.bk-rooms ul:hover button {
-  opacity: 0.45;
-}
-.bk-rooms ul button:hover,
-.bk-rooms button[aria-pressed='true'] {
-  opacity: 1;
-}
-.bk-rooms button[aria-pressed='true'] b {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
 .bk-form {
   overflow-y: auto;
   overscroll-behavior: contain;
