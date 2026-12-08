@@ -8,7 +8,7 @@ import compression from 'compression';
 import express from 'express';
 import { join } from 'node:path';
 import { NO_CACHE, staticCacheControl } from './server/cache-headers';
-import { serverEnvironment } from './server/environment';
+import { serverEnvironment } from './server/server-environment';
 import { legacyRedirects, trailingSlashRedirect } from './server/redirects';
 import { runtimeConfigRoute } from './server/runtime-config.route';
 import { CSP_NONCE_LOCAL, injectNonce, securityHeaders } from './server/security-headers';
@@ -18,7 +18,8 @@ import { injectSiteUrl } from './server/site-url';
 /**
  * Serveur du site (Express) : en-têtes de sécurité, compression, redirections, fichiers du site,
  * fichiers produits à la demande (/config.json, robots.txt, sitemap.xml), puis rendu Angular.
- * Configuration : variables d'environnement lues au démarrage (src/server/environment.ts).
+ * Configuration : fichier .env et variables du terminal, lus et vérifiés au démarrage
+ * (src/server/server-environment.ts) ; le serveur refuse de démarrer s'il manque une variable.
  */
 const env = serverEnvironment;
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -92,7 +93,7 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
       throw error;
     }
     console.log(
-      `Node Express server listening on http://localhost:${env.port} (site ${env.siteUrl}, API ${env.apiUrl})`,
+      `Node Express server listening on port ${env.port} (site ${env.siteUrl}, API ${env.apiUrl})`,
     );
   });
 }

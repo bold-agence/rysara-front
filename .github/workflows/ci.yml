@@ -50,5 +50,13 @@ jobs:
       - name: Unit tests
         run: npm test -- --watch=false
 
+      # Le pré-rendu charge la configuration du serveur, qui refuse de démarrer sans ses variables.
+      # Valeurs d'exemple fictives, données ici (jamais de .env versionné). Sur cette étape seulement :
+      # NODE_ENV=production au niveau du job ferait sauter les devDependencies de `npm ci`.
       - name: Build
         run: npm run build
+        env:
+          NODE_ENV: production
+          PORT: '4000'
+          API_URL: https://api.example.com/api
+          SITE_URL: https://www.example.com

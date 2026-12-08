@@ -1,10 +1,11 @@
 /**
- * Variables d'environnement du serveur Node, lues une fois au démarrage (seul endroit, avec
- * server.ts, où `process.env` est lu). Changer une valeur = redémarrer le serveur, sans reconstruire
- * le site. Liste commentée : .env.example.
+ * Variables d'environnement du serveur Node : règles de lecture et de validation (fonction pure,
+ * testée). Le chargement au démarrage (fichier .env, arrêt du serveur en cas d'erreur) est dans
+ * server-environment.ts. Changer une valeur = redémarrer le serveur, sans reconstruire le site.
+ * Liste commentée : .env.example.
  *
- * En production (NODE_ENV=production), API_URL et SITE_URL sont obligatoires ; ailleurs, des valeurs
- * de développement sont prises par défaut (API et site en local).
+ * Aucune valeur par défaut : NODE_ENV, PORT, API_URL et SITE_URL sont obligatoires dans tous les
+ * modes ; API_INTERNAL_URL et ALLOWED_HOSTS sont facultatives.
  */
 
 export interface ServerEnvironment {
@@ -21,45 +22,80 @@ export interface ServerEnvironment {
   readonly allowedHosts: readonly string[];
 }
 
-/** Valeurs par défaut hors production : l'API locale et le site sur le port 4200 (CORS de l'API). */
-export const DEVELOPMENT_DEFAULTS = {
-  API_URL: 'http://localhost:3000/api',
-  SITE_URL: 'http://localhost:4200',
-  PORT: '4200',
-} as const;
+/** Valeurs acceptées pour NODE_ENV. */
+export const NODE_ENVS = ['development', 'production'] as const;
+
+/** Variables sans lesquelles le serveur refuse de démarrer. */
+export const REQUIRED_VARIABLES = ['NODE_ENV', 'PORT', 'API_URL', 'SITE_URL'] as const;
+
+/** Environnement invalide : `problems` liste toutes les erreurs trouvées, pas seulement la première. */
+export class EnvironmentError extends Error {
+  constructor(readonly problems: readonly string[]) {
+    super(
+      `Invalid environment: ${problems.join('; ')}. ` +
+        'Copy .env.example to .env and fill it in (a variable set in the shell overrides .env).',
+    );
+    this.name = 'EnvironmentError';
+  }
+}
 
 type Env = Readonly<Record<string, string | undefined>>;
 
 export function readServerEnvironment(env: Env): ServerEnvironment {
-  const production = env['NODE_ENV'] === 'production';
-  const value = (name: keyof typeof DEVELOPMENT_DEFAULTS): string => {
+  const problems: string[] = [];
+  const required = (name: (typeof REQUIRED_VARIABLES)[number]): string | null => {
     const raw = env[name]?.trim();
-    if (raw) {
-      return raw;
+    if (!raw) {
+      problems.push(`${name} is required`);
+      return null;
     }
-    if (production && name !== 'PORT') {
-      throw new Error(`${name} is required when NODE_ENV=production`);
+    return raw;
+  };
+  const check = <T>(read: () => T): T | null => {
+    try {
+      return read();
+    } catch (error) {
+      problems.push((error as Error).message);
+      return null;
     }
-    return DEVELOPMENT_DEFAULTS[name];
   };
 
-  const apiUrl = parseHttpUrl('API_URL', value('API_URL'));
-  const siteUrl = parseHttpUrl('SITE_URL', value('SITE_URL'));
-  if (siteUrl.pathname !== '/') {
-    throw new Error('SITE_URL must be an origin without path (https://example.com)');
+  const nodeEnv = required('NODE_ENV');
+  if (nodeEnv !== null && !(NODE_ENVS as readonly string[]).includes(nodeEnv)) {
+    problems.push(`NODE_ENV must be one of: ${NODE_ENVS.join(', ')}`);
   }
+  const production = nodeEnv === 'production';
+
+  const rawPort = required('PORT');
+  const port = rawPort === null ? null : Number(rawPort);
+  if (port !== null && (!Number.isInteger(port) || port < 1 || port > 65535)) {
+    problems.push('PORT must be an integer between 1 and 65535');
+  }
+
+  const rawApiUrl = required('API_URL');
+  const apiUrl = rawApiUrl === null ? null : check(() => parseHttpUrl('API_URL', rawApiUrl));
+
+  const rawSiteUrl = required('SITE_URL');
+  const siteUrl = rawSiteUrl === null ? null : check(() => parseHttpUrl('SITE_URL', rawSiteUrl));
+  if (siteUrl && siteUrl.pathname !== '/') {
+    problems.push('SITE_URL must be an origin without path (https://example.com)');
+  }
+
   const internal = env['API_INTERNAL_URL']?.trim();
-  const apiInternalUrl = internal ? parseHttpUrl('API_INTERNAL_URL', internal) : null;
-  if (apiInternalUrl && trimSlash(apiInternalUrl.pathname) !== trimSlash(apiUrl.pathname)) {
+  const apiInternalUrl = internal ? check(() => parseHttpUrl('API_INTERNAL_URL', internal)) : null;
+  if (
+    apiInternalUrl &&
+    apiUrl &&
+    trimSlash(apiInternalUrl.pathname) !== trimSlash(apiUrl.pathname)
+  ) {
     // Le transfer cache d'Angular ne fait correspondre que les origines (HTTP_TRANSFER_CACHE_ORIGIN_MAP).
-    throw new Error(
+    problems.push(
       'API_INTERNAL_URL must have the same path as API_URL (only the origin may differ)',
     );
   }
 
-  const port = Number(value('PORT'));
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error('PORT must be an integer between 1 and 65535');
+  if (problems.length || port === null || !apiUrl || !siteUrl) {
+    throw new EnvironmentError(problems);
   }
 
   const allowedHosts = new Set(
@@ -103,6 +139,3 @@ function trimSlash(path: string): string {
 function withoutTrailingSlash(url: URL): string {
   return url.origin + trimSlash(url.pathname);
 }
-
-/** Lues au chargement du module, c'est-à-dire au démarrage du serveur. */
-export const serverEnvironment: ServerEnvironment = readServerEnvironment(process.env);

@@ -7,9 +7,11 @@
  * - Chaque capture existe en 3 tailles d'écran. `npm run visual:reference` photographie le template
  *   (références, non versionnées) ; `npm run visual` photographie le site et le compare.
  * - Navigateur : le Chrome installé sur la machine (aucun téléchargement), ou PLAYWRIGHT_CHANNEL.
- * - Données : l'API locale (API_URL, par défaut http://localhost:3000/api) avec les données du seed,
+ * - Données : l'API locale avec les données du seed (API_URL du .env, ou du terminal qui l'emporte),
  *   lancée avec SITE_URL=http://localhost:4000 (le panneau la lit depuis le navigateur).
  */
+// En premier : lecture du .env (une variable du terminal l'emporte), avant viewports.ts.
+import './e2e/support/load-env';
 import { defineConfig } from '@playwright/test';
 import { API_URL, Source, VIEWPORTS, ViewportName } from './e2e/support/viewports';
 
@@ -81,11 +83,15 @@ export default defineConfig({
       command: 'node dist/rysara-front/server/server.mjs',
       url: `${BASE_URLS.site}/`,
       reuseExistingServer: false,
+      // Tout est donné ici : le .env du site (port 4200…) ne doit pas s'appliquer aux captures.
       env: {
+        NODE_ENV: 'development',
         PORT: '4000',
         NG_ALLOWED_HOSTS: 'localhost',
         API_URL,
+        API_INTERNAL_URL: '',
         SITE_URL: BASE_URLS.site,
+        ALLOWED_HOSTS: '',
       },
     },
   ],

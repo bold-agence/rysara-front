@@ -12,7 +12,19 @@ export type Source = 'template' | 'site';
 
 /**
  * API locale lue par le site pendant les captures (et par les tests pour aligner les photos du
- * template sur celles de l'API). Elle doit accepter l'origine du site des captures :
- * SITE_URL=http://localhost:4000 côté API.
+ * template sur celles de l'API) : API_URL du .env du site, ou du terminal (qui l'emporte). Aucune
+ * valeur par défaut. Elle doit accepter l'origine du site des captures : SITE_URL=http://localhost:4000
+ * côté API.
  */
-export const API_URL = process.env['API_URL'] ?? 'http://localhost:3000/api';
+export const API_URL = requiredApiUrl();
+
+function requiredApiUrl(): string {
+  const value = process.env['API_URL']?.trim();
+  if (!value) {
+    throw new Error(
+      'API_URL is required for the Playwright tests (local API with the seed data): ' +
+        'set it in .env or in the shell.',
+    );
+  }
+  return value;
+}

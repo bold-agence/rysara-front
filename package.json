@@ -8,7 +8,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:rysara-front": "node --env-file-if-exists=.env dist/rysara-front/server/server.mjs",
+    "serve:ssr:rysara-front": "node dist/rysara-front/server/server.mjs",
     "lint": "ng lint",
     "prepare": "husky",
     "check:secrets": "secretlint \"**/*\"",

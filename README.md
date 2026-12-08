@@ -15,7 +15,7 @@ réservations, messages) viennent de l'API `rysara-api`.
 
 ```bash
 npm install
-cp .env.example .env   # facultatif : les valeurs par défaut conviennent en local
+cp .env.example .env   # obligatoire : le serveur, `npm start` et `npm run build` le lisent
 ```
 
 `npm install` installe aussi le hook git `pre-commit` (husky, via le script `prepare`).
@@ -23,23 +23,35 @@ cp .env.example .env   # facultatif : les valeurs par défaut conviennent en loc
 ## Configuration (variables du serveur)
 
 Le site n'a **aucun fichier `environment`** : la configuration est lue par le serveur Node au
-démarrage (`src/server/environment.ts`, seul endroit avec `src/server.ts` où `process.env` est lu).
-Changer une valeur demande de redémarrer le serveur, pas de reconstruire le site.
+démarrage, dans le fichier `.env` à la racine du projet (jamais versionné ; modèle commenté :
+`.env.example`). Le serveur lit `.env` lui-même (`src/server/server-environment.ts`, seul endroit
+avec `src/server.ts` où `process.env` est lu) : serveur construit, `npm start`, et aussi
+`npm run build`, dont le pré-rendu charge cette configuration. Une variable déjà définie dans le
+terminal l'emporte sur `.env`, comme dans l'API. Changer une valeur demande de redémarrer le
+serveur, pas de reconstruire le site.
 
-| Variable           | Rôle                                                                  | Hors production             |
-| ------------------ | --------------------------------------------------------------------- | --------------------------- |
-| `NODE_ENV`         | `production` : `API_URL` et `SITE_URL` obligatoires, HSTS envoyé      | `development`               |
-| `PORT`             | Port d'écoute                                                         | `4200`                      |
-| `API_URL`          | Adresse publique de l'API, appelée par le navigateur                  | `http://localhost:3000/api` |
-| `API_INTERNAL_URL` | Facultatif : adresse de l'API vue du serveur (même chemin qu'API_URL) | —                           |
-| `SITE_URL`         | Adresse publique du site, sans chemin (canonique, hreflang, sitemap)  | `http://localhost:4200`     |
-| `ALLOWED_HOSTS`    | Facultatif : autres noms d'hôte acceptés, séparés par des virgules    | —                           |
+**Aucune valeur par défaut** : s'il manque une variable obligatoire ou si une valeur est invalide,
+le serveur refuse de démarrer et affiche toutes les erreurs d'un coup, par exemple
+`Invalid environment: API_URL is required; SITE_URL is required. Copy .env.example to .env and fill it in (…)`.
+
+| Variable           | Rôle                                                                     | Obligatoire |
+| ------------------ | ------------------------------------------------------------------------ | ----------- |
+| `NODE_ENV`         | `development` ou `production` (HSTS envoyé, localhost refusé comme hôte) | oui         |
+| `PORT`             | Port d'écoute                                                            | oui         |
+| `API_URL`          | Adresse publique de l'API, appelée par le navigateur                     | oui         |
+| `SITE_URL`         | Adresse publique du site, sans chemin (canonique, hreflang, sitemap)     | oui         |
+| `API_INTERNAL_URL` | Adresse de l'API vue du serveur (même chemin qu'`API_URL`)               | non         |
+| `ALLOWED_HOSTS`    | Autres noms d'hôte acceptés, séparés par des virgules                    | non         |
 
 - Le navigateur reçoit la partie publique (`apiUrl`, `siteUrl`) par `GET /config.json`, lu une
   seule fois au premier appel à l'API. Rien de secret : le site n'en a besoin d'aucun.
-- `npm run serve:ssr:rysara-front` lit `.env` s'il existe (`node --env-file-if-exists=.env`).
 - Noms d'hôte acceptés (protection d'Angular contre les requêtes vers un hôte inconnu) : ceux
   d'`ALLOWED_HOSTS`, celui de `SITE_URL`, et `localhost` hors production.
+- **CI** (`.github/workflows/ci.yml`) : l'étape de construction reçoit des valeurs d'exemple
+  fictives dans son bloc `env:` ; aucun `.env` n'est versionné.
+- **Playwright** lit aussi `.env` (même règle : le terminal l'emporte) ; `API_URL` y est
+  obligatoire. Le serveur des captures reçoit toutes ses variables de `playwright.config.ts`
+  (port 4000), le `.env` ne s'y applique pas.
 - **En local, le site doit tourner sur le port 4200** : l'API n'accepte qu'une origine pour le
   site (`SITE_URL=http://localhost:4200` dans `rysara-api`). C'est le port de `npm start` comme du
   serveur construit.
@@ -52,7 +64,7 @@ Changer une valeur demande de redémarrer le serveur, pas de reconstruire le sit
 | `npm run start:en`               | Serveur de développement en anglais                                |
 | `npm run extract-i18n`           | Extrait les textes à traduire dans `src/locale/messages.json`      |
 | `npm run build`                  | Construction de production (navigateur + serveur SSR) dans `dist/` |
-| `npm run serve:ssr:rysara-front` | Lance le serveur SSR construit sur le port 4200 (lit `.env`)       |
+| `npm run serve:ssr:rysara-front` | Lance le serveur SSR construit (lit `.env`, port `PORT`)           |
 | `npm test`                       | Tests unitaires (Vitest)                                           |
 | `npm run lint`                   | ESLint sur `src/` et `e2e/` (TypeScript et templates HTML)         |
 | `npm run format`                 | Met en forme tout le projet avec Prettier                          |
@@ -186,8 +198,8 @@ Playwright compare le site au template servi en local, en français et en anglai
   bannière et la galerie (écrites dans ses pages) sont refaites avec les photos de l'API : la
   comparaison porte sur la mise en page, pas sur le choix des photos.
 
-Les hébergements viennent de l'API locale avec les données du seed : `API_URL` (par défaut
-`http://localhost:3000/api`), lancée avec `SITE_URL=http://localhost:4000` pour accepter le site des
+Les hébergements viennent de l'API locale avec les données du seed : `API_URL` du `.env` (ou du
+terminal, qui l'emporte), API lancée avec `SITE_URL=http://localhost:4000` pour accepter le site des
 captures. Exemple : `API_URL=http://localhost:3100/api npm run visual`.
 
 Les images y sont décodées avant la capture (`decoding="sync"`, `img.decode()`) : sinon Chrome
