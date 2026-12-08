@@ -1,0 +1,229 @@
+/* date-range-calendar : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 25;
+  width: min(720px, 100%);
+  background: var(--white);
+  border: 1px solid var(--ink);
+  box-shadow: 0 28px 70px #0000001f;
+  padding: 24px 32px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.35s var(--slow),
+    transform 0.45s var(--slow);
+}
+:host(.open) {
+  opacity: 1;
+  transform: none;
+}
+.cal__months {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--m, 2), minmax(0, 1fr));
+  gap: 44px;
+}
+.cal__nav {
+  position: absolute;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: opacity 0.3s;
+  z-index: 1;
+}
+.cal__prev {
+  left: -12px;
+}
+.cal__next {
+  right: -12px;
+}
+.cal__nav svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.cal__nav:hover {
+  opacity: 0.55;
+}
+.cal__nav:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+.cal__title {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  text-transform: uppercase;
+  font-size: 19px;
+  line-height: 44px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 2px;
+}
+.cal__wd {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: #8a8a8a;
+  padding: 4px 0 8px;
+}
+.cal__d {
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ink);
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+@media (hover: hover) {
+  .cal__d:not(:disabled):not(.is-edge):hover {
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+}
+.cal__d:disabled {
+  color: #c4c4c4;
+  cursor: default;
+}
+.cal__d.is-rng {
+  background: var(--paper);
+}
+.cal__d.is-edge {
+  background: var(--black);
+  color: var(--white);
+}
+.cal__d.is-today::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+.cal__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 18px;
+}
+.cal__info {
+  font-size: 15px;
+  color: #4a4a4a;
+}
+.cal__act {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-left: auto;
+}
+.cal__act .link {
+  font-size: 11.5px;
+  color: var(--grey);
+}
+.cal__act .btn {
+  padding: 12px 24px;
+}
+:host(.cal--dark) {
+  grid-column: 1/-1;
+  top: calc(100% + 6px);
+  width: 100%;
+  background: #0b0b0b;
+  border-color: #3a3a3a;
+  box-shadow: 0 28px 70px #000000b3;
+  padding: 16px 18px 18px;
+  color: var(--white);
+}
+:host(.cal--dark) .cal__nav,
+:host(.cal--dark) .cal__d {
+  color: var(--white);
+}
+:host(.cal--dark) .cal__prev {
+  left: -10px;
+}
+:host(.cal--dark) .cal__next {
+  right: -10px;
+}
+:host(.cal--dark) .cal__title {
+  font-size: 18px;
+}
+:host(.cal--dark) .cal__wd {
+  color: #7a7a7a;
+}
+:host(.cal--dark) .cal__d {
+  height: 38px;
+}
+@media (hover: hover) {
+  :host(.cal--dark) .cal__d:not(:disabled):not(.is-edge):hover {
+    box-shadow: inset 0 0 0 1px var(--white);
+  }
+}
+:host(.cal--dark) .cal__d:disabled {
+  color: #4a4a4a;
+}
+:host(.cal--dark) .cal__d.is-rng {
+  background: #262626;
+}
+:host(.cal--dark) .cal__d.is-edge {
+  background: var(--white);
+  color: var(--black);
+}
+:host(.cal--dark) .cal__foot {
+  border-color: #2a2a2a;
+  margin-top: 14px;
+  padding-top: 14px;
+}
+:host(.cal--dark) .cal__info {
+  color: #a8a8a8;
+  font-size: 13.5px;
+}
+:host(.cal--dark) .cal__act .link {
+  color: #a8a8a8;
+}
+:host(.cal--dark) .cal__act .btn {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+  padding: 10px 20px;
+}
+:host(.cal--dark) .cal__act .btn:hover {
+  background: transparent;
+  color: var(--white);
+}
+@media (max-width: 759px) {
+  :host {
+    padding: 18px 14px;
+  }
+}
+@media (max-width: 759px) {
+  .cal__prev {
+    left: -6px;
+  }
+}
+@media (max-width: 759px) {
+  .cal__next {
+    right: -6px;
+  }
+}

@@ -1,0 +1,36 @@
+<figure class="cta2__media img-reveal" ryReveal>
+  <img decoding="async" [src]="image()" [alt]="imageAlt()" loading="lazy" ryParallax="drift" />
+</figure>
+<div class="cta2__text">
+  <span class="label reveal" ryReveal>{{ kicker() }}</span>
+  <h2 class="display reveal" ryReveal>{{ heading() }}</h2>
+  <p class="reveal" ryReveal>{{ text() }}</p>
+  <ul class="cta2__contacts reveal" ryReveal>
+    <li>
+      <span class="label">{{ labels.phone }}</span><a [href]="contact.phone.href">{{
+        contact.phone.display
+      }}</a>
+    </li>
+    <li>
+      <span class="label">{{ labels.whatsapp }}</span><a
+        [href]="contact.whatsapp.href"
+        target="_blank"
+        rel="noopener"
+        >{{ contact.whatsapp.display }}</a
+      >
+    </li>
+  </ul>
+  @let link = action();
+  @if (link.route) {
+    <a
+      [routerLink]="link.route | routePath"
+      [queryParams]="link.queryParams"
+      [fragment]="link.fragment"
+      class="btn btn--light label reveal"
+      ryReveal
+      >{{ link.label }}</a
+    >
+  } @else {
+    <a [href]="link.href" class="btn btn--light label reveal" ryReveal>{{ link.label }}</a>
+  }
+</div>

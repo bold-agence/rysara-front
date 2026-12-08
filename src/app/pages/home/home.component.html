@@ -1,65 +1,331 @@
-<section class="res-hero" id="hero">
-  <img
-    decoding="async"
-    class="watermark watermark--hero"
-    src="/assets/icone-clair.svg"
-    alt=""
-    aria-hidden="true"
-  />
-  <div class="res-hero__in">
-    <p class="label muted" i18n="@@home.draft.label">Page provisoire</p>
-    <h1 class="display" i18n="@@home.draft.title">Rysara Hôtel</h1>
-    <p class="legal__upd" i18n="@@home.draft.subtitle">La page d'accueil arrive bientôt.</p>
-  </div>
-</section>
-<section class="section res-simple">
-  <p class="body" i18n="@@home.draft.intro">
-    Cette page sert à vérifier la mise en page commune : en-tête, menu, panneau de réservation, pied
-    de page, défilement et changements de page.
-  </p>
-  <div class="res-actions">
-    <a href="#essai-ancre" class="label link" i18n="@@home.draft.anchorLink"
-      >Aller en bas de la page</a
+<section
+  ry-hero
+  [variant]="'home'"
+  [image]="'/assets/hero.webp'"
+  [kicker]="hero.kicker"
+  [subtitle]="hero.subtitle"
+  [links]="hero.links"
+  [linksLabel]="hero.linksLabel"
+  [withBar]="true"
+></section>
+
+<section
+  ry-quick-booking-bar
+  aria-label="Réserver un séjour"
+  i18n-aria-label="@@home.quickBooking.label"
+></section>
+
+<!-- Présentation : texte à gauche, mosaïque de photos à droite -->
+<section class="intro2">
+  <div class="intro2__text">
+    <span class="label intro__kicker reveal" ryReveal i18n="@@home.intro.kicker"
+      >Hôtel 4 étoiles · Depuis 2015</span
     >
-    <a [routerLink]="'accommodations' | routePath" class="btn label" i18n="@@home.draft.pageLink"
-      >Nos hébergements</a
-    >
-  </div>
-</section>
-@for (block of blocks; track block) {
-  <section class="section res-simple">
-    <p class="body reveal" ryReveal i18n="@@home.draft.block">
-      Contenu provisoire, pour pouvoir faire défiler la page et voir les éléments apparaître.
+    <div class="intro2__logo" #introLogoWrap>
+      <img
+        decoding="async"
+        class="logo-open"
+        id="introLogo"
+        src="/assets/logo-blanc.svg"
+        [alt]="siteName"
+        ryOpenOnView
+        [observe]="introLogoWrap"
+      />
+    </div>
+    <h2 class="intro2__title reveal" ryReveal i18n="@@home.intro.title">
+      Un véritable havre de paix en plein cœur de Dakar
+    </h2>
+    <p class="body reveal" ryReveal i18n="@@home.intro.text">
+      Situé dans le quartier huppé du Plateau, le Rysara Hôtel se veut le parfait pied-à-terre lors
+      de votre séjour à Dakar. Pensés aussi bien pour les touristes que pour les voyageurs
+      d'affaires, les lieux inspirent sérénité et hospitalité, pour faire de votre séjour une
+      expérience inoubliable.
     </p>
-  </section>
-}
-<!-- Essai de la couche API (provisoire) : liste lue par le serveur, liens vers les fiches. -->
-<section class="section res-simple" id="essai-api">
-  <p class="label muted" i18n="@@home.draft.apiLabel">Essai de l'API</p>
-  @switch (accommodations().state) {
-    @case ('ready') {
-      <ul class="body">
-        @for (item of accommodationList(); track item.slug) {
-          <li>
-            <a [routerLink]="'accommodationDetail' | routePath: { slug: item.slug }" class="link">{{
-              item.name | localized
-            }}</a>
-          </li>
-        }
-      </ul>
-    }
-    @case ('error') {
-      <p class="body" i18n="@@home.draft.apiError">
-        Les hébergements ne peuvent pas être affichés pour le moment.
-      </p>
-    }
-  }
-</section>
-<section class="section res-simple" id="essai-ancre">
-  <p class="body reveal" ryReveal i18n="@@home.draft.anchorTarget">
-    Vous êtes arrivé à l'ancre en bas de la page.
-  </p>
-  <div class="res-actions">
-    <a href="#top" class="label link" i18n="@@home.draft.backToTop">Revenir en haut</a>
+    <figure class="intro2__award reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/booking-award-2026.webp"
+        alt="Booking.com, Traveller Review Awards 2026 : Rysara Hotel, 9,0 sur 10"
+        i18n-alt="@@home.intro.awardAlt"
+        width="320"
+        height="400"
+        loading="lazy"
+      />
+      <figcaption i18n="@@home.intro.award">
+        Lauréat des Traveller Review Awards 2026 de Booking.com
+      </figcaption>
+    </figure>
+    <a
+      [routerLink]="'ourHotel' | routePath"
+      class="btn label reveal intro2__btn"
+      ryReveal
+      i18n="@@home.intro.story"
+      >Notre histoire</a
+    >
+  </div>
+  <div class="intro2__mosaic">
+    <figure class="big img-reveal" ryReveal>
+      <img
+        decoding="async"
+        id="introImg"
+        src="/assets/facade.webp"
+        alt="Façade du Rysara Hôtel, avenue des Jambaars"
+        i18n-alt="@@home.intro.facadeAlt"
+        loading="lazy"
+      />
+    </figure>
+    <figure class="img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/accueil-desk.webp"
+        alt="Accueil d'un client à la réception"
+        i18n-alt="@@home.intro.receptionAlt"
+        loading="lazy"
+      />
+    </figure>
+    <figure class="img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/suite-junior.webp"
+        alt="Suite Junior"
+        i18n-alt="@@home.intro.suiteAlt"
+        loading="lazy"
+      />
+    </figure>
   </div>
 </section>
+
+<!-- Galerie à faire glisser -->
+<div
+  class="hscroll"
+  id="gallery"
+  ryDragScroll
+  aria-label="Galerie photo, faites glisser"
+  i18n-aria-label="@@home.gallery.label"
+>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/chambre-superieure.webp"
+      alt="Chambre Supérieure"
+      i18n-alt="@@home.gallery.superiorAlt"
+      loading="lazy"
+    />
+    <figcaption class="label" i18n="@@home.gallery.superior">Chambre Supérieure</figcaption>
+  </figure>
+  <figure class="n">
+    <img
+      decoding="async"
+      src="/assets/salle-reunion.webp"
+      alt="Salle de réunion"
+      i18n-alt="@@home.gallery.meetingAlt"
+      loading="lazy"
+    />
+    <figcaption class="label" i18n="@@home.gallery.meeting">Salle de réunion</figcaption>
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/chambre-plateau.webp"
+      alt="Chambre avec plateau de bienvenue"
+      i18n-alt="@@home.gallery.roomAlt"
+      loading="lazy"
+    />
+    <figcaption class="label" i18n="@@home.gallery.room">En chambre</figcaption>
+  </figure>
+  <figure class="n">
+    <img
+      decoding="async"
+      src="/assets/cocktail.webp"
+      alt="Cocktail servi au bar"
+      i18n-alt="@@home.gallery.barAlt"
+      loading="lazy"
+    />
+    <figcaption class="label" i18n="@@home.gallery.bar">Le bar</figcaption>
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/studio-romy.webp"
+      alt="Salon d'un studio"
+      i18n-alt="@@home.gallery.studioAlt"
+      loading="lazy"
+    />
+    <figcaption class="label">Studio Romy</figcaption>
+  </figure>
+  <figure class="n">
+    <img
+      decoding="async"
+      src="/assets/salle-de-bain.webp"
+      alt="Salle de bain"
+      i18n-alt="@@home.gallery.bathroomAlt"
+      loading="lazy"
+    />
+    <figcaption class="label" i18n="@@home.gallery.bathroom">Salle de bain</figcaption>
+  </figure>
+</div>
+
+<!-- Prestations -->
+<section class="section center paper" id="prestations">
+  <div class="reveal" ryReveal>
+    <span class="label muted" i18n="@@home.services.kicker">Nos prestations</span>
+    <h2 class="display h2" style="margin-top: 14px" i18n="@@home.services.title">
+      Au plaisir de vous servir
+    </h2>
+    <p class="body" i18n="@@home.services.text">
+      Un petit-déjeuner riche pour bien démarrer la journée, en buffet ou servi en chambre. Un
+      déjeuner d'affaires ou en famille ? Le restaurant vous propose un nouveau menu chaque jour, à
+      l'intérieur ou en terrasse, avec des produits frais et de saison.
+    </p>
+    <a
+      [routerLink]="'restaurant' | routePath"
+      class="label link"
+      style="display: inline-block; margin-top: 26px"
+      i18n="@@home.services.restaurantLink"
+      >Découvrir le restaurant</a
+    >
+  </div>
+  <div class="grid4">
+    <div class="reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/petit-dejeuner.webp"
+          alt="Petit-déjeuner"
+          i18n-alt="@@home.services.breakfastAlt"
+          loading="lazy"
+        />
+      </figure>
+      <p class="label" i18n="@@home.services.breakfast">Petit-déjeuner</p>
+    </div>
+    <div class="reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/restaurant.webp"
+          alt="Salle du restaurant"
+          i18n-alt="@@home.services.restaurantAlt"
+          loading="lazy"
+        />
+      </figure>
+      <p class="label" i18n="@@home.services.restaurant">Restaurant</p>
+    </div>
+    <div class="reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/barman.webp"
+          alt="Le barman prépare un cocktail"
+          i18n-alt="@@home.services.barAlt"
+          loading="lazy"
+        />
+      </figure>
+      <p class="label" i18n="@@home.services.bar">Bar</p>
+    </div>
+    <div class="reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/cocktail.webp"
+          alt="Cocktail"
+          i18n-alt="@@home.services.cocktailsAlt"
+          loading="lazy"
+        />
+      </figure>
+      <p class="label" i18n="@@home.services.cocktails">Cocktails</p>
+    </div>
+  </div>
+</section>
+
+<section
+  ry-feature-banner
+  id="reserver"
+  [image]="'/assets/chambre-deluxe.webp'"
+  [kicker]="feature.kicker"
+  [headingLines]="feature.headingLines"
+  [action]="feature.action"
+  [bareAction]="true"
+></section>
+
+<!-- Séminaires et événements -->
+<section class="section rdv" id="seminaires">
+  <h2 class="display h2 rdv__head reveal" ryReveal i18n="@@home.events.title">
+    Vos rendez-vous d'exception
+  </h2>
+  <div class="rdv__grid">
+    <article class="rdv__card reveal" ryReveal>
+      <a
+        [routerLink]="'events' | routePath"
+        class="rdv__img img-reveal"
+        ryReveal
+        tabindex="-1"
+        aria-hidden="true"
+        ><img
+          decoding="async"
+          src="/assets/seminaire.webp"
+          alt="Salle de séminaire en U"
+          i18n-alt="@@home.events.meetingsAlt"
+          loading="lazy"
+      /></a>
+      <span class="label muted">Business</span>
+      <h3 class="display rdv__title">
+        <a [routerLink]="'events' | routePath" i18n="@@home.events.meetings">Séminaires</a>
+      </h3>
+      <p class="body" i18n="@@home.events.meetingsText">
+        Trois salles entièrement équipées, dans un cadre calme, apaisant et insonorisé. Un lieu, un
+        service, une expérience.
+      </p>
+      <a
+        [routerLink]="'events' | routePath"
+        class="label link rdv__more"
+        i18n="@@home.events.discover"
+        >Découvrir <span aria-hidden="true">→</span></a
+      >
+    </article>
+    <article class="rdv__card reveal" ryReveal>
+      <a
+        [routerLink]="'events' | routePath"
+        fragment="evenements"
+        class="rdv__img img-reveal"
+        ryReveal
+        tabindex="-1"
+        aria-hidden="true"
+        ><img
+          decoding="async"
+          src="/assets/p/re-32.webp"
+          alt="Cocktail servi au bar du Rysara"
+          i18n-alt="@@home.events.celebrationsAlt"
+          loading="lazy"
+      /></a>
+      <span class="label muted" i18n="@@home.events.celebrationsKicker">Célébrations</span>
+      <h3 class="display rdv__title">
+        <a
+          [routerLink]="'events' | routePath"
+          fragment="evenements"
+          i18n="@@home.events.celebrations"
+          >Événements</a
+        >
+      </h3>
+      <p class="body" i18n="@@home.events.celebrationsText">
+        Anniversaire, cocktail, dîner d'affaires : le Rysara met son hôtel à votre disposition pour
+        marquer vos moments importants.
+      </p>
+      <a
+        [routerLink]="'events' | routePath"
+        fragment="evenements"
+        class="label link rdv__more"
+        i18n="@@home.events.discover"
+        >Découvrir <span aria-hidden="true">→</span></a
+      >
+    </article>
+  </div>
+</section>
+
+<section ry-excursions></section>
+
+<section
+  ry-reviews
+  [label]="reviews.label"
+  [reviews]="reviews.items"
+  [scores]="reviews.scores"
+></section>

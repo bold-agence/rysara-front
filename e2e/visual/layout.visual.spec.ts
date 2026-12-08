@@ -2,16 +2,16 @@
  * Captures de la mise en page commune (en-tête, menu, panneau, pied de page, barre, bouton remonter,
  * écran de chargement), en français et en anglais, comparées au template.
  *
- * Pages comparées : la page « Mentions légales » du template (bannière noire, comme les pages
- * provisoires du site) et l'accueil provisoire du site. Seule la mise en page est photographiée :
- * le contenu propre à chaque page est masqué ou hors champ.
+ * Page comparée : « Mentions légales », des deux côtés (bannière noire courte). Seule la mise en page
+ * est photographiée : le contenu propre à la page est masqué ou hors champ. Les pages elles-mêmes sont
+ * comparées dans pages.visual.spec.ts.
  */
 import { Page, expect, test } from '@playwright/test';
 import { Source, ViewportName } from '../support/viewports';
 
 const PAGES: Record<Source, Record<'fr' | 'en', string>> = {
   template: { fr: '/mentions-legales/', en: '/en/mentions-legales/' },
-  site: { fr: '/', en: '/en/' },
+  site: { fr: '/mentions-legales/', en: '/en/legal-notice/' },
 };
 
 /** Le filigrane de la bannière dépend de la hauteur de la bannière, donc du contenu de la page. */

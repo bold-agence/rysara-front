@@ -1,0 +1,208 @@
+<section
+  ry-hero
+  [image]="'/assets/accueil-desk.webp'"
+  [imagePosition]="'center 35%'"
+  [kicker]="hero.kicker"
+  [heading]="hero.heading"
+  [subtitle]="hero.subtitle"
+></section>
+
+<!-- Bienvenue -->
+<section class="section welcome" id="bienvenue">
+  <img
+    decoding="async"
+    class="ornament reveal"
+    ryReveal
+    src="/assets/icone-fonce.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <span class="label muted reveal" ryReveal i18n="@@ourHotel.welcome.kicker"
+    >Bienvenue à Dakar</span
+  >
+  <h2 class="display h2 reveal" ryReveal i18n="@@ourHotel.welcome.title">
+    Bienvenue au Rysara Hôtel
+  </h2>
+  <blockquote class="reveal" ryReveal i18n="@@ourHotel.welcome.quote">
+    « Nous sommes heureux et honorés de vous accueillir au sein du Rysara Hôtel, conçu dans un
+    esprit chaleureux et familial. Nous mettons un point d'honneur à faire de votre séjour une
+    expérience inoubliable. »
+  </blockquote>
+  <cite class="label reveal" ryReveal i18n="@@ourHotel.welcome.signature">L'équipe du Rysara</cite>
+  <span class="welcome__rule" aria-hidden="true"></span>
+  <p class="body reveal" ryReveal i18n="@@ourHotel.welcome.text">
+    Le Rysara, votre hôtel 4 étoiles de référence, est un lieu de détente et de convivialité qui
+    puise sa force dans la vision et les valeurs de ses fondateurs.
+  </p>
+</section>
+
+<!-- Histoire -->
+<section class="story" id="histoire">
+  <div class="story__media">
+    <div class="sticky">
+      <img
+        decoding="async"
+        src="/assets/facade.webp"
+        alt="Façade du Rysara Hôtel, avenue des Jambaars"
+        i18n-alt="@@ourHotel.story.imageAlt"
+        loading="lazy"
+      />
+    </div>
+  </div>
+  <div class="story__text">
+    <span class="label muted reveal" ryReveal i18n="@@ourHotel.story.kicker"
+      >De père en filles</span
+    >
+    <h2 class="display h2 reveal" ryReveal i18n="@@ourHotel.story.title">Notre histoire</h2>
+    <p class="body reveal" ryReveal i18n="@@ourHotel.story.text1">
+      C'est l'histoire d'un père de famille qui a bâti un hôtel avec passion et conviction, et dont
+      le nom est hérité du prénom de ses trois filles.
+    </p>
+    <ul
+      class="names"
+      id="names"
+      ryReveal
+      aria-label="Les trois sœurs"
+      i18n-aria-label="@@ourHotel.story.namesLabel"
+    >
+      <li><b>RY</b><span>Ryana</span></li>
+      <li><b>SA</b><span>Sarah</span></li>
+      <li><b>RA</b><span>Rachel</span></li>
+    </ul>
+    <p class="body reveal" ryReveal i18n="@@ourHotel.story.text2">
+      Depuis que l'hôtel éponyme a ouvert ses portes en 2015, les trois sœurs veillent à diriger à
+      tour de rôle ce qui est à leurs yeux bien plus qu'un hôtel : un patrimoine familial.
+    </p>
+    <p class="body reveal" ryReveal i18n="@@ourHotel.story.text3">
+      Autre clin d'œil : les chambres et les studios portent le prénom des petits-enfants de la
+      famille, comme pour graver dans le marbre cet héritage d'une génération à l'autre.
+    </p>
+  </div>
+</section>
+
+<!-- Valeurs -->
+<section class="section values" id="valeurs">
+  <div class="values__head reveal" ryReveal>
+    <div>
+      <span class="label muted" i18n="@@ourHotel.values.kicker">Au plus près de vos envies</span>
+      <h2 class="display h2" style="margin-top: 12px" i18n="@@ourHotel.values.title">
+        Nos valeurs
+      </h2>
+    </div>
+  </div>
+  <div class="values__grid">
+    <article class="value reveal" ryReveal ryTouchTrace>
+      <span class="label muted" i18n="@@ourHotel.values.authenticity">Authenticité</span>
+      <h3 i18n="@@ourHotel.values.authenticityTitle">Comme à la maison</h3>
+      <p i18n="@@ourHotel.values.authenticityText">
+        C'est dans un cadre familial, intimiste et chaleureux que l'équipe du Rysara accueille ses
+        clients, avec un seul leitmotiv : se sentir comme à la maison.
+      </p>
+    </article>
+    <article class="value reveal" ryReveal ryTouchTrace>
+      <span class="label muted" i18n="@@ourHotel.values.proximity">Proximité</span>
+      <h3 i18n="@@ourHotel.values.proximityTitle">Un hôtel à taille humaine</h3>
+      <p i18n="@@ourHotel.values.proximityText">
+        Le Rysara repense chaque détail pour offrir à ses clients une expérience inoubliable, dans
+        une atmosphère détendue.
+      </p>
+    </article>
+    <article class="value reveal" ryReveal ryTouchTrace>
+      <span class="label muted" i18n="@@ourHotel.values.custom">Orienté vers le client</span>
+      <h3 i18n="@@ourHotel.values.customTitle">Le sur-mesure</h3>
+      <p i18n="@@ourHotel.values.customText">
+        Le Rysara s'engage à être au plus près de ses clients, avec des services sur-mesure qui
+        allient confort et professionnalisme.
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- Atouts -->
+<section class="section" id="atouts">
+  <div class="assets-head reveal" ryReveal>
+    <div>
+      <span class="label muted" i18n="@@ourHotel.assets.kicker">Pensé pour votre confort</span>
+      <h2 class="display h2" style="margin-top: 12px" i18n="@@ourHotel.assets.title">Nos atouts</h2>
+    </div>
+    <p class="body" i18n="@@ourHotel.assets.text">
+      Un emplacement stratégique, des chambres confortables, des installations modernes et un
+      service personnalisé : tout ce qu'il faut pour un séjour unique.
+    </p>
+  </div>
+  <div class="assets-grid">
+    <div class="asset reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/dakar.webp"
+          alt="Côte de Dakar au coucher du soleil"
+          i18n-alt="@@ourHotel.assets.locationAlt"
+          loading="lazy"
+        />
+      </figure>
+      <p class="label" i18n="@@ourHotel.assets.location">Emplacement stratégique</p>
+      <p i18n="@@ourHotel.assets.locationText">Le Plateau, à quelques mètres de la plage.</p>
+    </div>
+    <div class="asset reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/suite-junior.webp"
+          alt="Suite Junior"
+          i18n-alt="@@ourHotel.assets.comfortAlt"
+          loading="lazy"
+        />
+      </figure>
+      <p class="label" i18n="@@ourHotel.assets.comfort">Confort</p>
+      <p i18n="@@ourHotel.assets.comfortText">Des chambres et des studios pensés pour le repos.</p>
+    </div>
+    <div class="asset reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/salle-reunion.webp"
+          alt="Salle de réunion"
+          i18n-alt="@@ourHotel.assets.facilitiesAlt"
+          loading="lazy"
+        />
+      </figure>
+      <p class="label" i18n="@@ourHotel.assets.facilities">Installations modernes</p>
+      <p i18n="@@ourHotel.assets.facilitiesText">Trois salles équipées et insonorisées.</p>
+    </div>
+    <div class="asset reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/reception.webp"
+          alt="Accueil à la réception"
+          i18n-alt="@@ourHotel.assets.serviceAlt"
+          loading="lazy"
+        />
+      </figure>
+      <p class="label" i18n="@@ourHotel.assets.service">Service personnalisé</p>
+      <p i18n="@@ourHotel.assets.serviceText">Une équipe à votre écoute, de l'arrivée au départ.</p>
+    </div>
+  </div>
+</section>
+
+<section
+  ry-feature-banner
+  class="feature--left"
+  id="localisation"
+  [image]="'/assets/dakar.webp'"
+  [kicker]="location.kicker"
+  [headingLines]="location.headingLines"
+  [text]="location.text"
+  [action]="location.action"
+></section>
+
+<section
+  ry-contact-cta
+  [image]="'/assets/accueil-desk.webp'"
+  [imageAlt]="contact.imageAlt"
+  [kicker]="contact.kicker"
+  [heading]="contact.heading"
+  [text]="contact.text"
+  [action]="contact.action"
+></section>

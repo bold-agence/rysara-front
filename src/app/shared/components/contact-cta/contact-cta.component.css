@@ -1,0 +1,90 @@
+/* contact-cta : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--black);
+  color: var(--white);
+  min-height: min(86vh, 720px);
+}
+.cta2__media {
+  position: relative;
+  overflow: hidden;
+  min-height: 420px;
+}
+.cta2__media img {
+  position: absolute;
+  left: 0;
+  top: -6%;
+  height: 112%;
+}
+.cta2__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 22px;
+  padding: clamp(48px, 7vw, 110px) clamp(24px, 6vw, 100px);
+}
+.cta2__text > span.label,
+.cta2__contacts .label {
+  color: var(--grey-dark);
+}
+.cta2__text h2 {
+  font-size: clamp(32px, 4vw, 58px);
+  line-height: 1.02;
+}
+.cta2__text p {
+  color: #dcdcdc;
+  max-width: 42ch;
+}
+.cta2__contacts {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 32px;
+  width: 100%;
+  max-width: 460px;
+  border-top: 1px solid #ffffff26;
+  margin-top: 4px;
+}
+.cta2__contacts li {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-bottom: 1px solid #ffffff26;
+}
+.cta2__contacts a {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-size: clamp(18px, 1.6vw, 22px);
+  transition: opacity 0.3s;
+}
+.cta2__contacts a:hover {
+  opacity: 0.65;
+}
+:host .btn--light {
+  margin-top: 8px;
+}
+:host .btn--light:hover {
+  color: var(--white);
+}
+:host .img-reveal::before {
+  background: var(--black);
+}
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+}
+@media (max-width: 900px) {
+  .cta2__media {
+    min-height: 56vh;
+  }
+}
+@media (max-width: 480px) {
+  .cta2__contacts {
+    grid-template-columns: 1fr;
+  }
+}

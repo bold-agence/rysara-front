@@ -1,0 +1,84 @@
+/* subnav : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  position: sticky;
+  top: calc(var(--h-header) + env(safe-area-inset-top, 0px) - 1px);
+  z-index: 30;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 64px);
+  padding: 0 var(--pad);
+}
+:host a {
+  position: relative;
+  padding: 20px 0 18px;
+  color: var(--grey);
+  transition: color 0.3s;
+}
+:host a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 0;
+  border-top: 1px solid var(--ink);
+  transform: scaleX(0);
+  transition: transform 0.6s var(--ease);
+}
+:host a.on,
+:host a:hover {
+  color: var(--ink);
+}
+:host a.on::after {
+  transform: scaleX(1);
+}
+@media (max-width: 640px) {
+  :host {
+    gap: 24px;
+  }
+}
+:host {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+@media (max-width: 760px) {
+  :host {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    gap: 24px;
+    font-size: 12.5px;
+    letter-spacing: 0.12em;
+  }
+}
+@media (max-width: 760px) {
+  :host::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  :host a {
+    flex: none;
+    white-space: nowrap;
+    padding: 18px 0 16px;
+  }
+}
+@media (max-width: 760px) {
+  :host a:first-child {
+    margin-left: auto;
+  }
+}
+@media (max-width: 760px) {
+  :host a:last-child {
+    margin-right: auto;
+  }
+}
+@media (max-width: 760px) {
+  :host a::after {
+    bottom: 0;
+  }
+}

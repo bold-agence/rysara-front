@@ -1,17 +1,54 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
 import { BUILD_LANG } from './core/i18n/current-lang';
-import { ROUTE_PATHS } from './core/i18n/route-paths';
+import { ROUTE_PATHS, RouteKey, absolutePath } from './core/i18n/route-paths';
 import { pageTransitionGuard } from './core/navigation/page-transition.guard';
 import { STATUS_PAGE_PATHS, internalNavigationOnly } from './core/navigation/status-pages';
 import { RouteSeo } from './core/seo/seo.model';
 import { homeDescription, homeTitle } from './core/seo/site-texts';
-import { hotelJsonLd } from './core/seo/structured-data';
+import { breadcrumbJsonLd, hotelJsonLd } from './core/seo/structured-data';
 import { accommodationResolver } from './pages/accommodation-detail/accommodation.resolver';
 
 const paths = {
   home: ROUTE_PATHS.home[BUILD_LANG],
   accommodationDetail: ROUTE_PATHS.accommodationDetail[BUILD_LANG],
 };
+
+/** Premier maillon du fil d'Ariane des pages de présentation. */
+const homeCrumb = (): string => $localize`:@@seo.breadcrumbHome:Accueil`;
+
+/**
+ * Page fixe de la table des chemins : titre, description, et soit le fil d'Ariane (pages indexées),
+ * soit `noindex` (pages légales, confirmation).
+ */
+function staticPage(
+  key: RouteKey,
+  seo: { title: string; description: string; crumb?: string; noindex?: boolean },
+  loadComponent: NonNullable<Route['loadComponent']>,
+): Route {
+  const { crumb, noindex } = seo;
+  return {
+    path: ROUTE_PATHS[key][BUILD_LANG],
+    title: seo.title,
+    data: {
+      routeKey: key,
+      seo: {
+        description: seo.description,
+        ...(noindex ? { noindex: true } : {}),
+        ...(crumb
+          ? {
+              jsonLd: ({ siteUrl, lang }) => [
+                breadcrumbJsonLd([
+                  { name: homeCrumb(), url: siteUrl + absolutePath('home', lang) },
+                  { name: crumb, url: siteUrl + absolutePath(key, lang) },
+                ]),
+              ],
+            }
+          : {}),
+      } satisfies RouteSeo,
+    },
+    loadComponent,
+  };
+}
 
 const notFoundRoute = {
   title: $localize`:@@notFound.pageTitle:Page introuvable · Rysara Hôtel Dakar`,
@@ -48,6 +85,78 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/home/home.component').then((module) => module.HomeComponent),
       },
+      staticPage(
+        'ourHotel',
+        {
+          title: $localize`:@@ourHotel.pageTitle:Notre hôtel · Rysara Hôtel Dakar`,
+          description: $localize`:@@ourHotel.metaDescription:L'histoire du Rysara, hôtel familial ouvert en 2015 au Plateau, ses valeurs et ses atouts.`,
+          crumb: $localize`:@@ourHotel.crumb:Notre hôtel`,
+        },
+        () => import('./pages/our-hotel/our-hotel.component').then((m) => m.OurHotelComponent),
+      ),
+      staticPage(
+        'restaurant',
+        {
+          title: $localize`:@@restaurant.pageTitle:Restaurant & Bar · Rysara Hôtel Dakar`,
+          description: $localize`:@@restaurant.metaDescription:Petit-déjeuner, restaurant, terrasse et Bar Lounge du Rysara Hôtel, ouverts tous les jours de 7 h à 22 h 30.`,
+          crumb: $localize`:@@restaurant.crumb:Restaurant & Bar`,
+        },
+        () => import('./pages/restaurant/restaurant.component').then((m) => m.RestaurantComponent),
+      ),
+      staticPage(
+        'events',
+        {
+          title: $localize`:@@events.pageTitle:Séminaires & Événements · Rysara Hôtel Dakar`,
+          description: $localize`:@@events.metaDescription:Séminaires, conférences, réceptions et événements au Rysara Hôtel : 3 salles équipées de 20 à 60 personnes.`,
+          crumb: $localize`:@@events.crumb:Séminaires & Événements`,
+        },
+        () => import('./pages/events/events.component').then((m) => m.EventsComponent),
+      ),
+      staticPage(
+        'legalNotice',
+        {
+          title: $localize`:@@legalNotice.pageTitle:Mentions légales · Rysara Hôtel Dakar`,
+          description: $localize`:@@legalNotice.metaDescription:Mentions légales du site du Rysara Hôtel, Dakar.`,
+          noindex: true,
+        },
+        () =>
+          import('./pages/legal/legal-notice/legal-notice.component').then(
+            (m) => m.LegalNoticeComponent,
+          ),
+      ),
+      staticPage(
+        'terms',
+        {
+          title: $localize`:@@terms.pageTitle:Conditions générales · Rysara Hôtel Dakar`,
+          description: $localize`:@@terms.metaDescription:Conditions générales de réservation du site du Rysara Hôtel, Dakar.`,
+          noindex: true,
+        },
+        () => import('./pages/legal/terms/terms.component').then((m) => m.TermsComponent),
+      ),
+      staticPage(
+        'privacyPolicy',
+        {
+          title: $localize`:@@privacy.pageTitle:Confidentialité · Rysara Hôtel Dakar`,
+          description: $localize`:@@privacy.metaDescription:Politique de confidentialité du site du Rysara Hôtel, Dakar.`,
+          noindex: true,
+        },
+        () =>
+          import('./pages/legal/privacy-policy/privacy-policy.component').then(
+            (m) => m.PrivacyPolicyComponent,
+          ),
+      ),
+      staticPage(
+        'bookingConfirmation',
+        {
+          title: $localize`:@@bookingConfirmation.pageTitle:Demande envoyée · Rysara Hôtel Dakar`,
+          description: $localize`:@@bookingConfirmation.metaDescription:Merci pour votre demande`,
+          noindex: true,
+        },
+        () =>
+          import('./pages/booking-confirmation/booking-confirmation.component').then(
+            (m) => m.BookingConfirmationComponent,
+          ),
+      ),
       {
         // Fiche PROVISOIRE (essai de la couche API) ; balises posées par la page.
         path: paths.accommodationDetail,

@@ -1,0 +1,45 @@
+<div class="feature__bg" ryParallax>
+  <img decoding="async" [src]="image()" alt="" loading="lazy" />
+</div>
+<p class="label">{{ kicker() }}</p>
+<h2 class="display">
+  @for (line of headingLines(); track $index) {
+    @if (!$first) {
+      <br />
+    }
+    {{ line }}
+  }
+</h2>
+@if (text(); as text) {
+  <p class="body">{{ text }}</p>
+}
+@if (bareAction()) {
+  <ng-container *ngTemplateOutlet="actionLink; context: { $implicit: 'margin-top:10px' }" />
+} @else {
+  <div class="feature__actions">
+    <ng-container *ngTemplateOutlet="actionLink; context: { $implicit: null }" />
+  </div>
+}
+
+<ng-template #actionLink let-style>
+  @let link = action();
+  @if (link.route) {
+    <a
+      [routerLink]="link.route | routePath"
+      [queryParams]="link.queryParams"
+      [fragment]="link.fragment"
+      class="btn btn--light label"
+      [attr.style]="style"
+      >{{ link.label }}</a
+    >
+  } @else {
+    <a
+      [href]="link.href"
+      class="btn btn--light label"
+      [attr.style]="style"
+      [attr.target]="link.external ? '_blank' : null"
+      [attr.rel]="link.external ? 'noopener' : null"
+      >{{ link.label }}</a
+    >
+  }
+</ng-template>

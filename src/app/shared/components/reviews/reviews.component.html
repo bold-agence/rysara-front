@@ -1,0 +1,36 @@
+<span class="label">{{ label() }}</span>
+<div class="rv" [attr.aria-live]="manual() ? 'polite' : 'off'">
+  <img
+    decoding="async"
+    class="watermark watermark--rv"
+    src="/assets/icone-clair.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  @for (review of reviews(); track $index) {
+    <figure [class.on]="current() === $index">
+      <blockquote>{{ review.quote }}</blockquote>
+      <figcaption class="label">{{ review.author }}</figcaption>
+    </figure>
+  }
+</div>
+<div class="rv-dots">
+  @for (review of reviews(); track $index) {
+    <button
+      type="button"
+      [class.on]="current() === $index"
+      [attr.aria-label]="dotLabel + ' ' + ($index + 1)"
+      [attr.aria-pressed]="current() === $index"
+      (click)="choose($index)"
+    ></button>
+  }
+</div>
+@if (scores().length) {
+  <div class="scores">
+    @for (score of scores(); track score.source) {
+      <div>
+        <strong>{{ score.value }}</strong><span class="label">{{ score.source }}</span>
+      </div>
+    }
+  </div>
+}

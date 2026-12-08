@@ -85,6 +85,12 @@ séparée (`@angular/localize`) ; les adresses finissent par une barre (`/notre-
   réservé aux lecteurs d'écran).
 - `node scripts/css-inventory.mjs [--out rapport.md]` classe chaque règle du template (déplacée,
   globale, à traiter, morte) et échoue si le CSS du site ne correspond pas à ce classement.
+- Les classes partagées par plusieurs pages restent globales (`.section`, `.chapter`, `.values`,
+  `.assets-grid`, `.hscroll`, `.legal`, `.rf`…).
+- **Spécificité** : dans le `.css` d'un composant, Angular ajoute un attribut à chaque élément du
+  sélecteur. Une règle déplacée peut donc l'emporter sur une règle globale qui la corrigeait dans le
+  template, ou deux règles déplacées peuvent s'inverser (`li + li` contre `li:nth-child(3)`). Les
+  captures le montrent ; le correctif est commenté dans le `.css` concerné (voir Restaurant).
 - Polices : fichiers woff2 dans `public/assets/fonts/`, extraits du CSS du template par
   `node scripts/extract-fonts.mjs` (licences OFL copiées à côté).
 
@@ -113,8 +119,9 @@ séparée (`@angular/localize`) ; les adresses finissent par une barre (`/notre-
 
 - `SeoService` (`src/app/core/seo/`) : titre, description, `robots` (`noindex`), adresse
   canonique absolue (`SITE_URL`), liens `hreflang` fr / en / x-default (le français), Open Graph,
-  données structurées (`Hotel` sur l'accueil, `BreadcrumbList` sur une fiche). Une route les
-  déclare dans `data.seo` ; une page dont les balises dépendent de l'API appelle `seo.update()`.
+  données structurées (`Hotel` sur l'accueil, `BreadcrumbList` sur Notre hôtel, Restaurant,
+  Séminaires et une fiche). Une route les déclare dans `data.seo` (pages fixes : `staticPage()`
+  dans `app.routes.ts`) ; une page dont les balises dépendent de l'API appelle `seo.update()`.
 - Pages `noindex` : pages légales, confirmation, 404 et 503 (ni canonique ni hreflang).
 - `robots.txt` et `sitemap.xml` sont produits par le serveur (`src/server/seo-files.ts`). Le
   sitemap reprend les pages de celui du template, plus une fiche par hébergement en ligne (lus dans
@@ -130,6 +137,10 @@ séparée (`@angular/localize`) ; les adresses finissent par une barre (`/notre-
   Angular et la construction (CSS critique intégré dans la page) l'ajoutent à leurs `<style>` et
   `<script>` en ligne ; le serveur le remplace dans chaque page par un nonce tiré au hasard, le
   même que dans l'en-tête. Les attributs `style="…"` restent permis (`style-src-attr`).
+- **Adresse du site** : le rendu Angular écrit l'origine réservée `https://site-url.rysara.invalid`
+  à la place de `SITE_URL` (canonique, hreflang, Open Graph, données structurées) ; le serveur la
+  remplace par `SITE_URL` dans chaque page envoyée (`src/server/site-url.ts`). Les pages
+  pré-rendues à la construction restent donc justes quel que soit le domaine, sans reconstruire.
 - **Compression** (gzip) de toutes les réponses.
 - **Durées de cache** (`src/server/cache-headers.ts`) : fichiers à empreinte 1 an (`immutable`),
   `/assets/` 7 jours, `robots.txt` et `sitemap.xml` 1 heure, pages et `/config.json` toujours
@@ -153,10 +164,25 @@ Une page qui ne peut pas charger ses données affiche, **sous la même adresse**
 `Retry-After: 120`) : voir `src/app/core/navigation/status-pages.ts`. Le pied de page de ces pages
 n'a pas le bloc « Paiement sur place », comme la 404 du template.
 
+Les pages pré-rendues (`dist/rysara-front/browser/**/index.html`) passent elles aussi par le
+rendu Angular du serveur, qui les sert telles quelles : nonce et adresse du site y sont posés à
+chaque requête.
+
 ## Captures (comparaison avec le template)
 
-Playwright compare le site au template servi en local, en trois tailles (375, 768 et 1440 px) et
-dans plusieurs états (en-tête en haut de page et noir, menu ouvert, panneau ouvert, pied de page…).
+Playwright compare le site au template servi en local, en français et en anglais, en trois tailles
+(375, 768 et 1440 px) :
+
+- `e2e/visual/layout.visual.spec.ts` : la mise en page commune, sur la page Mentions légales, dans
+  plusieurs états (en-tête en haut de page et noir, menu ouvert, panneau ouvert, pied de page…) ;
+- `e2e/visual/pages.visual.spec.ts` : chaque page en entier (accueil, Notre hôtel, Restaurant,
+  Séminaires, pages légales, confirmation), toutes images chargées, mouvements réduits, témoignages
+  figés sur le premier. Le carrousel des hébergements est retiré de l'accueil du template tant que
+  le site ne l'a pas.
+
+Les images y sont décodées avant la capture (`decoding="sync"`, `img.decode()`) : sinon Chrome
+efface parfois une image d'une longue page entre deux captures (« Failed to take two consecutive
+stable screenshots »).
 
 1. `npm run visual:reference` : captures du template (`../rysara-template`, ou le dossier indiqué
    par `RYSARA_TEMPLATE_DIR`) ;
@@ -167,11 +193,19 @@ sont pas suivis par git. Le navigateur utilisé est le Chrome installé sur la m
 (`PLAYWRIGHT_CHANNEL` pour en choisir un autre, par exemple `chromium` après
 `npx playwright install chromium`).
 
-## Pages provisoires
+## Pages et composants partagés
 
-L'accueil (`src/app/pages/home/`), la fiche d'un hébergement (`src/app/pages/accommodation-detail/`)
-et la page 404 (`src/app/pages/not-found/`) sont provisoires : elles servent à tester la mise en
-page et la couche API, et seront remplacées par les vraies pages.
+- Pages : `src/app/pages/` (accueil, Notre hôtel, Restaurant, Séminaires & Événements, pages
+  légales, confirmation, 404, 503). L'élément hôte d'une page n'ajoute aucune boîte
+  (`:host { display: contents }`).
+- Composants partagés : `src/app/shared/components/` (bannière, bannière courte, sous-navigation,
+  agrandissement des photos, témoignages, bloc contact, bandeau photo, calendrier de séjour). Leur
+  hôte est l'élément du template lui-même (`<section ry-hero>`), le HTML reste identique ; leurs
+  textes passent par des entrées.
+- Directives : `src/app/shared/directives/` (apparition au défilement, parallaxe, galerie à
+  glisser, logo qui s'ouvre, trait des valeurs au doigt).
+- La fiche d'un hébergement (`src/app/pages/accommodation-detail/`) est encore provisoire : elle
+  sert à tester la couche API et sera remplacée par la vraie page.
 
 ## Protection contre les secrets
 

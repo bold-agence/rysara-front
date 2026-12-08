@@ -1,0 +1,65 @@
+<form class="qbook__bar" novalidate (submit)="submit($event)">
+  <button
+    #inButton
+    type="button"
+    class="rf rf--date"
+    [class.open]="calendar.mode() === 'in'"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="calendar.mode() === 'in'"
+    aria-controls="qbCal"
+    (click)="calendar.toggle('in')"
+  >
+    <span class="rf__lbl" i18n="@@home.quickBooking.checkIn">Arrivée</span
+    ><span class="rf__val" [class.is-empty]="!checkIn()">{{ checkInText() }}</span></button
+  ><button
+    #outButton
+    type="button"
+    class="rf rf--date"
+    [class.open]="calendar.mode() === 'out'"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="calendar.mode() === 'out'"
+    aria-controls="qbCal"
+    (click)="calendar.toggle('out')"
+  >
+    <span class="rf__lbl" i18n="@@home.quickBooking.checkOut">Départ</span
+    ><span class="rf__val" [class.is-empty]="!checkOut()">{{ checkOutText() }}</span>
+  </button>
+  <div class="rf">
+    <label for="qbQty" i18n="@@home.quickBooking.rooms">Chambres</label
+    ><select id="qbQty" (change)="rooms.set(readNumber($event))">
+      @for (choice of roomChoices; track choice) {
+        <option [value]="choice" [selected]="choice === rooms()">{{ choice }}</option>
+      }
+    </select>
+  </div>
+  <div class="rf">
+    <label for="qbAd" i18n="@@home.quickBooking.adults">Adultes</label
+    ><select id="qbAd" (change)="adults.set(readNumber($event))">
+      @for (choice of adultChoices; track choice) {
+        <option [value]="choice" [selected]="choice === adults()">{{ choice }}</option>
+      }
+    </select>
+  </div>
+  <div class="rf">
+    <label for="qbCh" i18n="@@home.quickBooking.children">Enfants</label
+    ><select id="qbCh" (change)="children.set(readNumber($event))">
+      @for (choice of childChoices; track choice) {
+        <option [value]="choice" [selected]="choice === children()">{{ choice }}</option>
+      }
+    </select>
+  </div>
+  <button type="submit" class="btn label qbook__go" i18n="@@home.quickBooking.submit">
+    Réserver
+  </button>
+  <div
+    ry-date-range-calendar
+    #calendar="ryDateRangeCalendar"
+    id="qbCal"
+    aria-label="Dates du séjour"
+    i18n-aria-label="@@home.quickBooking.calendarLabel"
+    [(checkIn)]="checkIn"
+    [(checkOut)]="checkOut"
+    [triggers]="{ in: inButton, out: outButton }"
+    (opened)="bringIntoView($event)"
+  ></div>
+</form>

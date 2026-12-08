@@ -1,0 +1,187 @@
+/* restaurant : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+/* Page routée : son élément hôte n'ajoute aucune boîte (les sections suivent directement <main>). */
+:host {
+  display: contents;
+}
+.strip {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  max-width: 1100px;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.strip li {
+  padding: 20px 12px;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+/*
+ * Template : `.strip li + li`. Avec les styles du composant, Angular ajoute un attribut à chaque
+ * élément du sélecteur : `li + li` passerait devant `li:nth-child(3)` (téléphone, plus bas). Même
+ * cible, même spécificité que cette règle-là, qui l'emporte donc comme dans le template.
+ */
+.strip li:not(:first-child) {
+  border-left: 1px solid var(--line);
+}
+.strip b {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-size: clamp(18px, 1.8vw, 24px);
+}
+.strip span {
+  font-size: 13.5px;
+  color: var(--grey);
+}
+
+.plates-head {
+  padding-bottom: 30px;
+}
+.plates-head .head {
+  margin-bottom: 0;
+}
+.plates figure {
+  height: clamp(260px, 46vh, 460px);
+  aspect-ratio: 4/5;
+  flex: 0 0 auto;
+}
+.plates figure:nth-child(7) {
+  aspect-ratio: 3/2;
+}
+.plates {
+  padding-left: var(--pad);
+}
+
+.menu-card {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(36px, 6vw, 100px);
+  align-items: center;
+  background: var(--paper);
+}
+.menu-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.menu-card__pages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.menu-card__pages a {
+  display: block;
+  aspect-ratio: 15/32;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 18px 40px #0000001a;
+  cursor: zoom-in;
+  transition: transform 0.8s var(--slow);
+}
+.menu-card__pages a:nth-child(2) {
+  transform: translateY(-24px);
+}
+.menu-card__pages a:hover {
+  transform: translateY(-8px);
+}
+.menu-card__pages a:nth-child(2):hover {
+  transform: translateY(-32px);
+}
+.menu-card__pages img {
+  object-fit: cover;
+  object-position: top;
+}
+@media (max-width: 900px) {
+  .strip {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .strip li:nth-child(3) {
+    border-left: 0;
+  }
+}
+@media (max-width: 900px) {
+  .strip li:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 900px) {
+  .menu-card {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .menu-card__pages a:nth-child(2) {
+    transform: none;
+  }
+}
+
+.menu-card__actions {
+  margin-top: 8px;
+  gap: 20px 32px;
+}
+
+@media (max-width: 520px) {
+  .menu-card__actions {
+    gap: 16px 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .menu-card__actions .btn {
+    padding: 14px 18px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .menu-card__actions .link {
+    white-space: nowrap;
+    font-size: 12.5px;
+    letter-spacing: 0.1em;
+  }
+}
+.menu-card {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.menu-card__actions {
+  gap: 20px 26px;
+}
+.menu-card__text {
+  max-width: none;
+}
+@media (max-width: 1100px) {
+  .menu-card {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 1100px) {
+  .menu-card__text {
+    max-width: 640px;
+  }
+}
+#restaurant,
+#terrasse {
+  padding-top: clamp(24px, 4vw, 64px);
+}
+#petit-dejeuner,
+#restaurant {
+  padding-bottom: clamp(48px, 6vw, 96px);
+}
+/*
+ * Dans le template, `.chapter__actions` (src/styles/rysara.css, jusqu'à 1240 px de large) venait
+ * après `.menu-card__actions` et l'emportait à spécificité égale. Les styles du composant étant plus
+ * spécifiques, le résultat du template est reproduit ici : même écart et même bouton qu'ailleurs.
+ */
+@media (max-width: 1240px) {
+  .menu-card__actions {
+    gap: 18px 22px;
+  }
+  .menu-card__actions .btn {
+    padding: 14px 24px;
+  }
+}

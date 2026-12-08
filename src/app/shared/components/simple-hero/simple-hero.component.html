@@ -1,0 +1,14 @@
+<img
+  decoding="async"
+  class="watermark watermark--hero"
+  src="/assets/icone-clair.svg"
+  alt=""
+  aria-hidden="true"
+/>
+<div class="res-hero__in">
+  <p class="label muted">{{ kicker() }}</p>
+  <h1 class="display">{{ heading() }}</h1>
+  @if (updated(); as updated) {
+    <p class="legal__upd">{{ updated }}</p>
+  }
+</div>

@@ -1,0 +1,153 @@
+/* hero : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+@keyframes drop {
+  to {
+    top: 100%;
+  }
+}
+:host {
+  height: 100svh;
+  min-height: 560px;
+  position: relative;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  padding: 0 var(--pad);
+  background: var(--black);
+}
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.12);
+  transition: transform 2.6s var(--ease);
+  will-change: transform;
+}
+:host-context(.ready) .hero__bg {
+  transform: scale(1);
+}
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0009, #0003 40%, #000b);
+}
+:host > *:not(.hero__bg) {
+  position: relative;
+  z-index: 1;
+}
+.hero__kicker {
+  opacity: 0.85;
+  margin-bottom: 26px;
+}
+.hero__mark {
+  width: min(620px, 78vw);
+  margin: 0 auto;
+}
+.hero__mark img {
+  height: auto;
+}
+.hero__sub {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-style: italic;
+  font-size: clamp(16px, 1.6vw, 20px);
+  margin-top: 22px;
+  opacity: 0.9;
+}
+.hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 30px;
+  margin-top: 34px;
+  opacity: 0.8;
+}
+.hero__links a:hover {
+  opacity: 1;
+}
+:host .fade {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 1s var(--slow),
+    transform 1s var(--slow);
+}
+:host-context(.ready) .fade {
+  opacity: 1;
+  transform: none;
+}
+:host-context(.ready) .fade.d1 {
+  transition-delay: 0.9s;
+}
+:host-context(.ready) .fade.d2 {
+  transition-delay: 1.05s;
+}
+:host-context(.ready) .fade.d3 {
+  transition-delay: 1.2s;
+}
+.scroll-hint {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  width: 1px;
+  height: 46px;
+  background: #fff6;
+  overflow: hidden;
+}
+.scroll-hint::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -50%;
+  width: 1px;
+  height: 50%;
+  background: #fff;
+  animation: drop 2.2s var(--slow) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  :host .fade {
+    opacity: 1;
+    transform: none;
+  }
+}
+:host(.hero--page) {
+  height: 100svh;
+  min-height: 560px;
+}
+:host(.hero--page)::after {
+  background: linear-gradient(180deg, #0009, #0004 45%, #000b);
+}
+.hero__title {
+  font-size: clamp(44px, 7vw, 100px);
+  letter-spacing: 0.02em;
+}
+.hero__title .ln {
+  display: block;
+  overflow: hidden;
+  padding: 0.2em 0 0.04em;
+  margin-top: -0.2em;
+}
+.hero__title .ln > span {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 1.3s var(--ease) 0.5s;
+}
+:host-context(.ready) .hero__title .ln > span {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__title .ln > span {
+    transform: none;
+  }
+}
+@media (min-width: 901px) {
+  :host(.hero--with-bar) .scroll-hint {
+    display: none;
+  }
+}

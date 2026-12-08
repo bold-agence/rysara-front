@@ -2,6 +2,7 @@ import { ApplicationConfig, Provider, mergeApplicationConfig } from '@angular/co
 import { HTTP_TRANSFER_CACHE_ORIGIN_MAP, HttpBackend } from '@angular/common/http';
 import { provideServerRendering, withRoutes } from '@angular/ssr';
 import { serverEnvironment } from '../server/environment';
+import { SITE_URL_PLACEHOLDER } from '../server/site-url';
 import { appConfig } from './app.config';
 import { serverRoutes } from './app.routes.server';
 import { ServerRuntimeConfig } from './core/config/runtime-config.model';
@@ -9,10 +10,14 @@ import { SERVER_RUNTIME_CONFIG } from './core/config/runtime-config.token';
 import { SERVER_API_CACHE, ServerApiCache } from './core/http/server-api-cache';
 import { ServerApiBackend } from './core/http/server-api.backend';
 
-/** Configuration lue au démarrage du serveur (variables d'environnement). */
+/**
+ * Configuration lue au démarrage du serveur (variables d'environnement). L'adresse du site est un
+ * marqueur, remplacé par SITE_URL dans chaque page envoyée par server.ts : les pages pré-rendues à la
+ * construction restent justes quel que soit le domaine (src/server/site-url.ts).
+ */
 const runtimeConfig: ServerRuntimeConfig = {
   apiUrl: serverEnvironment.apiUrl,
-  siteUrl: serverEnvironment.siteUrl,
+  siteUrl: SITE_URL_PLACEHOLDER,
   apiServerUrl: serverEnvironment.apiInternalUrl ?? serverEnvironment.apiUrl,
 };
 

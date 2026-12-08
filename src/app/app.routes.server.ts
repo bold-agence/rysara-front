@@ -1,6 +1,6 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 import { BUILD_LANG } from './core/i18n/current-lang';
-import { ROUTE_PATHS } from './core/i18n/route-paths';
+import { ROUTE_PATHS, RouteKey } from './core/i18n/route-paths';
 
 /**
  * Mode de rendu par route (proposition validée) :
@@ -16,10 +16,26 @@ import { ROUTE_PATHS } from './core/i18n/route-paths';
  * - Prerender : contenu fixe ; le site reste lisible même si l'API tombe.
  * - Une page qui ne peut pas charger ses données affiche la 404 ou la 503 sous la même adresse, avec
  *   le bon statut (src/app/core/navigation/status-pages.ts).
- * Chaque page est ajoutée ici avec sa PR. Pour l'instant : l'accueil et la fiche provisoires.
+ * - Les adresses absolues des pages pré-rendues (canonique, hreflang, données structurées) portent un
+ *   marqueur que le serveur remplace par SITE_URL (src/server/site-url.ts).
+ * Chaque page est ajoutée ici avec sa PR.
  */
+const prerendered: readonly RouteKey[] = [
+  'ourHotel',
+  'restaurant',
+  'events',
+  'legalNotice',
+  'terms',
+  'privacyPolicy',
+  'bookingConfirmation',
+];
+
 export const serverRoutes: ServerRoute[] = [
   { path: ROUTE_PATHS.home[BUILD_LANG], renderMode: RenderMode.Server },
+  ...prerendered.map((key): ServerRoute => ({
+    path: ROUTE_PATHS[key][BUILD_LANG],
+    renderMode: RenderMode.Prerender,
+  })),
   { path: ROUTE_PATHS.accommodationDetail[BUILD_LANG], renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server, status: 404 },
 ];
