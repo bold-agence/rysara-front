@@ -25,6 +25,10 @@ export default defineConfig({
   // Même nom de fichier pour le template et le site : la capture du site est comparée à celle du template.
   snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
   workers: 2,
+  // Une seconde tentative : sur une très longue page, Chrome laisse parfois une photo non peinte
+  // pendant la capture pleine page (jamais la même). Un vrai écart échoue aux deux tentatives ; le
+  // rapport signale les tests passés au second essai (« flaky »).
+  retries: 1,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   expect: {
     toHaveScreenshot: {

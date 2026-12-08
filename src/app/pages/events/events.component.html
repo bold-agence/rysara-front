@@ -1,0 +1,299 @@
+<section
+  ry-hero
+  [image]="'/assets/seminaire.webp'"
+  [kicker]="hero.kicker"
+  [heading]="hero.heading"
+  [subtitle]="hero.subtitle"
+></section>
+
+<!-- Manifeste -->
+<section class="section manifesto">
+  <img
+    decoding="async"
+    class="ornament reveal"
+    ryReveal
+    src="/assets/icone-fonce.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <h2 class="display reveal" ryReveal i18n="@@events.manifesto.title">
+    Bien plus qu'un hôtel,<br />un service corporate et événementiel
+  </h2>
+  <p class="body reveal" ryReveal i18n="@@events.manifesto.text">
+    Un séminaire, un congrès, une réunion, ou une fête pour célébrer un moment particulier : fort de
+    son expertise et de sa flexibilité, le Rysara vous offre un service personnalisé et un espace
+    adapté à vos événements, professionnels comme privés.
+  </p>
+</section>
+
+<nav
+  ry-subnav
+  [items]="sections"
+  aria-label="Séminaires et événements"
+  i18n-aria-label="@@events.nav.label"
+></nav>
+
+<!-- Séminaires -->
+<section class="chapter" id="seminaires">
+  <div class="chapter__media">
+    <figure class="chapter__big img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/salle-reunion.webp"
+        alt="Salle de réunion du Rysara"
+        i18n-alt="@@events.meetings.imageAlt"
+        loading="lazy"
+        ryParallax="drift"
+      />
+    </figure>
+    <figure class="chapter__small img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/se-equipement.webp"
+        alt="Présentation en salle de conférence"
+        i18n-alt="@@events.meetings.image2Alt"
+        loading="lazy"
+      />
+    </figure>
+  </div>
+  <div class="chapter__text">
+    <span class="label muted reveal" ryReveal i18n="@@events.meetings.kicker"
+      >Un prestataire d'exception</span
+    >
+    <h2 class="display h2 reveal" ryReveal i18n="@@events.meetings.title">
+      Séminaires &amp; conférences
+    </h2>
+    <p class="body reveal" ryReveal i18n="@@events.meetings.text1">
+      Séminaires, conférences, réunions de travail ou formations, dans un cadre serein et
+      chaleureux.
+    </p>
+    <p class="body reveal" ryReveal i18n="@@events.meetings.text2">
+      Le Rysara prend en charge l'ensemble des services liés à l'organisation de votre événement
+      d'entreprise.
+    </p>
+    <div class="chapter__actions reveal" ryReveal>
+      <a
+        [routerLink]="'contact' | routePath"
+        [queryParams]="quoteQuery"
+        class="btn label"
+        i18n="@@events.quote"
+        >Demander un devis</a
+      >
+    </div>
+  </div>
+</section>
+
+<!-- Piliers -->
+<section class="section pillars">
+  <div class="head reveal" ryReveal>
+    <div>
+      <span class="label muted" i18n="@@events.pillars.kicker"
+        >Faites de vos événements un succès</span
+      >
+      <h2 class="display h2" style="margin-top: 12px" i18n="@@events.pillars.title">
+        L'art de vous recevoir
+      </h2>
+    </div>
+  </div>
+  <div class="assets-grid pillars__grid">
+    <div class="asset reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/p/se-4-1.webp"
+          alt="Salle aménagée en U"
+          i18n-alt="@@events.pillars.roomsAlt"
+          loading="lazy"
+        />
+      </figure>
+      <h3 class="display asset__title" i18n="@@events.pillars.rooms">
+        Salles modulables et équipées
+      </h3>
+      <p i18n="@@events.pillars.roomsText">
+        Le Rysara adapte ses espaces à vos besoins et met à votre disposition vidéoprojecteurs,
+        écrans et micros pour vos réunions et séminaires.
+      </p>
+    </div>
+    <div class="asset reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/petit-dejeuner.webp"
+          alt="Pause café gourmande : viennoiseries, fruits et café"
+          i18n-alt="@@events.pillars.breaksAlt"
+          loading="lazy"
+        />
+      </figure>
+      <h3 class="display asset__title" i18n="@@events.pillars.breaks">Pauses gourmandes</h3>
+      <p i18n="@@events.pillars.breaksText">
+        Une restauration savoureuse et soignée, préparée par nos équipes pour vos pauses café et
+        déjeuners.
+      </p>
+    </div>
+    <div class="asset reveal" ryReveal>
+      <figure>
+        <img
+          decoding="async"
+          src="/assets/accueil-desk.webp"
+          alt="Accueil d'un client à la réception du Rysara"
+          i18n-alt="@@events.pillars.supportAlt"
+          loading="lazy"
+        />
+      </figure>
+      <h3 class="display asset__title" i18n="@@events.pillars.support">Accompagnement client</h3>
+      <p i18n="@@events.pillars.supportText">
+        Un interlocuteur dédié et une équipe disponible pour veiller au bon déroulement de votre
+        séminaire.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Forfaits -->
+<section class="section values" id="forfaits">
+  <div class="values__head reveal" ryReveal>
+    <div>
+      <span class="label muted" i18n="@@events.packages.kicker">Nos forfaits tout compris</span>
+      <h2 class="display h2" style="margin-top: 12px" i18n="@@events.packages.title">
+        Forfaits séminaires
+      </h2>
+    </div>
+    <div class="chiffre">
+      <b>3</b><span i18n="@@events.packages.rooms">salles de 20 à 60 personnes</span>
+    </div>
+  </div>
+  <div class="values__grid values__grid--4">
+    <article class="value reveal" ryReveal ryTouchTrace>
+      <span class="label muted" i18n="@@events.packages.roomsKicker">Salles</span>
+      <h3 i18n="@@events.packages.roomsTitle">Conférences &amp; séminaires</h3>
+      <p i18n="@@events.packages.roomsText">
+        3 salles de conférence, avec une capacité de 20 à 60 personnes.
+      </p>
+    </article>
+    <article class="value reveal" ryReveal ryTouchTrace>
+      <span class="label muted" i18n="@@events.packages.cateringKicker">Restauration</span>
+      <h3 i18n="@@events.packages.cateringTitle">Restauration &amp; traiteur</h3>
+      <p i18n="@@events.packages.cateringText">
+        Cocktail de bienvenue, petit-déjeuner, déjeuner en buffet, dîner et pauses café.
+      </p>
+    </article>
+    <article class="value reveal" ryReveal ryTouchTrace>
+      <span class="label muted" i18n="@@events.packages.equipmentKicker">Équipements</span>
+      <h3 i18n="@@events.packages.equipmentTitle">Équipements &amp; assistance</h3>
+      <p i18n="@@events.packages.equipmentText">
+        Micros, vidéoprojecteurs, bouteilles d'eau, blocs-notes et stylos.
+      </p>
+    </article>
+    <article class="value reveal" ryReveal ryTouchTrace>
+      <span class="label muted" i18n="@@events.packages.customKicker">Sur mesure</span>
+      <h3 i18n="@@events.packages.customTitle">Forfaits personnalisables</h3>
+      <p i18n="@@events.packages.customText">
+        Demi-journée ou journée, avec ou sans nuitée, tout inclus.
+      </p>
+    </article>
+  </div>
+  <div class="chapter__actions reveal" ryReveal style="margin-top: 44px">
+    <a
+      [routerLink]="'contact' | routePath"
+      [queryParams]="quoteQuery"
+      class="btn btn--light label"
+      i18n="@@events.quote"
+      >Demander un devis</a
+    >
+  </div>
+</section>
+
+<!-- Réceptions & événements -->
+<section class="section events" id="evenements">
+  <div class="events__intro">
+    <span class="label muted reveal" ryReveal i18n="@@events.receptions.kicker"
+      >Quand la magie du Rysara opère</span
+    >
+    <h2 class="display h2 reveal" ryReveal i18n="@@events.receptions.title">
+      Réceptions &amp; événements
+    </h2>
+    <p class="body reveal" ryReveal i18n="@@events.receptions.text">
+      Le lieu idéal pour vos réceptions. Événement intimiste ou grande fête, l'équipe du Rysara vous
+      garantit un service sur mesure, même pour les demandes les plus ambitieuses.
+    </p>
+  </div>
+  <div class="events__mosaic">
+    <figure class="img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/re-35.webp"
+        alt="La terrasse ombragée du Rysara"
+        i18n-alt="@@events.receptions.terraceAlt"
+        loading="lazy"
+      />
+    </figure>
+    <figure class="img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/cocktail.webp"
+        alt="Cocktail servi au bar du Rysara"
+        i18n-alt="@@events.receptions.cocktailAlt"
+        loading="lazy"
+      />
+    </figure>
+    <figure class="img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/se-4-3.webp"
+        alt="Table de réception"
+        i18n-alt="@@events.receptions.tableAlt"
+        loading="lazy"
+      />
+    </figure>
+  </div>
+  <h3 class="events__reasons-title display reveal" ryReveal i18n="@@events.reasons.title">
+    4 raisons de choisir le Rysara
+  </h3>
+  <ol class="reasons">
+    <li class="reveal" ryReveal>
+      <b i18n="@@events.reasons.setting">Cadre idyllique</b>
+      <p i18n="@@events.reasons.settingText">
+        Un écrin au cœur de la capitale pour réunir vos proches, vos invités ou vos partenaires.
+      </p>
+    </li>
+    <li class="reveal" ryReveal>
+      <b i18n="@@events.reasons.catering">Service traiteur</b>
+      <p i18n="@@events.reasons.cateringText">
+        Un service de restauration et de traiteur dédié aux grandes réceptions.
+      </p>
+    </li>
+    <li class="reveal" ryReveal>
+      <b i18n="@@events.reasons.rooms">Chambres d'hôtel</b>
+      <p i18n="@@events.reasons.roomsText">
+        Vos invités partagent votre événement de la veille au lendemain et prolongent la fête.
+      </p>
+    </li>
+    <li class="reveal" ryReveal>
+      <b i18n="@@events.reasons.expertise">Expertise &amp; logistique</b>
+      <p i18n="@@events.reasons.expertiseText">
+        L'équipe s'occupe des préparatifs pour que vous profitiez pleinement de votre événement.
+      </p>
+    </li>
+  </ol>
+  <div class="chapter__actions reveal" ryReveal>
+    <a
+      [routerLink]="'contact' | routePath"
+      [queryParams]="quoteQuery"
+      class="btn label"
+      i18n="@@events.receptions.action"
+      >Organiser mon événement</a
+    >
+  </div>
+</section>
+
+<section ry-reviews id="avis" [label]="reviews.label" [reviews]="reviews.items"></section>
+
+<section
+  ry-contact-cta
+  [image]="'/assets/p/se-28.webp'"
+  [imageAlt]="contact.imageAlt"
+  [kicker]="contact.kicker"
+  [heading]="contact.heading"
+  [text]="contact.text"
+  [action]="contact.action"
+></section>

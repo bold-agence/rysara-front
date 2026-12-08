@@ -1,0 +1,27 @@
+<div class="lb__top label">
+  <span>{{ counter() }}</span><button
+    #closeButton
+    type="button"
+    class="label link"
+    (click)="close()"
+  >
+    {{ labels.close }}
+  </button>
+</div>
+<div #stage class="lb__stage" data-lenis-prevent>
+  <img
+    [attr.src]="shown()?.src ?? null"
+    [alt]="shown()?.alt ?? ''"
+    [style.opacity]="visible() ? 1 : 0"
+  /><button
+    type="button"
+    class="lb__nav lb__prev"
+    [attr.aria-label]="labels.previous"
+    (click)="previous()"
+  >
+    <svg viewBox="0 0 14 14"><path d="M9 1 3 7l6 6" /></svg></button
+  ><button type="button" class="lb__nav lb__next" [attr.aria-label]="labels.next" (click)="next()">
+    <svg viewBox="0 0 14 14"><path d="m5 1 6 6-6 6" /></svg>
+  </button>
+</div>
+<p class="lb__cap label">{{ shown()?.alt }}</p>

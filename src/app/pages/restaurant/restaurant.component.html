@@ -1,0 +1,371 @@
+<section
+  ry-hero
+  [image]="'/assets/p/re-27.webp'"
+  [kicker]="hero.kicker"
+  [heading]="hero.heading"
+  [subtitle]="hero.subtitle"
+></section>
+
+<!-- Manifeste -->
+<section class="section manifesto">
+  <img
+    decoding="async"
+    class="ornament reveal"
+    ryReveal
+    src="/assets/icone-fonce.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <h2 class="display reveal" ryReveal i18n="@@restaurant.manifesto.title">
+    Un repas d'affaires<br />est aussi un moment convivial
+  </h2>
+  <p class="body reveal" ryReveal i18n="@@restaurant.manifesto.text">
+    Déjeunez ou dînez dans l'ambiance feutrée de notre salle. Sa décoration, confiée à un designer,
+    joue avec des couleurs mariées avec bonheur pour créer une atmosphère claire et lumineuse, et
+    chaque couvert est dressé avec soin.
+  </p>
+  <ul class="strip reveal" ryReveal>
+    <li>
+      <b i18n="@@restaurant.manifesto.hours">7 h – 22 h 30</b
+      ><span i18n="@@restaurant.manifesto.hoursText">Tous les jours</span>
+    </li>
+    <li>
+      <b i18n="@@restaurant.manifesto.open">Ouvert à tous</b
+      ><span i18n="@@restaurant.manifesto.openText">Clients et visiteurs extérieurs</span>
+    </li>
+    <li>
+      <b i18n="@@restaurant.manifesto.daily">Formule du jour</b
+      ><span i18n="@@restaurant.manifesto.dailyText">Entrée, plat, dessert</span>
+    </li>
+    <li>
+      <b i18n="@@restaurant.manifesto.carte">À la carte</b
+      ><span i18n="@@restaurant.manifesto.carteText">Les spécialités du pays</span>
+    </li>
+  </ul>
+</section>
+
+<nav
+  ry-subnav
+  [items]="sections"
+  aria-label="Le restaurant"
+  i18n-aria-label="@@restaurant.nav.label"
+></nav>
+
+<!-- Petit-déjeuner -->
+<section class="chapter" id="petit-dejeuner">
+  <div class="chapter__media">
+    <figure class="chapter__big img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/petit-dejeuner.webp"
+        alt="Buffet du petit-déjeuner"
+        i18n-alt="@@restaurant.breakfast.imageAlt"
+        loading="lazy"
+        ryParallax="drift"
+      />
+    </figure>
+    <figure class="chapter__small img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/re-26.webp"
+        alt="Salon du restaurant"
+        i18n-alt="@@restaurant.breakfast.image2Alt"
+        loading="lazy"
+      />
+    </figure>
+  </div>
+  <div class="chapter__text">
+    <span class="label muted reveal" ryReveal i18n="@@restaurant.breakfast.kicker"
+      >Pour bien démarrer la journée</span
+    >
+    <h2 class="display h2 reveal" ryReveal i18n="@@restaurant.breakfast.title">Petit-déjeuner</h2>
+    <p class="body reveal" ryReveal i18n="@@restaurant.breakfast.text1">
+      Servi sur table au restaurant ou en terrasse. Le buffet offre un large choix pour toutes les
+      envies : viennoiseries, pain frais, céréales, laitages, jus de fruits frais et boissons
+      chaudes.
+    </p>
+    <p class="body reveal" ryReveal i18n="@@restaurant.breakfast.text2">
+      Pour ceux qui préfèrent le petit-déjeuner au lit, le service de chambre est à votre
+      disposition.
+    </p>
+    <a
+      [routerLink]="'booking' | routePath"
+      class="label link reveal"
+      ryReveal
+      i18n="@@restaurant.breakfast.action"
+      >Réserver votre séjour</a
+    >
+  </div>
+</section>
+
+<!-- Restaurant -->
+<section class="chapter chapter--rev" id="restaurant">
+  <div class="chapter__media">
+    <figure class="chapter__big img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/re-29.webp"
+        alt="Salle du restaurant"
+        i18n-alt="@@restaurant.restaurant.imageAlt"
+        loading="lazy"
+        ryParallax="drift"
+      />
+    </figure>
+    <figure class="chapter__small img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/re-3-1.webp"
+        alt="Assiette de pâtes"
+        i18n-alt="@@restaurant.restaurant.image2Alt"
+        loading="lazy"
+      />
+    </figure>
+  </div>
+  <div class="chapter__text">
+    <span class="label muted reveal" ryReveal i18n="@@restaurant.restaurant.kicker"
+      >Déjeuner &amp; dîner</span
+    >
+    <h2 class="display h2 reveal" ryReveal i18n="@@restaurant.restaurant.title">Le Restaurant</h2>
+    <p class="body reveal" ryReveal i18n="@@restaurant.restaurant.text1">
+      Un cadre élégant et une atmosphère chaleureuse, propice aux repas d'affaires comme aux moments
+      en famille. Le menu change régulièrement, avec des ingrédients frais et des plats de saison.
+    </p>
+    <p class="body reveal" ryReveal i18n="@@restaurant.restaurant.text2">
+      Chaque jour, une formule du jour (entrée, plat, dessert) et, à la carte, les spécialités du
+      pays.
+    </p>
+    <div class="chapter__actions reveal" ryReveal>
+      <a [href]="contact.phone.href" class="btn label" i18n="@@restaurant.restaurant.book"
+        >Réserver une table</a
+      ><a href="#carte" class="label link" i18n="@@restaurant.restaurant.menu">Voir le menu</a>
+    </div>
+  </div>
+</section>
+
+<!-- Terrasse -->
+<section class="chapter" id="terrasse">
+  <div class="chapter__media">
+    <figure class="chapter__big img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/re-35.webp"
+        alt="La terrasse ombragée"
+        i18n-alt="@@restaurant.terrace.imageAlt"
+        loading="lazy"
+        ryParallax="drift"
+      />
+    </figure>
+    <figure class="chapter__small img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/re-4-1.webp"
+        alt="Plat de pâtes aux fruits de mer"
+        i18n-alt="@@restaurant.terrace.image2Alt"
+        loading="lazy"
+      />
+    </figure>
+  </div>
+  <div class="chapter__text">
+    <span class="label muted reveal" ryReveal i18n="@@restaurant.terrace.kicker"
+      >Selon la saison</span
+    >
+    <h2 class="display h2 reveal" ryReveal i18n="@@restaurant.terrace.title">La Terrasse</h2>
+    <p class="body reveal" ryReveal i18n="@@restaurant.terrace.text1">
+      Laissez-vous tenter par un déjeuner ou un dîner sur notre terrasse. La douceur du climat en
+      fait un moment de détente privilégié.
+    </p>
+    <p class="body reveal" ryReveal i18n="@@restaurant.terrace.text2">
+      La cuisine originale du chef y est servie comme en salle.
+    </p>
+  </div>
+</section>
+
+<!-- Bar -->
+<section class="chapter chapter--rev chapter--dark" id="bar">
+  <div class="chapter__media">
+    <figure class="chapter__big img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/re-30.webp"
+        alt="Le comptoir du Bar Lounge"
+        i18n-alt="@@restaurant.bar.imageAlt"
+        loading="lazy"
+        ryParallax="drift"
+      />
+    </figure>
+    <figure class="chapter__small img-reveal" ryReveal>
+      <img
+        decoding="async"
+        src="/assets/p/re-32.webp"
+        alt="Cocktail signature"
+        i18n-alt="@@restaurant.bar.image2Alt"
+        loading="lazy"
+      />
+    </figure>
+  </div>
+  <div class="chapter__text">
+    <span class="label muted reveal" ryReveal i18n="@@restaurant.bar.kicker"
+      >Après une longue journée</span
+    >
+    <h2 class="display h2 reveal" ryReveal i18n="@@restaurant.bar.title">Le Bar Lounge</h2>
+    <p class="body reveal" ryReveal i18n="@@restaurant.bar.text1">
+      Mobilier design, teintes douces et musique d'ambiance : le bar invite d'emblée à la détente,
+      après une journée de réunions ou de visites.
+    </p>
+    <p class="body reveal" ryReveal i18n="@@restaurant.bar.text2">
+      Découvrez la sélection de cocktails signatures de notre barman mixologue.
+    </p>
+  </div>
+</section>
+
+<!-- Cuisine : photos à faire glisser -->
+<section class="section plates-head">
+  <div class="head reveal" ryReveal>
+    <div>
+      <span class="label muted" i18n="@@restaurant.plates.kicker"
+        >La cuisine du chef, les cocktails du barman</span
+      >
+      <h2 class="display h2" style="margin-top: 12px" i18n="@@restaurant.plates.title">
+        À table &amp; au bar
+      </h2>
+    </div>
+    <span class="label muted" i18n="@@restaurant.plates.hint">Faites glisser</span>
+  </div>
+</section>
+<div
+  class="hscroll plates"
+  ryDragScroll
+  aria-label="Plats du restaurant, faites glisser"
+  i18n-aria-label="@@restaurant.plates.label"
+>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/p/re-1-1.webp"
+      alt="Brochettes et avocat"
+      i18n-alt="@@restaurant.plates.skewersAlt"
+      loading="lazy"
+    />
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/p/re-2-1.webp"
+      alt="Salade composée"
+      i18n-alt="@@restaurant.plates.saladAlt"
+      loading="lazy"
+    />
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/p/re-5-1.webp"
+      alt="Pièce de bœuf"
+      i18n-alt="@@restaurant.plates.beefAlt"
+      loading="lazy"
+    />
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/p/re-3-1.webp"
+      alt="Pâtes à la burrata"
+      i18n-alt="@@restaurant.plates.burrataAlt"
+      loading="lazy"
+    />
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/p/re-4-1.webp"
+      alt="Pâtes aux fruits de mer"
+      i18n-alt="@@restaurant.plates.seafoodAlt"
+      loading="lazy"
+    />
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/cocktail.webp"
+      alt="Cocktail du Bar Lounge"
+      i18n-alt="@@restaurant.plates.cocktailAlt"
+      loading="lazy"
+    />
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/petit-dejeuner.webp"
+      alt="Petit-déjeuner"
+      i18n-alt="@@restaurant.plates.breakfastAlt"
+      loading="lazy"
+    />
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/p/re-33.webp"
+      alt="Cocktail signature au comptoir"
+      i18n-alt="@@restaurant.plates.signatureAlt"
+      loading="lazy"
+    />
+  </figure>
+  <figure>
+    <img
+      decoding="async"
+      src="/assets/barman.webp"
+      alt="Le barman prépare un cocktail"
+      i18n-alt="@@restaurant.plates.barmanAlt"
+      loading="lazy"
+    />
+  </figure>
+</div>
+
+<!-- Menu -->
+<section class="section menu-card" id="carte">
+  <div class="menu-card__text reveal" ryReveal>
+    <span class="label muted" i18n="@@restaurant.menu.kicker">Mis à jour régulièrement</span>
+    <h2 class="display h2" i18n="@@restaurant.menu.title">Notre menu</h2>
+    <p class="body" i18n="@@restaurant.menu.text">
+      Entrées, plats, pâtes, snacks et desserts : touchez une page pour l'agrandir, ou ouvrez le
+      menu complet. Pour réserver une table : {{ contact.phone.display }} ou sur WhatsApp au
+      {{ contact.whatsapp.display }}.
+    </p>
+    <div class="chapter__actions menu-card__actions">
+      <a
+        href="/assets/menu-rysara.pdf"
+        target="_blank"
+        rel="noopener"
+        class="btn label"
+        i18n="@@restaurant.menu.pdf"
+        >Voir le menu</a
+      ><a [href]="contact.phone.href" class="label link" i18n="@@restaurant.menu.call"
+        >Appeler le restaurant</a
+      >
+    </div>
+  </div>
+  <div class="menu-card__pages">
+    @for (page of menuPages; track page.src) {
+      <a
+        [href]="page.src"
+        [attr.data-lb]="$index"
+        class="img-reveal"
+        ryReveal
+        [attr.aria-label]="menuPageLabel + ' ' + ($index + 1)"
+        (click)="openMenuPage($event, $index)"
+        ><img decoding="async" [src]="page.src" [alt]="page.alt" loading="lazy"
+      /></a>
+    }
+  </div>
+</section>
+
+<section
+  ry-feature-banner
+  id="table"
+  [image]="'/assets/p/re-33.webp'"
+  [kicker]="table.kicker"
+  [headingLines]="table.headingLines"
+  [action]="table.action"
+></section>
+
+<div ry-lightbox [items]="menuPages" [document]="true"></div>

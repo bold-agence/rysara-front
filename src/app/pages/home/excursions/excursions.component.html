@@ -1,0 +1,52 @@
+<div class="reveal" ryReveal>
+  <span class="label muted" i18n="@@home.excursions.kicker">Quartier &amp; excursions</span>
+  <h2 class="display h2" style="margin-top: 14px" i18n="@@home.excursions.title">
+    Au plus près d'une expérience dakaroise authentique
+  </h2>
+  <ul class="excu__list">
+    @for (excursion of excursions; track $index) {
+      <li>
+        <button
+          type="button"
+          [class.on]="current() === $index"
+          [attr.aria-pressed]="current() === $index"
+          (mouseenter)="current.set($index)"
+          (click)="current.set($index)"
+        >
+          <span>{{ number($index) }}</span><span>{{ excursion.name }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+  <a
+    [routerLink]="'contact' | routePath"
+    class="btn label"
+    style="margin-top: 8px"
+    i18n="@@home.excursions.contact"
+    >Contactez-nous</a
+  >
+</div>
+<div class="excu__img img-reveal" ryReveal aria-live="polite">
+  @for (excursion of excursions; track $index) {
+    <figure class="excu__slide" [class.on]="current() === $index">
+      <div class="excu__ph" aria-hidden="true">
+        <img decoding="async" class="excu__orn" src="/assets/icone-clair.svg" alt="" /><span>{{
+          comingSoon
+        }}</span>
+      </div>
+      @if (!missing().has($index)) {
+        <img
+          decoding="async"
+          class="excu__photo"
+          [src]="excursion.photo"
+          [alt]="excursion.name"
+          loading="lazy"
+          (error)="markMissing($index)"
+        />
+      }
+      <figcaption>
+        <b>{{ excursion.name }}</b><span>{{ excursion.text }}</span>
+      </figcaption>
+    </figure>
+  }
+</div>

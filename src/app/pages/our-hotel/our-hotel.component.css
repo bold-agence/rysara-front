@@ -1,0 +1,139 @@
+/* our-hotel : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+/* Page routée : son élément hôte n'ajoute aucune boîte (les sections suivent directement <main>). */
+:host {
+  display: contents;
+}
+.welcome {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+}
+.welcome .h2 {
+  max-width: 20ch;
+}
+.welcome blockquote {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-style: italic;
+  font-size: clamp(20px, 2.3vw, 28px);
+  line-height: 1.45;
+  max-width: 34em;
+  margin-top: 14px;
+  text-wrap: balance;
+}
+.welcome cite {
+  font-style: normal;
+  color: var(--grey);
+}
+.welcome__rule {
+  width: 1px;
+  height: 70px;
+  background: var(--line);
+  margin: 18px 0 6px;
+}
+.welcome p.body {
+  margin: 0 auto;
+  text-align: center;
+}
+.story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--paper);
+}
+.story__media {
+  position: relative;
+  min-height: 100svh;
+}
+.story__media .sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.story__media img {
+  position: absolute;
+  inset: 0;
+}
+.story__text {
+  padding: clamp(72px, 10vw, 150px) clamp(24px, 6vw, 100px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+}
+.story__text .body {
+  max-width: 520px;
+}
+.names {
+  list-style: none;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.names li {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) 1fr;
+  align-items: baseline;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.names b {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-size: clamp(46px, 6vw, 84px);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  transition: transform 1.2s var(--ease);
+}
+.names span {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-style: italic;
+  font-size: 22px;
+  color: var(--grey);
+  transition: color 0.4s;
+}
+.names li:hover span {
+  color: var(--ink);
+}
+.names.wait b {
+  transform: translateY(105%);
+}
+.names li:nth-child(2) b {
+  transition-delay: 0.12s;
+}
+.names li:nth-child(3) b {
+  transition-delay: 0.24s;
+}
+@media (max-width: 900px) {
+  .story {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .story__media {
+    min-height: 0;
+  }
+}
+@media (max-width: 900px) {
+  .story__media .sticky {
+    position: relative;
+    height: 60svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .names.wait b {
+    transform: none;
+  }
+}
+.welcome .ornament {
+  margin-bottom: 0;
+}
+.story__media img {
+  object-position: 56% 0;
+}

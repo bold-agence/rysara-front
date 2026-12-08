@@ -13,6 +13,7 @@ import { legacyRedirects, trailingSlashRedirect } from './server/redirects';
 import { runtimeConfigRoute } from './server/runtime-config.route';
 import { CSP_NONCE_LOCAL, injectNonce, securityHeaders } from './server/security-headers';
 import { robotsRoute, sitemapRoute } from './server/seo-files';
+import { injectSiteUrl } from './server/site-url';
 
 /**
  * Serveur du site (Express) : en-têtes de sécurité, compression, redirections, fichiers du site,
@@ -51,7 +52,10 @@ app.use((request, response, next) => {
   serveStatic(request, response, next);
 });
 
-/** Rendu Angular (pages, 404, 503) : nonce CSP de la requête, et page toujours revalidée. */
+/**
+ * Rendu Angular (pages rendues à la demande ou pré-rendues, 404, 503) : nonce CSP de la requête,
+ * adresse publique du site (SITE_URL) à la place du marqueur, et page toujours revalidée.
+ */
 app.use((request, response, next) => {
   angularApp
     .handle(request)
@@ -68,7 +72,8 @@ app.use((request, response, next) => {
         await writeResponseToNodeResponse(rendered, response);
         return;
       }
-      const html = injectNonce(await rendered.text(), response.locals[CSP_NONCE_LOCAL] as string);
+      const nonce = response.locals[CSP_NONCE_LOCAL] as string;
+      const html = injectSiteUrl(injectNonce(await rendered.text(), nonce), env.siteUrl);
       await writeResponseToNodeResponse(
         new Response(html, { status: rendered.status, headers: rendered.headers }),
         response,

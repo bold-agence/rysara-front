@@ -1,0 +1,61 @@
+@if (rendered()) {
+  <div class="cal__months" [style.--m]="months().length">
+    <button
+      type="button"
+      class="cal__nav cal__prev"
+      [attr.aria-label]="texts.previous"
+      [disabled]="!canGoBack()"
+      (click)="changeMonth(-1)"
+    >
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 1 3 7l6 6" /></svg></button
+    ><button
+      type="button"
+      class="cal__nav cal__next"
+      [attr.aria-label]="texts.next"
+      (click)="changeMonth(1)"
+    >
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="m5 1 6 6-6 6" /></svg>
+    </button>
+    @for (month of months(); track month.key) {
+      <div class="cal__m">
+        <p class="cal__title">{{ month.title }}</p>
+        <div class="cal__grid">
+          @for (weekday of labels.weekdays; track $index) {
+            <span class="cal__wd" aria-hidden="true">{{ weekday }}</span>
+          }
+          @for (blank of month.blanks; track blank) {
+            <span></span>
+          }
+          @for (day of month.days; track day.iso) {
+            <button
+              type="button"
+              class="cal__d"
+              [class.is-today]="day.today"
+              [class.is-edge]="isEdge(day.iso)"
+              [class.is-rng]="inRange(day.iso)"
+              [attr.data-d]="day.iso"
+              [attr.aria-label]="day.label"
+              [attr.aria-pressed]="isEdge(day.iso)"
+              [disabled]="day.disabled"
+              (click)="pick(day.iso)"
+            >
+              {{ day.day }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+  <div class="cal__foot">
+    <p class="cal__info">{{ info() }}</p>
+    <div class="cal__act">
+      <button type="button" class="label link" (click)="clear()">{{ texts.clear }}</button><button
+        type="button"
+        class="btn label"
+        (click)="close(true)"
+      >
+        {{ texts.done }}
+      </button>
+    </div>
+  </div>
+}

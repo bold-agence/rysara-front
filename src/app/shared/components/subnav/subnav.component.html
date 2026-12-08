@@ -1,0 +1,8 @@
+@for (item of items(); track item.id) {
+  <a
+    [href]="'#' + item.id"
+    [class.on]="active() === item.id"
+    [attr.aria-current]="active() === item.id ? 'location' : null"
+    >{{ item.label }}</a
+  >
+}

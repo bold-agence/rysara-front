@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HOTEL_CONTACT } from '../../core/constants/hotel.constants';
 import { setResponseStatus } from '../../core/navigation/status-pages';
+import { SimpleHeroComponent } from '../../shared/components/simple-hero/simple-hero.component';
 import { RoutePathPipe } from '../../shared/pipes/route-path.pipe';
 
 /**
@@ -12,11 +13,16 @@ import { RoutePathPipe } from '../../shared/pipes/route-path.pipe';
  */
 @Component({
   selector: 'ry-service-unavailable',
-  imports: [RouterLink, RoutePathPipe],
+  imports: [RouterLink, RoutePathPipe, SimpleHeroComponent],
   templateUrl: './service-unavailable.component.html',
   styleUrl: './service-unavailable.component.css',
 })
 export class ServiceUnavailableComponent {
+  protected readonly hero = {
+    kicker: $localize`:@@unavailable.label:Erreur 503`,
+    heading: $localize`:@@unavailable.title:Service momentanément indisponible`,
+  };
+
   private readonly document = inject(DOCUMENT);
   protected readonly contact = HOTEL_CONTACT;
 

@@ -1,0 +1,46 @@
+<div class="hero__bg">
+  <img
+    decoding="async"
+    [src]="image()"
+    alt=""
+    fetchpriority="high"
+    [style.object-position]="imagePosition()"
+  />
+</div>
+<p class="label hero__kicker fade d1">{{ kicker() }}</p>
+@if (variant() === 'home') {
+  <h1 class="hero__mark">
+    <img
+      decoding="async"
+      class="logo-open"
+      id="heroLogo"
+      [class.is-open]="logoOpen()"
+      src="/assets/logo-blanc.svg"
+      [alt]="siteName"
+    />
+  </h1>
+} @else {
+  <h1 class="display hero__title">
+    <span class="ln"
+      ><span>{{ heading() }}</span></span
+    >
+  </h1>
+}
+<p class="hero__sub fade d2">{{ subtitle() }}</p>
+@if (links().length) {
+  <nav class="hero__links label fade d3" [attr.aria-label]="linksLabel()">
+    @for (link of links(); track link.label) {
+      @if (link.route) {
+        <a
+          [routerLink]="link.route | routePath"
+          [fragment]="link.fragment"
+          [queryParams]="link.queryParams"
+          >{{ link.label }}</a
+        >
+      } @else {
+        <a [href]="link.href">{{ link.label }}</a>
+      }
+    }
+  </nav>
+}
+<span class="scroll-hint" aria-hidden="true"></span>

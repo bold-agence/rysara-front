@@ -1,0 +1,110 @@
+/* lightbox : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #000f;
+  color: var(--white);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s var(--slow),
+    visibility 0s 0.5s;
+}
+:host(.open) {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s var(--slow);
+}
+.lb__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) var(--pad) 18px;
+}
+.lb__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0 clamp(16px, 7vw, 110px);
+  min-height: 0;
+}
+.lb__stage img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100svh - 150px);
+  object-fit: contain;
+  transition: opacity 0.35s;
+}
+.lb__stage {
+  overflow: hidden;
+}
+:host(.lb--doc) .lb__stage {
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 24px;
+}
+:host(.lb--doc) .lb__stage img {
+  display: block;
+  width: min(880px, 100%);
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+}
+:host(.lb--doc) .lb__nav {
+  position: fixed;
+}
+:host(.lb--doc) .lb__stage::-webkit-scrollbar {
+  width: 6px;
+}
+:host(.lb--doc) .lb__stage::-webkit-scrollbar-thumb {
+  background: #ffffff40;
+}
+.lb__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 52px;
+  height: 52px;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.lb__nav:hover {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+}
+.lb__nav svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.lb__prev {
+  left: clamp(8px, 2vw, 30px);
+}
+.lb__next {
+  right: clamp(8px, 2vw, 30px);
+}
+.lb__cap {
+  text-align: center;
+  padding: 18px var(--pad) calc(22px + env(safe-area-inset-bottom, 0px));
+  color: var(--grey-dark);
+}
+@media (max-width: 640px) {
+  .lb__nav {
+    width: 42px;
+    height: 42px;
+  }
+}

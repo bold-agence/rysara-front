@@ -1,0 +1,59 @@
+/* feature-banner : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  height: 72vh;
+  min-height: 440px;
+  max-height: 760px;
+  position: relative;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  overflow: hidden;
+  padding: 0 var(--pad);
+}
+.feature__bg {
+  position: absolute;
+  inset: -18% 0;
+  will-change: transform;
+}
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #0008;
+}
+:host > *:not(.feature__bg) {
+  position: relative;
+  z-index: 1;
+}
+:host h2 {
+  font-size: clamp(34px, 5.5vw, 70px);
+}
+:host(.feature--left) {
+  align-items: flex-start;
+  text-align: left;
+  padding-inline: var(--pad);
+}
+:host(.feature--left)::after {
+  background: linear-gradient(90deg, #000b, #0003 70%);
+}
+:host(.feature--left) p.body {
+  color: #e6e6e6;
+  max-width: 520px;
+}
+.feature__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+:host(#reserver)::after {
+  background: linear-gradient(180deg, #00000038, #00000059);
+}
+:host(#reserver) h2,
+:host(#reserver) .label {
+  text-shadow: 0 2px 24px #0000004d;
+}

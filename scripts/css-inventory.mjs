@@ -32,9 +32,12 @@ export const GLOBAL_FILE = join(ROOT, 'src', 'styles', 'rysara.css');
 export const BODY_STATES = ['menu-open', 'book-open', 'logo-top', 'page-resa', 'has-cur', 'ready'];
 
 /**
- * Composants de la mise en page qui ont reçu leur CSS dans cette PR.
- * `host` : classe de l'élément hôte (remplacée par :host) ; `match` : premier élément du sélecteur
- * (après les classes de <body>) ; `keyframes` : animations propres au composant.
+ * Composants qui ont reçu leur CSS : mise en page (PR 2), composants partagés et pages de
+ * présentation (PR 4).
+ * `host` : classe de l'élément hôte (remplacée par :host, ses variantes `--x` par :host(.x--y)) ;
+ * `hostIds` : identifiants posés sur l'hôte par la page (`#reserver` → :host(#reserver)) ;
+ * `match` : premier élément du sélecteur (après les classes de <body>) ; `keyframes` : animations
+ * propres au composant. Une page (`host: null`) garde ses sélecteurs tels quels.
  */
 export const COMPONENTS = [
   {
@@ -94,6 +97,109 @@ export const COMPONENTS = [
     match: /^\.(cur(__[\w-]+|-lbl|-dot)?|is-off)(?![\w-])/,
     keyframes: [],
   },
+  // --- Composants partagés (PR 4) ---
+  {
+    name: 'hero',
+    file: 'src/app/shared/components/hero/hero.component.css',
+    host: 'hero',
+    match: /^\.(hero(__[\w-]+|--[\w-]+)?|scroll-hint)(?![\w-])/,
+    keyframes: ['drop'],
+  },
+  {
+    name: 'simple-hero',
+    file: 'src/app/shared/components/simple-hero/simple-hero.component.css',
+    host: 'res-hero',
+    match: /^\.(res-hero(__[\w-]+)?|watermark--hero)(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'subnav',
+    file: 'src/app/shared/components/subnav/subnav.component.css',
+    host: 'subnav',
+    match: /^\.subnav(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'lightbox',
+    file: 'src/app/shared/components/lightbox/lightbox.component.css',
+    host: 'lb',
+    match: /^\.lb(__[\w-]+|--[\w-]+)?(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'reviews',
+    file: 'src/app/shared/components/reviews/reviews.component.css',
+    host: 'reviews',
+    match: /^\.(reviews(--[\w-]+)?|rv(-dots)?|scores|watermark--rv)(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'contact-cta',
+    file: 'src/app/shared/components/contact-cta/contact-cta.component.css',
+    host: 'cta2',
+    match: /^\.cta2(__[\w-]+)?(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'feature-banner',
+    file: 'src/app/shared/components/feature-banner/feature-banner.component.css',
+    host: 'feature',
+    hostIds: ['reserver'],
+    match: /^(\.feature(__[\w-]+|--[\w-]+)?|#reserver)(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'date-range-calendar',
+    file: 'src/app/shared/components/date-range-calendar/date-range-calendar.component.css',
+    host: 'cal',
+    match: /^\.cal(__[\w-]+|--[\w-]+)?(?![\w-])/,
+    keyframes: [],
+  },
+  // --- Pages de présentation (PR 4) ---
+  {
+    name: 'quick-booking-bar',
+    file: 'src/app/pages/home/quick-booking-bar/quick-booking-bar.component.css',
+    host: 'qbook',
+    match: /^\.qbook(__[\w-]+)?(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'excursions',
+    file: 'src/app/pages/home/excursions/excursions.component.css',
+    host: 'excu',
+    match: /^\.excu(__[\w-]+)?(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'home',
+    file: 'src/app/pages/home/home.component.css',
+    host: null,
+    match: /^(\.(intro2(__[\w-]+)?|grid4|rdv(__[\w-]+)?)|#introImg)(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'our-hotel',
+    file: 'src/app/pages/our-hotel/our-hotel.component.css',
+    host: null,
+    match: /^\.(welcome(__[\w-]+)?|story(__[\w-]+)?|names)(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'restaurant',
+    file: 'src/app/pages/restaurant/restaurant.component.css',
+    host: null,
+    match:
+      /^(\.(strip|menu-card(__[\w-]+)?|plates(-head)?)|#(restaurant|terrasse|petit-dejeuner))(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'events',
+    file: 'src/app/pages/events/events.component.css',
+    host: null,
+    match:
+      /^(\.(events(__[\w-]+)?|pillars(__[\w-]+)?|chiffre|reasons)|#seminaires\.chapter)(?![\w-])/,
+    keyframes: [],
+  },
 ];
 
 /** CSS mort : classes absentes de toutes les pages et de tous les scripts (ou remplacées). */
@@ -128,6 +234,11 @@ const GLOBAL = [
   /^\.has-cur( \*| input| textarea| select| iframe)?$/,
   /^\.page-resa$/,
   /^\.watermark$/,
+  // Classes partagées par plusieurs pages (PR 4).
+  /^\.(section|center|paper|ornament|manifesto|head|hscroll|intro__kicker)(?![\w-])/,
+  /^\.(chapter|values?|assets?|legal|rf|res-simple|res-actions)(__[\w-]+|--[\w-]+)?(?![\w-])/,
+  /^\.assets-(head|grid)(?![\w-])/,
+  /^(section|article)\[id\]$/,
 ];
 
 /** Animations globales (utilisées par plusieurs composants). */
@@ -158,13 +269,15 @@ export function contextOf(node) {
 
 /**
  * Valeur normalisée : insensible à la mise en forme de Prettier (espace après la virgule,
- * zéro avant le point décimal, guillemets, casse des couleurs hexadécimales).
+ * zéro avant le point décimal, même après un signe moins, espaces dans les parenthèses, guillemets, casse des couleurs hexadécimales).
  */
 export function normalizeValue(value) {
   return value
     .replace(/\s+/g, ' ')
     .replace(/\s*,\s*/g, ',')
-    .replace(/(^|[^\w.-])0+\.(\d)/g, '$1.$2')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/(^|[^\w.])0+\.(\d)/g, '$1.$2')
     .replace(/'/g, '"')
     .replace(/#[0-9a-f]{3,8}\b/gi, (hex) => hex.toLowerCase())
     .replace(/\s*!\s*important/i, '!important')

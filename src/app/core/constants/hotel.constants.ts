@@ -7,6 +7,7 @@ export const HOTEL_CONTACT = {
   name: 'Rysara',
   address: '8, Avenue des Jambaars · Plateau, Dakar',
   phone: { display: '+221 33 822 60 60', href: 'tel:+221338226060' },
+  whatsapp: { display: '+221 78 392 45 45', href: 'https://wa.me/221783924545' },
   email: { display: 'info@rysarahotel.sn', href: 'mailto:info@rysarahotel.sn' },
   mapsUrl:
     'https://www.google.com/maps/place/Rysara+Hotel/@14.6595708,-17.4370753,15z/data=!4m2!3m1!1s0x0:0x5a0dac1fe2058825',

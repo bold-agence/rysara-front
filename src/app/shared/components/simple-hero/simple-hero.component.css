@@ -1,0 +1,29 @@
+/* simple-hero : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  background: var(--black);
+  color: var(--white);
+  padding: calc(var(--h-header) + env(safe-area-inset-top, 0px) + clamp(40px, 6vw, 80px)) var(--pad)
+    clamp(28px, 4vw, 44px);
+}
+:host .muted {
+  color: var(--grey-dark);
+}
+:host h1 {
+  font-size: clamp(40px, 6vw, 84px);
+  margin: 10px 0 clamp(28px, 4vw, 48px);
+}
+:host {
+  position: relative;
+  overflow: hidden;
+}
+:host > *:not(.watermark) {
+  position: relative;
+  z-index: 1;
+}
+.watermark--hero {
+  width: min(420px, 60vw);
+  right: -60px;
+  top: 50%;
+  transform: translateY(-40%);
+  opacity: 0.07;
+}
