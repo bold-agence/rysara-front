@@ -9,3 +9,10 @@ export type ViewportName = keyof typeof VIEWPORTS;
 
 /** Les deux sources comparées : le template de référence et le site Angular. */
 export type Source = 'template' | 'site';
+
+/**
+ * API locale lue par le site pendant les captures (et par les tests pour aligner les photos du
+ * template sur celles de l'API). Elle doit accepter l'origine du site des captures :
+ * SITE_URL=http://localhost:4000 côté API.
+ */
+export const API_URL = process.env['API_URL'] ?? 'http://localhost:3000/api';

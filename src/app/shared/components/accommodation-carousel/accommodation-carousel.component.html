@@ -1,0 +1,60 @@
+<div class="carousel">
+  <button
+    type="button"
+    class="arrow arrow--prev"
+    [attr.aria-label]="labels.previous"
+    [disabled]="atStart()"
+    (click)="previous()"
+  >
+    <svg viewBox="0 0 14 14"><path d="M9 1 3 7l6 6" /></svg>
+  </button>
+  <div
+    #track
+    class="track"
+    ryDragScroll
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="labels.region"
+  >
+    @for (card of cards(); track card.slug) {
+      <a [routerLink]="'accommodationDetail' | routePath: { slug: card.slug }" class="card"
+        ><div class="card__img">
+          @if (card.image) {
+            <img [ngSrc]="card.image" fill [alt]="card.alt" />
+          }
+        </div>
+        <div class="card__meta label">
+          <span>{{ card.name }}</span><span class="muted">{{ labels.see }}</span>
+        </div>
+        <div class="card__info">
+          <span>{{ card.info }}</span>
+          @if (card.price) {
+            <span
+              >{{ labels.from }} <b>{{ card.price }}</b> / {{ card.unit }}</span
+            >
+          }
+        </div></a
+      >
+    }
+  </div>
+  <button
+    type="button"
+    class="arrow arrow--next"
+    [attr.aria-label]="labels.next"
+    [disabled]="atEnd()"
+    (click)="next()"
+  >
+    <svg viewBox="0 0 14 14"><path d="m5 1 6 6-6 6" /></svg>
+  </button>
+</div>
+<div class="dots">
+  @for (index of dots(); track index) {
+    <button
+      type="button"
+      [class.on]="index === activeDot()"
+      [attr.aria-label]="labels.goTo + ' ' + (index + 1)"
+      [attr.aria-current]="index === activeDot() ? 'true' : null"
+      (click)="goTo(index)"
+    ></button>
+  }
+</div>

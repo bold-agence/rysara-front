@@ -7,6 +7,7 @@ import { RouteSeo } from './core/seo/seo.model';
 import { homeDescription, homeTitle } from './core/seo/site-texts';
 import { breadcrumbJsonLd, hotelJsonLd } from './core/seo/structured-data';
 import { accommodationResolver } from './pages/accommodation-detail/accommodation.resolver';
+import { accommodationsResolver } from './pages/accommodations/accommodations.resolver';
 
 const paths = {
   home: ROUTE_PATHS.home[BUILD_LANG],
@@ -94,6 +95,22 @@ export const routes: Routes = [
         },
         () => import('./pages/our-hotel/our-hotel.component').then((m) => m.OurHotelComponent),
       ),
+      {
+        // Hébergements en ligne lus par le resolver (API indisponible : page 503).
+        ...staticPage(
+          'accommodations',
+          {
+            title: $localize`:@@accommodations.pageTitle:Nos hébergements · Rysara Hôtel Dakar`,
+            description: $localize`:@@accommodations.metaDescription:Chambres et suites à la nuit, appartements à la semaine ou au mois, au cœur du Plateau à Dakar.`,
+            crumb: $localize`:@@accommodations.crumb:Nos hébergements`,
+          },
+          () =>
+            import('./pages/accommodations/accommodations.component').then(
+              (m) => m.AccommodationsComponent,
+            ),
+        ),
+        resolve: { accommodations: accommodationsResolver },
+      },
       staticPage(
         'restaurant',
         {
@@ -158,7 +175,7 @@ export const routes: Routes = [
           ),
       ),
       {
-        // Fiche PROVISOIRE (essai de la couche API) ; balises posées par la page.
+        // Fiche d'un hébergement : balises de référencement posées par la page (données de l'API).
         path: paths.accommodationDetail,
         data: { routeKey: 'accommodationDetail' },
         resolve: { accommodation: accommodationResolver },

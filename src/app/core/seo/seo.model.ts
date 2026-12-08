@@ -22,6 +22,8 @@ export interface PageSeo {
   readonly noindex?: boolean;
   /** Image de partage (Open Graph), chemin `/assets/…` ; par défaut la façade de l'hôtel. */
   readonly image?: string;
+  /** Texte alternatif de l'image de partage (og:image:alt). */
+  readonly imageAlt?: string;
   /** Données structurées de la page (Hotel, BreadcrumbList…). */
   readonly jsonLd?: (context: JsonLdContext) => readonly JsonLd[];
 }

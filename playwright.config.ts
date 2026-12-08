@@ -7,9 +7,11 @@
  * - Chaque capture existe en 3 tailles d'écran. `npm run visual:reference` photographie le template
  *   (références, non versionnées) ; `npm run visual` photographie le site et le compare.
  * - Navigateur : le Chrome installé sur la machine (aucun téléchargement), ou PLAYWRIGHT_CHANNEL.
+ * - Données : l'API locale (API_URL, par défaut http://localhost:3000/api) avec les données du seed,
+ *   lancée avec SITE_URL=http://localhost:4000 (le panneau la lit depuis le navigateur).
  */
 import { defineConfig } from '@playwright/test';
-import { Source, VIEWPORTS, ViewportName } from './e2e/support/viewports';
+import { API_URL, Source, VIEWPORTS, ViewportName } from './e2e/support/viewports';
 
 const TEMPLATE_DIR = process.env['RYSARA_TEMPLATE_DIR'] ?? '../rysara-template';
 const BASE_URLS: Record<Source, string> = {
@@ -49,13 +51,26 @@ export default defineConfig({
     locale: 'fr-FR',
     timezoneId: 'Africa/Dakar',
   },
-  projects: SOURCES.flatMap((source) =>
-    VIEWPORT_NAMES.map((viewport) => ({
-      name: `${source}-${viewport}`,
-      metadata: { source, viewport },
-      use: { baseURL: BASE_URLS[source], viewport: VIEWPORTS[viewport] },
-    })),
-  ),
+  projects: [
+    ...SOURCES.flatMap((source) =>
+      VIEWPORT_NAMES.map((viewport) => ({
+        name: `${source}-${viewport}`,
+        testMatch: 'visual/**/*.spec.ts',
+        metadata: { source, viewport },
+        use: { baseURL: BASE_URLS[source], viewport: VIEWPORTS[viewport] },
+      })),
+    ),
+    // Flexibilité (e2e/flex) : balayage des largeurs, paysage, zoom 200 %. Le site, ou le template
+    // avec FLEX_SOURCE=template (pour comparer).
+    {
+      name: 'flex',
+      testMatch: 'flex/**/*.spec.ts',
+      use: {
+        baseURL: BASE_URLS[process.env['FLEX_SOURCE'] === 'template' ? 'template' : 'site'],
+        viewport: VIEWPORTS.desktop,
+      },
+    },
+  ],
   webServer: [
     {
       command: `node e2e/support/static-server.mjs "${TEMPLATE_DIR}" 5500`,
@@ -66,7 +81,12 @@ export default defineConfig({
       command: 'node dist/rysara-front/server/server.mjs',
       url: `${BASE_URLS.site}/`,
       reuseExistingServer: false,
-      env: { PORT: '4000', NG_ALLOWED_HOSTS: 'localhost' },
+      env: {
+        PORT: '4000',
+        NG_ALLOWED_HOSTS: 'localhost',
+        API_URL,
+        SITE_URL: BASE_URLS.site,
+      },
     },
   ],
 });

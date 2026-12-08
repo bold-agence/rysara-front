@@ -1,4 +1,5 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PageTransitionService } from '../../../core/navigation/page-transition.service';
 import { MotionPreferencesService } from '../../../core/platform/motion-preferences.service';
@@ -14,10 +15,12 @@ const HOME_LOGO_DELAY_MS = 450;
  * - `home` : logo qui s'ouvre au lever du rideau, accroche et liens rapides ;
  * - `page` : titre de la page dont les lignes montent au lever du rideau.
  * La photo se resserre (`.ready` sur <body>), l'accroche et le texte apparaissent l'un après l'autre.
+ * Photo prioritaire (NgOptimizedImage `priority`) : préchargée dans le <head> du rendu serveur, avec
+ * `fetchpriority="high"` ; c'est en général la plus grande image affichée au chargement (LCP).
  */
 @Component({
   selector: 'section[ry-hero]',
-  imports: [RouterLink, RoutePathPipe],
+  imports: [NgOptimizedImage, RouterLink, RoutePathPipe],
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.css',
   host: {

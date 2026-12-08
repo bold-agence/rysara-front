@@ -16,7 +16,7 @@
     i18n-aria-label="@@layout.booking.typeLabel"
     aria-label="Type d'hébergement"
   >
-    @for (category of categories; track category.key) {
+    @for (category of categories(); track category.key) {
       <button
         type="button"
         class="bk-cat"
@@ -32,8 +32,18 @@
       </button>
     }
   </div>
-  <!-- Liste des hébergements de la catégorie : remplie avec les données de l'API. -->
-  <div class="bk-rooms" id="bkRooms"></div>
+  <!-- Liste des hébergements : chargée dans le navigateur, au repos (aucune donnée dans le HTML). -->
+  @defer (on idle) {
+    <div
+      ry-booking-rooms
+      [activeCategory]="activeCategory()"
+      [selected]="selectedRoom()"
+      (loaded)="onLoaded($event)"
+      (choose)="chooseRoom($event)"
+    ></div>
+  } @placeholder {
+    <div class="bk-rooms" id="bkRooms"></div>
+  }
   <div class="bk-form">
     <form id="bookForm" novalidate (submit)="$event.preventDefault()">
       <fieldset class="book">
@@ -93,21 +103,36 @@
           </div>
           <div class="f full">
             <label for="bkType" i18n="@@layout.booking.typeLabel">Type d'hébergement</label
-            ><select id="bkType" [value]="selectedType()" (change)="onTypeChange($event)">
-              <option value="" i18n="@@layout.booking.allTypes">Tous les types</option>
-              @for (category of categories; track category.key) {
-                <option [value]="category.key">{{ category.label }}</option>
+            ><select id="bkType" (change)="onTypeChange($event)">
+              <option value="" [selected]="!selectedType()" i18n="@@layout.booking.allTypes">
+                Tous les types
+              </option>
+              @for (category of categories(); track category.key) {
+                <option [value]="category.key" [selected]="category.key === selectedType()">
+                  {{ category.label }}
+                </option>
               }
             </select>
           </div>
           <div class="f full">
             <label for="bkRoom" i18n="@@layout.booking.category">Catégorie</label
-            ><select id="bkRoom" disabled>
-              <option value="">
-                <ng-container i18n="@@layout.booking.chooseTypeFirst"
-                  >Choisissez d'abord un type</ng-container
-                >
-              </option>
+            ><select id="bkRoom" [disabled]="!selectedType()" (change)="onRoomChange($event)">
+              @if (!selectedType()) {
+                <option value="">
+                  <ng-container i18n="@@layout.booking.chooseTypeFirst"
+                    >Choisissez d'abord un type</ng-container
+                  >
+                </option>
+              } @else {
+                @if (typeRooms().length !== 1) {
+                  <option value="" [selected]="!selectedRoom()">{{ allOfType() }}</option>
+                }
+                @for (room of typeRooms(); track room.slug) {
+                  <option [value]="room.slug" [selected]="room.slug === selectedRoom()">
+                    {{ room.name | localized }}
+                  </option>
+                }
+              }
             </select>
           </div>
           <button type="submit" class="label">

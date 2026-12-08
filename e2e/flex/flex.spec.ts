@@ -1,0 +1,209 @@
+/**
+ * Flexibilité : le site s'adapte à toutes les largeurs d'écran (exigence permanente).
+ *
+ * - Balayage des largeurs de 320 à 1920 px tous les 40 px, plus 2560 px, sur chaque page : aucun
+ *   élément ni texte ne sort de l'écran. Le template coupe tout débordement horizontal
+ *   (`overflow-x: clip` sur html et body) : une barre de défilement n'apparaît donc jamais, et
+ *   vérifier `scrollWidth` ne suffirait pas. Chaque élément visible et chaque texte est mesuré ;
+ *   ce qui est dans un conteneur qui le coupe ou le fait défiler (carrousel, grille des forfaits,
+ *   photos agrandies au survol) est laissé de côté.
+ * - Zoom du navigateur à 200 % : la page se met en page comme sur un écran deux fois plus étroit
+ *   (fenêtre de 1280 px → 640 px), largeurs couvertes par le balayage ; vérifié aussi avec une
+ *   densité de pixels de 2.
+ * - Téléphone en paysage, menu et panneau « Réserver » ouverts : même vérification.
+ *
+ * Lancement : `npm run flex` (construction SSR puis site sur le port 4000, API locale API_URL).
+ * `FLEX_SOURCE=template npx playwright test --project=flex` passe les mêmes pages françaises sur le
+ * template, pour savoir si un débordement vient de lui.
+ */
+import { Page, expect, test } from '@playwright/test';
+
+const SOURCE = process.env['FLEX_SOURCE'] === 'template' ? 'template' : 'site';
+
+const SLUGS = [
+  'chambre-standard',
+  'chambre-superieure',
+  'chambre-deluxe',
+  'suite-junior',
+  'studio-ella',
+  'studio-imran',
+  'studio-sheeran',
+  'studio-romy',
+];
+
+/** Pages présentes dans le template et le site (chemins français identiques). */
+const SHARED_PAGES = [
+  '/',
+  '/notre-hotel/',
+  '/nos-hebergements/',
+  ...SLUGS.map((slug) => `/accommodation/${slug}/`),
+  '/restaurant/',
+  '/seminaires/',
+  '/mentions-legales/',
+  '/conditions-generales/',
+  '/politique-de-confidentialite/',
+  '/confirmation-reservation/',
+];
+
+/** Pages du site seulement : anglais (textes plus longs ou plus courts) et page 404. */
+const SITE_PAGES = [
+  '/en/',
+  '/en/our-hotel/',
+  '/en/accommodation/',
+  '/en/accommodation/chambre-deluxe/',
+  '/en/accommodation/studio-imran/',
+  '/en/restaurant/',
+  '/en/meetings-events/',
+  '/accommodation/hebergement-inconnu/',
+];
+
+const PAGES = SOURCE === 'template' ? SHARED_PAGES : [...SHARED_PAGES, ...SITE_PAGES];
+
+const WIDTHS = [...Array.from({ length: 41 }, (_, index) => 320 + index * 40), 2560];
+
+/** Téléphones et tablettes en paysage. */
+const LANDSCAPES = [
+  { width: 568, height: 320 },
+  { width: 667, height: 375 },
+  { width: 844, height: 390 },
+  { width: 932, height: 430 },
+  { width: 1024, height: 768 },
+];
+
+/**
+ * Éléments visibles et textes qui dépassent l'écran à gauche ou à droite, hors de tout conteneur
+ * qui les coupe ou les fait défiler (html et body exceptés : ils coupent tout, c'est justement ce
+ * qu'il faut voir). Renvoie une description courte de chacun.
+ */
+function overflowingElements(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const root = new Set<Element>([document.documentElement, document.body]);
+    const clipped = (start: Element | null): boolean => {
+      for (let node = start; node && !root.has(node); node = node.parentElement) {
+        if (getComputedStyle(node).overflowX !== 'visible') {
+          return true;
+        }
+      }
+      return false;
+    };
+    const describe = (element: Element): string => {
+      const id = element.id ? `#${element.id}` : '';
+      const classes = Array.from(element.classList)
+        .slice(0, 3)
+        .map((name) => `.${name}`)
+        .join('');
+      return `${element.tagName.toLowerCase()}${id}${classes}`;
+    };
+    const found: string[] = [];
+    const range = document.createRange();
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+    );
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const isText = node.nodeType === Node.TEXT_NODE;
+      const element = isText ? node.parentElement : (node as Element);
+      if (!element || (isText && !node.textContent?.trim())) {
+        continue;
+      }
+      if (isText) {
+        range.selectNodeContents(node);
+      }
+      const rect = isText ? range.getBoundingClientRect() : element.getBoundingClientRect();
+      if (rect.width <= 1 || (rect.left >= -1 && rect.right <= width + 1)) {
+        continue;
+      }
+      if (
+        !element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ||
+        clipped(isText ? element : element.parentElement)
+      ) {
+        continue;
+      }
+      const what = isText ? `texte « ${node.textContent!.trim().slice(0, 30)} » dans ` : '';
+      found.push(
+        `${what}${describe(element)} (${Math.round(rect.left)} → ${Math.round(rect.right)} px)`,
+      );
+    }
+    return [...new Set(found)];
+  });
+}
+
+/** Attend que la mise en page suive la nouvelle taille (deux images). */
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+}
+
+async function open(page: Page, path: string): Promise<void> {
+  await page.goto(path, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test.describe(`Flexibilité (${SOURCE})`, () => {
+  for (const path of PAGES) {
+    test(`aucun débordement de 320 à 2560 px : ${path}`, async ({ page }) => {
+      await open(page, path);
+      const problems: string[] = [];
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
+        await settle(page);
+        for (const element of await overflowingElements(page)) {
+          problems.push(`${width} px : ${element}`);
+        }
+      }
+      expect(problems, problems.join('\n')).toEqual([]);
+    });
+  }
+
+  test('paysage (téléphones, tablette), menu et panneau « Réserver » ouverts', async ({ page }) => {
+    test.skip(SOURCE === 'template', 'Comparaison du balayage seulement');
+    const problems: string[] = [];
+    for (const size of LANDSCAPES) {
+      await page.setViewportSize(size);
+      for (const path of ['/', '/nos-hebergements/', '/accommodation/studio-imran/']) {
+        await open(page, path);
+        for (const element of await overflowingElements(page)) {
+          problems.push(`${size.width}×${size.height} ${path} : ${element}`);
+        }
+      }
+      await page.click('#menuBtn');
+      await expect(page.locator('body')).toHaveClass(/menu-open/);
+      await settle(page);
+      for (const element of await overflowingElements(page)) {
+        problems.push(`${size.width}×${size.height} menu : ${element}`);
+      }
+      await page.keyboard.press('Escape');
+      await page.locator('[data-open-book]:visible').first().click();
+      await expect(page.locator('body')).toHaveClass(/book-open/);
+      await expect(page.locator('.bk-rooms ul.on button').first()).toBeVisible();
+      await settle(page);
+      for (const element of await overflowingElements(page)) {
+        problems.push(`${size.width}×${size.height} panneau : ${element}`);
+      }
+    }
+    expect(problems, problems.join('\n')).toEqual([]);
+  });
+});
+
+test.describe('Zoom 200 %', () => {
+  test.use({ viewport: { width: 640, height: 450 }, deviceScaleFactor: 2 });
+
+  test('fenêtre de 1280 px zoomée à 200 % : accueil, Nos hébergements, une fiche', async ({
+    page,
+  }) => {
+    test.skip(SOURCE === 'template', 'Comparaison du balayage seulement');
+    const problems: string[] = [];
+    for (const path of ['/', '/nos-hebergements/', '/accommodation/chambre-deluxe/']) {
+      await open(page, path);
+      for (const element of await overflowingElements(page)) {
+        problems.push(`${path} : ${element}`);
+      }
+    }
+    expect(problems, problems.join('\n')).toEqual([]);
+  });
+});

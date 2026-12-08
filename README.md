@@ -60,6 +60,7 @@ Changer une valeur demande de redémarrer le serveur, pas de reconstruire le sit
 | `npm run check:secrets`          | Cherche des secrets dans tout le dépôt (secretlint)                |
 | `npm run visual:reference`       | Captures de référence du template (Playwright)                     |
 | `npm run visual`                 | Construit le site et compare ses captures au template              |
+| `npm run flex`                   | Construit le site et vérifie toutes les largeurs (320 à 2560 px)   |
 
 ## Traduction
 
@@ -164,6 +165,10 @@ Une page qui ne peut pas charger ses données affiche, **sous la même adresse**
 `Retry-After: 120`) : voir `src/app/core/navigation/status-pages.ts`. Le pied de page de ces pages
 n'a pas le bloc « Paiement sur place », comme la 404 du template.
 
+Dans le navigateur, Angular reprend la page rendue par le serveur sans la refaire (hydratation,
+`withI18nSupport()` dans `app.config.ts` : sans lui, les textes traduits empêchent l'hydratation et
+toute la page est détruite puis recréée au démarrage).
+
 Les pages pré-rendues (`dist/rysara-front/browser/**/index.html`) passent elles aussi par le
 rendu Angular du serveur, qui les sert telles quelles : nonce et adresse du site y sont posés à
 chaque requête.
@@ -175,10 +180,15 @@ Playwright compare le site au template servi en local, en français et en anglai
 
 - `e2e/visual/layout.visual.spec.ts` : la mise en page commune, sur la page Mentions légales, dans
   plusieurs états (en-tête en haut de page et noir, menu ouvert, panneau ouvert, pied de page…) ;
-- `e2e/visual/pages.visual.spec.ts` : chaque page en entier (accueil, Notre hôtel, Restaurant,
-  Séminaires, pages légales, confirmation), toutes images chargées, mouvements réduits, témoignages
-  figés sur le premier. Le carrousel des hébergements est retiré de l'accueil du template tant que
-  le site ne l'a pas.
+- `e2e/visual/pages.visual.spec.ts` : chaque page en entier (accueil, Notre hôtel, Nos
+  hébergements, les 8 fiches, Restaurant, Séminaires, pages légales, confirmation), toutes images
+  chargées, mouvements réduits, témoignages figés sur le premier. Sur les fiches du template, la
+  bannière et la galerie (écrites dans ses pages) sont refaites avec les photos de l'API : la
+  comparaison porte sur la mise en page, pas sur le choix des photos.
+
+Les hébergements viennent de l'API locale avec les données du seed : `API_URL` (par défaut
+`http://localhost:3000/api`), lancée avec `SITE_URL=http://localhost:4000` pour accepter le site des
+captures. Exemple : `API_URL=http://localhost:3100/api npm run visual`.
 
 Les images y sont décodées avant la capture (`decoding="sync"`, `img.decode()`) : sinon Chrome
 efface parfois une image d'une longue page entre deux captures (« Failed to take two consecutive
@@ -188,6 +198,19 @@ stable screenshots »).
    par `RYSARA_TEMPLATE_DIR`) ;
 2. `npm run visual` : construit le site, le lance (`NG_ALLOWED_HOSTS=localhost`) et compare.
 
+## Flexibilité (toutes les largeurs)
+
+`npm run flex` (`e2e/flex/flex.spec.ts`, même API locale que les captures) :
+
+- chaque page, de 320 à 1920 px tous les 40 px, puis 2560 px : aucun élément visible ni texte ne
+  sort de l'écran. Le template coupe tout débordement horizontal (`overflow-x: clip` sur html et
+  body), une barre de défilement n'apparaît donc jamais : chaque élément est mesuré ;
+- téléphones et tablette en paysage, avec le menu et le panneau « Réserver » ouverts ;
+- zoom 200 % (fenêtre de 1280 px, soit 640 px de mise en page, densité de pixels 2).
+
+`FLEX_SOURCE=template npx playwright test --project=flex` passe les pages françaises sur le
+template, pour savoir si un débordement vient de lui.
+
 Les captures et rapports (`e2e/visual/__screenshots__/`, `playwright-report/`, `test-results/`) ne
 sont pas suivis par git. Le navigateur utilisé est le Chrome installé sur la machine
 (`PLAYWRIGHT_CHANNEL` pour en choisir un autre, par exemple `chromium` après
@@ -195,17 +218,23 @@ sont pas suivis par git. Le navigateur utilisé est le Chrome installé sur la m
 
 ## Pages et composants partagés
 
-- Pages : `src/app/pages/` (accueil, Notre hôtel, Restaurant, Séminaires & Événements, pages
-  légales, confirmation, 404, 503). L'élément hôte d'une page n'ajoute aucune boîte
+- Pages : `src/app/pages/` (accueil, Notre hôtel, Nos hébergements, fiche d'un hébergement,
+  Restaurant, Séminaires & Événements, pages légales, confirmation, 404, 503). L'élément hôte d'une page n'ajoute aucune boîte
   (`:host { display: contents }`).
 - Composants partagés : `src/app/shared/components/` (bannière, bannière courte, sous-navigation,
-  agrandissement des photos, témoignages, bloc contact, bandeau photo, calendrier de séjour). Leur
+  agrandissement des photos, témoignages, bloc contact, bandeau photo, calendrier de séjour,
+  carrousel des hébergements). Leur
   hôte est l'élément du template lui-même (`<section ry-hero>`), le HTML reste identique ; leurs
   textes passent par des entrées.
 - Directives : `src/app/shared/directives/` (apparition au défilement, parallaxe, galerie à
   glisser, logo qui s'ouvre, trait des valeurs au doigt).
-- La fiche d'un hébergement (`src/app/pages/accommodation-detail/`) est encore provisoire : elle
-  sert à tester la couche API et sera remplacée par la vraie page.
+- Hébergements : la liste vient de l'API (`AccommodationCatalogService`, hébergements en ligne
+  seulement, gardée 60 s dans le navigateur) ; tout ce qui en affiche part de cette liste (cartes,
+  sous-navigation, carrousels, panneau, sitemap) : un hébergement masqué n'apparaît nulle part, et
+  sa fiche répond 404. Textes courts des cartes et caractéristiques fixes (douche, TV, cuisine…) :
+  `src/app/core/data/accommodation/accommodation-texts.ts`, par slug et par catégorie ; un slug
+  inconnu y prend l'intro de l'API. Icônes des équipements : GET /api/icons, dessinées seulement si
+  elles ne contiennent que des tracés et des cercles (`icon-shapes.ts`), sinon l'étoile.
 
 ## Protection contre les secrets
 

@@ -36,6 +36,7 @@ export const serverRoutes: ServerRoute[] = [
     path: ROUTE_PATHS[key][BUILD_LANG],
     renderMode: RenderMode.Prerender,
   })),
+  { path: ROUTE_PATHS.accommodations[BUILD_LANG], renderMode: RenderMode.Server },
   { path: ROUTE_PATHS.accommodationDetail[BUILD_LANG], renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server, status: 404 },
 ];

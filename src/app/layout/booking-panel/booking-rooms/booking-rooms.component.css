@@ -1,0 +1,51 @@
+/* booking-rooms : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+/* L'élément hôte est `.bk-rooms` (sa boîte est réglée par le panneau, qui le place). */
+ul {
+  list-style: none;
+  display: none;
+  gap: 4px;
+  text-align: center;
+}
+ul.on {
+  display: grid;
+  animation: bkFade 0.6s var(--slow);
+}
+@keyframes bkFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+button {
+  width: 100%;
+  padding: 12px 6px;
+  display: grid;
+  gap: 3px;
+  transition: opacity 0.3s;
+}
+b {
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+small {
+  font-size: 13.5px;
+  color: var(--grey-dark);
+  font-variant-numeric: tabular-nums;
+}
+ul:hover button {
+  opacity: 0.45;
+}
+ul button:hover,
+button[aria-pressed='true'] {
+  opacity: 1;
+}
+button[aria-pressed='true'] b {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}

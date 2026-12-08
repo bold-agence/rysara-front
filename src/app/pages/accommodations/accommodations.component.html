@@ -1,0 +1,220 @@
+<section
+  ry-hero
+  [image]="'/assets/suite-junior.webp'"
+  [kicker]="hero.kicker"
+  [heading]="hero.heading"
+  [subtitle]="hero.subtitle"
+></section>
+
+<!-- Manifeste -->
+<section class="section manifesto">
+  <img
+    decoding="async"
+    class="ornament reveal"
+    ryReveal
+    src="/assets/icone-fonce.svg"
+    alt=""
+    aria-hidden="true"
+  />
+  <h2 class="display reveal" ryReveal i18n="@@accommodations.manifesto.title">
+    Un chez-vous<br />au cœur de Dakar
+  </h2>
+  <p class="body reveal" ryReveal i18n="@@accommodations.manifesto.text">
+    Quatre catégories de chambres pour les séjours à la nuit, quatre appartements pour les séjours à
+    la semaine ou au mois. Partout, un lit King size, une salle de bain en pierre marbrée avec
+    douche à l'italienne, et le calme du Plateau à quelques mètres de la plage.
+  </p>
+</section>
+
+@if (sections().length) {
+  <nav
+    ry-subnav
+    [items]="sections()"
+    aria-label="Catégories d'hébergement"
+    i18n-aria-label="@@accommodations.nav.label"
+  ></nav>
+}
+
+<!-- Chambres & Suites -->
+@if (rooms().length) {
+  <section class="section" [id]="ids.ROOM">
+    <div class="cat-head reveal" ryReveal>
+      <div>
+        <span class="label muted" i18n="@@accommodations.rooms.kicker"
+          >À la nuit · petit-déjeuner inclus</span
+        >
+        <h2 class="display h2" style="margin-top: 12px">{{ labels.rooms }}</h2>
+      </div>
+      <p class="body" i18n="@@accommodations.rooms.text">
+        Décorées dans des tons chauds et boisés, avec produits d'accueil parfumés Rysara, minibar,
+        coffre-fort, plateau de courtoisie et service de chambre.
+      </p>
+    </div>
+    <div class="rcards">
+      @for (room of rooms(); track room.slug) {
+        <article class="rcard reveal" ryReveal>
+          <a
+            class="rcard__media"
+            [routerLink]="'accommodationDetail' | routePath: { slug: room.slug }"
+          >
+            @if (room.image) {
+              <img [ngSrc]="room.image" fill decoding="async" [alt]="room.alt" />
+            }
+          </a>
+          <p class="label muted">{{ room.label }}</p>
+          <h3>
+            <a [routerLink]="'accommodationDetail' | routePath: { slug: room.slug }">{{
+              room.name
+            }}</a>
+          </h3>
+          <p class="body">{{ room.teaser }}</p>
+          <ul class="rcard__facts">
+            @for (fact of room.facts; track $index) {
+              <li>{{ fact }}</li>
+            }
+          </ul>
+          <div class="rcard__foot">
+            @if (room.price) {
+              <p class="price">
+                <small i18n="@@accommodations.card.from">À partir de</small><b>{{ room.price }}</b
+                ><span>{{ labels.night }}</span>
+              </p>
+            }
+            <div class="rcard__btns">
+              <a
+                [routerLink]="'accommodationDetail' | routePath: { slug: room.slug }"
+                class="label link"
+                i18n="@@accommodations.card.discover"
+                >Découvrir</a
+              ><a
+                [routerLink]="'booking' | routePath"
+                [queryParams]="{ room: room.slug }"
+                class="btn label"
+                i18n="@@common.book"
+                >Réserver</a
+              >
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+}
+
+<!-- Appartements -->
+@if (studios().length) {
+  <section class="apparts" [id]="ids.STUDIO">
+    <div class="section studios-wrap">
+      <div class="cat-head reveal" ryReveal>
+        <div>
+          <span class="label muted" i18n="@@accommodations.studios.kicker"
+            >Rysara Appart'Hôtel · à la semaine ou au mois</span
+          >
+          <h2 class="display h2" style="margin-top: 12px" i18n="@@accommodations.studios.title">
+            Nos studios
+          </h2>
+        </div>
+        <p class="body" i18n="@@accommodations.studios.text">
+          Les prénoms de nos studios sont ceux des petits-enfants de la famille.
+        </p>
+      </div>
+      <div class="studios">
+        @for (studio of studios(); track studio.slug) {
+          <article class="studio reveal" ryReveal>
+            <a
+              class="studio__media"
+              [routerLink]="'accommodationDetail' | routePath: { slug: studio.slug }"
+            >
+              @if (studio.image) {
+                <img [ngSrc]="studio.image" fill decoding="async" [alt]="studio.alt" />
+              }
+            </a>
+            <div class="studio__head">
+              <h3>
+                <a [routerLink]="'accommodationDetail' | routePath: { slug: studio.slug }">{{
+                  studio.name
+                }}</a>
+              </h3>
+              <span>{{ studio.details }}</span>
+            </div>
+            <p class="body">{{ studio.teaser }}</p>
+            @if (studio.rates; as rates) {
+              <div class="rates-wrap">
+                <table class="rates">
+                  <thead>
+                    <tr>
+                      <th scope="col" i18n="@@accommodations.rates.oneWeek">1 semaine</th>
+                      <th scope="col" i18n="@@accommodations.rates.twoWeeks">2 semaines</th>
+                      <th scope="col" i18n="@@accommodations.rates.threeWeeks">3 semaines</th>
+                      <th scope="col" i18n="@@accommodations.rates.oneMonth">1 mois</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      @for (rate of rates; track $index) {
+                        <td>{{ rate }}<small>FCFA</small></td>
+                      }
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            }
+            <div class="rcard__btns">
+              <a
+                [routerLink]="'booking' | routePath"
+                [queryParams]="{ room: studio.slug }"
+                class="btn label"
+                i18n="@@accommodations.studios.book"
+                >Réserver ce studio</a
+              ><a
+                [routerLink]="'accommodationDetail' | routePath: { slug: studio.slug }"
+                class="label link"
+                i18n="@@accommodations.card.discover"
+                >Découvrir</a
+              >
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<!-- Inclus -->
+<section class="section included">
+  <span class="label muted reveal" ryReveal i18n="@@accommodations.included.kicker"
+    >Dans tous nos appartements</span
+  >
+  <h2
+    class="display h2 reveal"
+    ryReveal
+    style="margin-top: 12px"
+    i18n="@@accommodations.included.title"
+  >
+    Services &amp; équipements inclus
+  </h2>
+  <ul>
+    <li class="reveal" ryReveal i18n="@@accommodations.included.bed">
+      <b>Lit King size</b>Linge de lit et couette fournis
+    </li>
+    <li class="reveal" ryReveal i18n="@@accommodations.included.kitchen">
+      <b>Cuisine équipée</b>Four, réfrigérateur et plaques vitrocéramiques
+    </li>
+    <li class="reveal" ryReveal i18n="@@accommodations.included.cleaning">
+      <b>Ménage quotidien</b>Changement des serviettes et des draps
+    </li>
+    <li class="reveal" ryReveal i18n="@@accommodations.included.connected">
+      <b>Connecté</b>TV écran plat câblée, Internet haut débit et Wi-Fi
+    </li>
+  </ul>
+</section>
+
+<section
+  ry-contact-cta
+  [image]="'/assets/reception.webp'"
+  [imageAlt]="contact.imageAlt"
+  [kicker]="contact.kicker"
+  [heading]="contact.heading"
+  [text]="contact.text"
+  [action]="contact.action"
+></section>

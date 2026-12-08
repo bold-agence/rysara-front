@@ -33,7 +33,7 @@ export const BODY_STATES = ['menu-open', 'book-open', 'logo-top', 'page-resa', '
 
 /**
  * Composants qui ont reçu leur CSS : mise en page (PR 2), composants partagés et pages de
- * présentation (PR 4).
+ * présentation (PR 4), hébergements (PR 5).
  * `host` : classe de l'élément hôte (remplacée par :host, ses variantes `--x` par :host(.x--y)) ;
  * `hostIds` : identifiants posés sur l'hôte par la page (`#reserver` → :host(#reserver)) ;
  * `match` : premier élément du sélecteur (après les classes de <body>) ; `keyframes` : animations
@@ -62,12 +62,21 @@ export const COMPONENTS = [
     keyframes: [],
   },
   {
+    // Liste du panneau : l'hôte `.bk-rooms` reste réglé par le panneau (il place aussi l'emplacement
+    // affiché avant le chargement) ; le contenu de la liste est dans le composant.
+    name: 'booking-rooms',
+    file: 'src/app/layout/booking-panel/booking-rooms/booking-rooms.component.css',
+    host: null,
+    match: /^.bk-rooms /,
+    keyframes: ['bkFade'],
+  },
+  {
     name: 'booking-panel',
     file: 'src/app/layout/booking-panel/booking-panel.component.css',
     host: null,
     match:
       /^\.(booking(-backdrop|__[\w-]+)?|bk-[\w-]+|book(__[\w-]+)?|f(__[\w-]+|--[\w-]+)?)(?![\w-])/,
-    keyframes: ['bkFade'],
+    keyframes: [],
   },
   {
     name: 'footer',
@@ -155,6 +164,15 @@ export const COMPONENTS = [
     match: /^\.cal(__[\w-]+|--[\w-]+)?(?![\w-])/,
     keyframes: [],
   },
+  {
+    // Carrousel (accueil et fiches) ; `#hebergements …` : réglages de l'accueil, écrits
+    // :host-context(#hebergements) dans le composant.
+    name: 'accommodation-carousel',
+    file: 'src/app/shared/components/accommodation-carousel/accommodation-carousel.component.css',
+    host: null,
+    match: /^(.(carousel|track|card(__[w-]+)?|arrow(--[w-]+)?|dots)|#hebergements)(?![w-])/,
+    keyframes: [],
+  },
   // --- Pages de présentation (PR 4) ---
   {
     name: 'quick-booking-bar',
@@ -200,6 +218,23 @@ export const COMPONENTS = [
       /^(\.(events(__[\w-]+)?|pillars(__[\w-]+)?|chiffre|reasons)|#seminaires\.chapter)(?![\w-])/,
     keyframes: [],
   },
+  // --- Hébergements (PR 5) ---
+  {
+    name: 'accommodations',
+    file: 'src/app/pages/accommodations/accommodations.component.css',
+    host: null,
+    match:
+      /^(.(cat-head|price|studios?(__[w-]+|-wrap)?|included|rcards?(__[w-]+)?|apparts)|a.(rcard|studio)__media)(?![w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'accommodation-detail',
+    file: 'src/app/pages/accommodation-detail/accommodation-detail.component.css',
+    host: null,
+    match:
+      /^.(crumbs|room-(intro|lead|card|gallery)(__[w-]+)?|facts|specs|rates--dark|rg(__[w-]+|--[w-]+)?|equip(__[w-]+)?|others)(?![w-])/,
+    keyframes: [],
+  },
 ];
 
 /** CSS mort : classes absentes de toutes les pages et de tous les scripts (ou remplacées). */
@@ -209,6 +244,7 @@ const DEAD = [
   { test: /\.cinfo__map(?![\w-])/, reason: 'aucune page' },
   { test: /\.cta(?![\w-])/, reason: 'aucune page (remplacé par .cta2)' },
   { test: /\.duo(?![\w-])/, reason: 'aucune page' },
+  { test: /^\.(intro|quote|rooms?)(?![\w-])/, reason: 'aucune page' },
   { test: /\.footnote(?![\w-])/, reason: 'aucune page' },
   { test: /\.(intro2__quote|intro__img)(?![\w-])/, reason: 'aucune page' },
   { test: /\.menu__(bgs|info)(?![\w-])/, reason: 'aucune page' },
@@ -239,6 +275,8 @@ const GLOBAL = [
   /^\.(chapter|values?|assets?|legal|rf|res-simple|res-actions)(__[\w-]+|--[\w-]+)?(?![\w-])/,
   /^\.assets-(head|grid)(?![\w-])/,
   /^(section|article)\[id\]$/,
+  // Grille des forfaits : Nos hébergements et fiches des studios (PR 5).
+  /^\.rates(-wrap)?(?![\w-])/,
 ];
 
 /** Animations globales (utilisées par plusieurs composants). */

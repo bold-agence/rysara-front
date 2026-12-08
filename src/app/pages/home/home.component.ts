@@ -1,5 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
+import { AccommodationCatalogService } from '../../core/data/accommodation/accommodation-catalog.service';
+import { Accommodation } from '../../core/data/accommodation/accommodation.model';
 import { RouterLink } from '@angular/router';
+import { AccommodationCarouselComponent } from '../../shared/components/accommodation-carousel/accommodation-carousel.component';
 import { FeatureBannerComponent } from '../../shared/components/feature-banner/feature-banner.component';
 import { HeroComponent } from '../../shared/components/hero/hero.component';
 import {
@@ -18,8 +23,10 @@ import { QuickBookingBarComponent } from './quick-booking-bar/quick-booking-bar.
 
 /**
  * Accueil : bannière avec le logo, réservation rapide, présentation, galerie à faire glisser,
- * prestations, bandeau « Réservez », séminaires et événements, excursions, témoignages.
- * Le carrousel des hébergements arrive avec la page Nos hébergements.
+ * carrousel des hébergements, prestations, bandeau « Réservez », séminaires et événements, excursions,
+ * témoignages.
+ * Hébergements : ceux en ligne (API), lus pendant le rendu serveur ; si l'API ne répond pas, la section
+ * garde son titre et son lien « Tout voir », sans carrousel.
  */
 @Component({
   selector: 'ry-home',
@@ -34,6 +41,7 @@ import { QuickBookingBarComponent } from './quick-booking-bar/quick-booking-bar.
     FeatureBannerComponent,
     ExcursionsComponent,
     ReviewsComponent,
+    AccommodationCarouselComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
@@ -41,13 +49,20 @@ import { QuickBookingBarComponent } from './quick-booking-bar/quick-booking-bar.
 export class HomeComponent {
   protected readonly siteName = siteName();
 
+  /** Hébergements en ligne ; `null` si l'API n'a pas répondu (section sans carrousel). */
+  protected readonly accommodations = toSignal(
+    inject(AccommodationCatalogService)
+      .online()
+      .pipe(catchError(() => of(null))),
+    { initialValue: [] as Accommodation[] },
+  );
+
   protected readonly hero = {
     kicker: $localize`:@@home.hero.kicker:Hôtel 4 étoiles à Dakar`,
     subtitle: $localize`:@@home.hero.subtitle:Offrez-vous une expérience unique.`,
     linksLabel: $localize`:@@home.hero.linksLabel:Accès rapide`,
-    // « Hébergements » : la page Nos hébergements, en attendant le carrousel de l'accueil (#hebergements).
     links: [
-      { label: $localize`:@@home.hero.accommodations:Hébergements`, route: 'accommodations' },
+      { label: $localize`:@@home.hero.accommodations:Hébergements`, href: '#hebergements' },
       { label: $localize`:@@home.hero.restaurant:Restaurant & Bar`, route: 'restaurant' },
       { label: $localize`:@@home.hero.events:Séminaires`, route: 'events' },
       { label: $localize`:@@home.hero.excursions:Excursions`, href: '#excursions' },

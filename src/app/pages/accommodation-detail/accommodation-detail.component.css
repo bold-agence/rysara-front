@@ -1,3 +1,378 @@
+/* accommodation-detail : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
 :host {
   display: contents;
+}
+.specs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+}
+.specs div {
+  display: grid;
+  gap: 2px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.specs div:nth-child(odd) {
+  padding-right: 16px;
+}
+.specs dt {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.specs dd {
+  font-size: 16px;
+  color: var(--ink);
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 22px var(--pad);
+  border-bottom: 1px solid var(--line);
+  color: var(--grey);
+}
+.crumbs a {
+  transition: color 0.3s;
+}
+.crumbs a:hover {
+  color: var(--ink);
+}
+.crumbs [aria-current] {
+  color: var(--ink);
+}
+.room-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(300px, 4fr);
+  gap: clamp(40px, 6vw, 110px);
+  align-items: start;
+}
+.room-intro__text {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.room-lead {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-size: clamp(22px, 2.3vw, 32px);
+  line-height: 1.3;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.room-intro__text .body {
+  max-width: 620px;
+}
+.facts {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+.facts li {
+  padding: 18px 12px 18px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.room-card {
+  position: sticky;
+  top: calc(var(--h-header) + 32px);
+  background: var(--black);
+  color: var(--white);
+  padding: clamp(26px, 3vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.room-card .muted {
+  color: var(--grey-dark);
+}
+.room-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.room-card__price b {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.room-card__price span {
+  color: var(--grey-dark);
+}
+.room-card .specs {
+  border-top-color: var(--line-dark);
+}
+.room-card .specs div {
+  border-bottom-color: var(--line-dark);
+}
+.room-card .specs dt {
+  color: var(--grey-dark);
+}
+.room-card .specs dd {
+  color: var(--white);
+}
+.rates--dark th {
+  color: var(--grey-dark);
+  border-bottom-color: var(--line-dark);
+}
+.rates--dark td {
+  border-bottom-color: var(--line-dark);
+  font-size: 15px;
+}
+.room-card__unit {
+  font-size: 12.5px;
+  color: var(--grey-dark);
+}
+.room-card__btn {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+  text-align: center;
+  margin-top: 6px;
+}
+.room-card__btn:hover {
+  background: transparent;
+  color: var(--white);
+}
+.room-card__note {
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--grey-dark);
+}
+.room-card__note a {
+  color: var(--white);
+}
+
+.room-gallery {
+  padding: 0 var(--pad) clamp(72px, 9vw, 130px);
+}
+.rg__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+.rg {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: clamp(150px, 17vw, 260px);
+  gap: 6px;
+}
+.rg__item {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  cursor: zoom-in;
+  grid-column: span var(--span, 3);
+}
+.rg__item--big {
+  grid-column: span 6;
+  grid-row: span 2;
+}
+.rg__item img {
+  transition:
+    transform 1.4s var(--slow),
+    opacity 0.4s;
+}
+.rg__item:hover img {
+  transform: scale(1.04);
+}
+
+.equip {
+  background: var(--paper);
+}
+.equip__list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 clamp(20px, 3vw, 48px);
+  margin-top: 44px;
+  border-top: 1px solid var(--line);
+}
+.equip__list li {
+  padding: 18px 0 18px 22px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+.equip__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 29px;
+  width: 10px;
+  height: 0;
+  border-top: 1px solid var(--ink);
+}
+.others .head {
+  margin-bottom: 34px;
+}
+@media (max-width: 900px) {
+  .room-intro {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .room-card {
+    position: static;
+  }
+}
+/* Écart voulu avec le template, sous 375 px seulement (rendu inchangé aux tailles de référence) :
+   la grille des forfaits d'un studio élargit la colonne (`1fr` a pour minimum la largeur du
+   tableau) et le texte sortait de l'écran. Avec minmax(0, 1fr), le tableau défile dans .rates-wrap
+   (overflow-x: auto, prévu par le template). */
+@media (max-width: 374px) {
+  .room-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .rg {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 38vw;
+  }
+}
+@media (max-width: 900px) {
+  .rg__item {
+    grid-column: span 1;
+  }
+}
+@media (max-width: 900px) {
+  .rg__item--big {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+}
+@media (max-width: 900px) {
+  .rg__item:last-child:nth-child(even) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 900px) {
+  .equip__list {
+    grid-template-columns: 1fr;
+  }
+}
+.room-lead,
+.room-intro__text .body {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  text-wrap: wrap;
+}
+.room-intro__text .body {
+  max-width: none;
+}
+.facts {
+  border-top: 0;
+  margin-top: 22px;
+}
+.facts li {
+  border-bottom: 0;
+  padding: 16px 12px 16px 0;
+}
+.facts li:nth-child(-n + 3) {
+  border-bottom: 1px solid var(--line);
+}
+.rg__head {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 18px;
+}
+.equip__list {
+  border-top: 0;
+  gap: 34px clamp(24px, 3.5vw, 56px);
+  margin-top: 40px;
+}
+.equip__list li {
+  border-bottom: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+.equip__list li::before {
+  content: none;
+}
+.equip__ico {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.equip__list li span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.equip__list li b {
+  font-weight: 400;
+  line-height: 1.45;
+}
+.equip__list li small {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--grey);
+}
+@media (max-width: 900px) {
+  .facts li:nth-child(-n + 3) {
+    border-bottom: 0;
+  }
+}
+@media (max-width: 900px) {
+  .facts li:nth-child(-n + 4) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 900px) {
+  .equip__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .equip__list {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+@media (max-width: 560px) {
+  .room-lead {
+    text-align: left;
+  }
+}
+.room-lead {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+@media (max-width: 560px) {
+  .room-intro .room-lead {
+    text-align: left;
+  }
 }
