@@ -2,6 +2,7 @@
  * Coordonnées de l'étape Coordonnées (rysara.js : check(3)), en fonctions pures : champs, longueurs
  * et contrôles faits avant d'aller à la vérification. L'API refait tous les contrôles à l'envoi.
  */
+import { EMAIL_PATTERN, PHONE_PATTERN } from '../../core/forms/field-patterns';
 
 /** Ce que le visiteur saisit ; jamais gardé dans le navigateur (ni sessionStorage ni localStorage). */
 export interface GuestDetails {
@@ -52,11 +53,6 @@ export const FIELD_MAX_LENGTH: Readonly<Record<GuestField, number>> = {
   message: 2000,
 };
 
-/** Adresse e-mail : contrôle du template (l'API vérifie la forme exacte). */
-const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
-/** Téléphone : motif de l'API (chiffres, espaces, points, tirets, « + » au début). */
-const PHONE_PATTERN = /^\+?[0-9][0-9 .-]{5,}$/;
-
 /**
  * Heures d'arrivée du template. La valeur envoyée est toujours le texte français (choix validé :
  * l'hôtel lit la même chose quelle que soit la langue de la page) ; seul le libellé est traduit.
@@ -94,12 +90,6 @@ export function detailsProblems(
 /** Premier champ en erreur dans l'ordre de la page, ou null. */
 export function firstField(fields: Partial<Record<GuestField, unknown>>): GuestField | null {
   return GUEST_FIELDS.find((field) => fields[field] !== undefined) ?? null;
-}
-
-/** Texte facultatif : null s'il est vide (l'API enregistre alors « non précisé »). */
-export function optionalText(value: string): string | null {
-  const text = value.trim();
-  return text ? text : null;
 }
 
 /** Le champ de l'API est-il une coordonnée (sinon il touche au séjour) ? */

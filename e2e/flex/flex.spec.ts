@@ -14,6 +14,8 @@
  * - Page Réservation : sans dates, avec dates et un hébergement choisi (services, récapitulatif,
  *   barre du bas), et calendrier ouvert pendant tout le balayage ; étapes Coordonnées (champs
  *   signalés), Vérification et Merci, avec des coordonnées longues (envoi simulé, aucune demande).
+ * - Page Contact : champs signalés avec des saisies longues, erreur de l'API, question « navette »
+ *   ouverte et « Message reçu » (envoi simulé, aucun message).
  *
  * Lancement : `npm run flex` (construction SSR puis site sur le port 4000, API locale API_URL).
  * `FLEX_SOURCE=template npx playwright test --project=flex` passe les mêmes pages françaises sur le
@@ -46,6 +48,7 @@ const SHARED_PAGES = [
   ...SLUGS.map((slug) => `/accommodation/${slug}/`),
   '/restaurant/',
   '/seminaires/',
+  '/contact/',
   '/mentions-legales/',
   '/conditions-generales/',
   '/politique-de-confidentialite/',
@@ -62,6 +65,7 @@ const SITE_PAGES = [
   '/en/accommodation/studio-imran/',
   '/en/restaurant/',
   '/en/meetings-events/',
+  '/en/contact/',
   `/en/booking/${BOOKING_STAY}`,
   '/accommodation/hebergement-inconnu/',
 ];
@@ -277,6 +281,53 @@ for (const lang of ['fr', 'en'] as const) {
     await page.locator('#rsSend').click();
     await expect(page.locator('#t5')).toBeVisible();
     problems.push(...(await sweep(page, 'Merci')));
+    expect(problems, problems.join('\n')).toEqual([]);
+  });
+}
+
+for (const lang of ['fr', 'en'] as const) {
+  test(`contact (${lang}) : erreurs, FAQ ouverte et « Message reçu », de 320 à 2560 px`, async ({
+    page,
+  }) => {
+    test.skip(SOURCE === 'template', 'États propres au site (envoi simulé)');
+    test.setTimeout(120_000);
+    let answer: 'field' | 'done' = 'field';
+    await page.route(/\/api\/messages$/, (route) =>
+      answer === 'field'
+        ? route.fulfill({
+            status: 400,
+            json: { statusCode: 400, code: 'VALIDATION_FAILED', errors: { body: 'TOO_LONG' } },
+          })
+        : route.fulfill({ status: 201, json: { received: true } }),
+    );
+    await open(page, lang === 'fr' ? '/contact/' : '/en/contact/');
+    await page.waitForFunction(() => document.body.classList.contains('ready'));
+    // Formulaire hydraté (Angular retire alors l'attribut `ngh` du rendu serveur).
+    await page.locator('#contactForm:not([ngh])').waitFor({ state: 'attached' });
+
+    // Envoi du formulaire vide : tous les champs signalés.
+    await page.locator('#contactForm [type=submit]').click();
+    await expect(page.locator('#contactForm .rf.invalid')).toHaveCount(4);
+    const problems = await sweep(page, 'champs à compléter');
+
+    // Saisies longues, message refusé par l'API.
+    await page.fill('#cName', `${LONG_GUEST.firstName} ${LONG_GUEST.lastName}`);
+    await page.fill('#cMail', LONG_GUEST.email);
+    await page.fill('#cTel', GUEST.phone);
+    await page.selectOption('#cSubject', 'EVENT');
+    await page.fill('#cMsg', LONG_GUEST.message);
+    await page.locator('#contactForm [type=submit]').click();
+    await expect(page.locator('#cMsg')).toHaveAttribute('aria-invalid', 'true');
+    problems.push(...(await sweep(page, 'message refusé')));
+
+    // Question « navette » ouverte (réponse la plus longue).
+    await page.locator('.faq__item').nth(6).locator('summary').click();
+    problems.push(...(await sweep(page, 'FAQ ouverte')));
+
+    answer = 'done';
+    await page.locator('#contactForm [type=submit]').click();
+    await expect(page.locator('#cDone')).toBeVisible();
+    problems.push(...(await sweep(page, 'Message reçu')));
     expect(problems, problems.join('\n')).toEqual([]);
   });
 }

@@ -1,0 +1,94 @@
+<section
+  ry-hero
+  [image]="'/assets/bar-lounge.webp'"
+  [kicker]="hero.kicker"
+  [heading]="hero.heading"
+  [subtitle]="hero.subtitle"
+></section>
+
+<!-- Coordonnées et formulaire -->
+<section class="section contact">
+  <div class="contact__info">
+    <span class="label muted reveal" ryReveal i18n="@@contact.info.kicker"
+      >Pour toute demande : séjour, séminaire, événement</span
+    >
+    <h2 class="display h2 reveal" ryReveal i18n="@@contact.info.title">Nos coordonnées</h2>
+    <dl class="cinfo">
+      <div class="reveal" ryReveal>
+        <dt i18n="@@contact.info.phone">Téléphone</dt>
+        <dd>
+          <a [href]="contact.phone.href">{{ contact.phone.display }}</a>
+        </dd>
+      </div>
+      <div class="reveal" ryReveal>
+        <dt>WhatsApp</dt>
+        <dd>
+          <a [href]="contact.whatsapp.href" target="_blank" rel="noopener">{{
+            contact.whatsapp.display
+          }}</a>
+        </dd>
+      </div>
+      <div class="reveal" ryReveal>
+        <dt i18n="@@contact.info.email">E-mail</dt>
+        <dd>
+          <a [href]="contact.email.href">{{ contact.email.display }}</a>
+        </dd>
+      </div>
+      <div class="reveal" ryReveal>
+        <dt i18n="@@contact.info.address">Adresse</dt>
+        <dd>
+          @for (line of addressLines; track $index) {
+            @if (!$first) {
+              <br />
+            }
+            {{ line }}
+          }
+        </dd>
+      </div>
+    </dl>
+    <ul class="hours reveal" ryReveal>
+      <li>
+        <b i18n="@@contact.hours.reception">Réception</b
+        ><span i18n="@@contact.hours.receptionTime">24 h/24</span>
+      </li>
+      <li>
+        <b i18n="@@contact.hours.checkIn">Arrivée</b
+        ><span i18n="@@contact.hours.checkInTime">à partir de 15 h</span>
+      </li>
+      <li>
+        <b i18n="@@contact.hours.checkOut">Départ</b
+        ><span i18n="@@contact.hours.checkOutTime">avant 12 h</span>
+      </li>
+      <li>
+        <b i18n="@@contact.hours.restaurant">Restaurant</b
+        ><span i18n="@@contact.hours.restaurantTime">7 h – 22 h 30</span>
+      </li>
+    </ul>
+  </div>
+
+  <form ry-contact-form class="reveal" ryReveal></form>
+</section>
+
+@let accessBanner = access();
+<section
+  ry-feature-banner
+  class="feature--left"
+  id="acces"
+  [image]="'/assets/terrasse.webp'"
+  [kicker]="accessBanner.kicker"
+  [headingLines]="accessBanner.headingLines"
+  [text]="accessBanner.text"
+  [action]="accessBanner.action"
+></section>
+
+<section ry-contact-faq [items]="faq()"></section>
+
+<section
+  ry-contact-cta
+  [image]="'/assets/p/re-26.webp'"
+  [imageAlt]="cta.imageAlt"
+  [kicker]="cta.kicker"
+  [heading]="cta.heading"
+  [text]="cta.text"
+  [action]="cta.action"
+></section>

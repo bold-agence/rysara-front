@@ -1,7 +1,7 @@
 /*
  * Ajouts absents du template, sans effet sur son apparence :
- * accessibilité (lien d'évitement, texte pour lecteurs d'écran) et focus du contenu après un
- * changement de page.
+ * accessibilité (lien d'évitement, texte pour lecteurs d'écran), focus du contenu après un
+ * changement de page et page utilisable sans JavaScript.
  */
 
 /* Lien « Aller au contenu » : premier élément de la page, visible seulement quand il a le focus. */
@@ -40,4 +40,18 @@
 /* Le contenu reçoit le focus après un changement de page : pas de cadre autour de toute la page. */
 main:focus {
   outline: none;
+}
+
+/*
+ * Sans JavaScript, l'écran de chargement ne se lèverait jamais (c'est l'application qui le lève) :
+ * il est retiré et la page défile. `!important` : la règle `:host` du composant passe après celle-ci.
+ * (Un <noscript> dans index.html ne convient pas : le rendu serveur en échappe le contenu.)
+ */
+@media (scripting: none) {
+  .loader {
+    display: none !important;
+  }
+  body.loading {
+    overflow: visible;
+  }
 }

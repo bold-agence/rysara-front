@@ -8,6 +8,7 @@
  *   (références, non versionnées) ; `npm run visual` photographie le site et le compare.
  * - Navigateur : le Chrome installé sur la machine (aucun téléchargement), ou PLAYWRIGHT_CHANNEL.
  * - Parcours de réservation (projet `booking`) : `npx playwright test --project=booking`.
+ * - Page Contact (projet `contact`) : `npx playwright test --project=contact`.
  * - Données : l'API locale avec les données du seed (API_URL du .env, ou du terminal qui l'emporte),
  *   lancée avec SITE_URL=http://localhost:4000 (le panneau la lit depuis le navigateur).
  */
@@ -77,6 +78,12 @@ export default defineConfig({
     {
       name: 'booking',
       testMatch: 'booking/**/*.spec.ts',
+      use: { baseURL: BASE_URLS.site, viewport: VIEWPORTS.desktop },
+    },
+    // Page Contact (e2e/contact) : le site seulement, formulaire et montants de l'API.
+    {
+      name: 'contact',
+      testMatch: 'contact/**/*.spec.ts',
       use: { baseURL: BASE_URLS.site, viewport: VIEWPORTS.desktop },
     },
   ],

@@ -7,12 +7,13 @@ import { ROUTE_PATHS, RouteKey } from './core/i18n/route-paths';
  *
  * | Route (FR et EN)                                               | Mode         |
  * | -------------------------------------------------------------- | ------------ |
- * | Accueil, Nos hébergements, fiches, Réservation                 | Server       |
- * | Notre hôtel, Restaurant, Séminaires, Contact, pages légales,   | Prerender    |
- * | Confirmation                                                   |              |
+ * | Accueil, Nos hébergements, fiches, Réservation, Contact        | Server       |
+ * | Notre hôtel, Restaurant, Séminaires, pages légales             | Prerender    |
  * | Toute autre adresse                                            | Server + 404 |
  *
  * - Server : prix, hébergements en ligne et disponibilités viennent de l'API (cache serveur de 60 s).
+ *   Contact : les montants de la FAQ (navette, chauffeur) restent à jour ; sans API, la page
+ *   s'affiche sans montant.
  * - Prerender : contenu fixe ; le site reste lisible même si l'API tombe.
  * - Une page qui ne peut pas charger ses données affiche la 404 ou la 503 sous la même adresse, avec
  *   le bon statut (src/app/core/navigation/status-pages.ts).
@@ -38,5 +39,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: ROUTE_PATHS.accommodations[BUILD_LANG], renderMode: RenderMode.Server },
   { path: ROUTE_PATHS.accommodationDetail[BUILD_LANG], renderMode: RenderMode.Server },
   { path: ROUTE_PATHS.booking[BUILD_LANG], renderMode: RenderMode.Server },
+  { path: ROUTE_PATHS.contact[BUILD_LANG], renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server, status: 404 },
 ];

@@ -4,6 +4,7 @@ import { ROUTE_PATHS, RouteKey } from './core/i18n/route-paths';
 import { RouteSeo } from './core/seo/seo.model';
 import { serverRoutes } from './app.routes.server';
 import { routes } from './app.routes';
+import { contactPricesResolver } from './pages/contact/contact.resolver';
 
 const pages = routes[0].children ?? [];
 const route = (key: RouteKey): Route | undefined =>
@@ -12,10 +13,12 @@ const seoOf = (key: RouteKey) => (route(key)!.data as { seo: RouteSeo }).seo;
 
 const PRESENTATION: RouteKey[] = ['ourHotel', 'restaurant', 'events'];
 const NOT_INDEXED: RouteKey[] = ['legalNotice', 'terms', 'privacyPolicy'];
+/** Pages indexées avec un fil d'Ariane : présentation et Contact. */
+const WITH_BREADCRUMB: RouteKey[] = [...PRESENTATION, 'contact'];
 
 describe('routes', () => {
   it('declares every presentation page with its path, title and description', () => {
-    for (const key of ['home', ...PRESENTATION, ...NOT_INDEXED] as RouteKey[]) {
+    for (const key of ['home', ...WITH_BREADCRUMB, ...NOT_INDEXED] as RouteKey[]) {
       const page = route(key);
       expect(page, key).toBeDefined();
       expect(page!.path, key).toBe(ROUTE_PATHS[key].fr);
@@ -31,8 +34,8 @@ describe('routes', () => {
     }
   });
 
-  it('gives the indexed presentation pages a breadcrumb with absolute addresses', () => {
-    for (const key of PRESENTATION) {
+  it('gives the indexed pages a breadcrumb with absolute addresses', () => {
+    for (const key of WITH_BREADCRUMB) {
       expect(seoOf(key).noindex, key).toBeUndefined();
       const [breadcrumb] = seoOf(key).jsonLd!({ siteUrl: 'https://www.example.com', lang: 'en' });
       const items = breadcrumb['itemListElement'] as { item: string }[];
@@ -43,10 +46,13 @@ describe('routes', () => {
     }
   });
 
-  it('prerenders the fixed pages and renders the home page on demand', () => {
+  it('prerenders the fixed pages and renders on demand the pages with API amounts', () => {
     const mode = (key: RouteKey) =>
       serverRoutes.find((serverRoute) => serverRoute.path === ROUTE_PATHS[key].fr)?.renderMode;
     expect(mode('home')).toBe(RenderMode.Server);
+    // Contact : montants de la navette et du chauffeur lus dans l'API à chaque rendu.
+    expect(mode('contact')).toBe(RenderMode.Server);
+    expect(route('contact')!.resolve).toEqual({ prices: contactPricesResolver });
     for (const key of [...PRESENTATION, ...NOT_INDEXED]) {
       expect(mode(key), key).toBe(RenderMode.Prerender);
     }

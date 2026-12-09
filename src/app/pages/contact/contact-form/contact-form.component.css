@@ -1,0 +1,41 @@
+/* contact-form : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  position: relative;
+  background: var(--paper);
+  padding: clamp(24px, 3.4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+:host .rf {
+  background: var(--white);
+}
+.cform__title {
+  font-size: clamp(26px, 2.8vw, 38px);
+}
+.cform__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.cform__legal {
+  font-size: 13.5px;
+  color: var(--grey);
+  max-width: 30ch;
+}
+.cform__done {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: clamp(24px, 3.4vw, 48px);
+  animation: resIn 0.7s var(--slow);
+}
+.cform__done[hidden] {
+  display: none;
+}
