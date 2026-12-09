@@ -15,38 +15,7 @@
  * Les dates sont fixes (2027) : à avancer quand elles seront passées.
  */
 import { Page, Route, expect, test } from '@playwright/test';
-
-const CHECK_IN = '2027-03-10';
-const stay = (nights: number) => {
-  const out = new Date(`${CHECK_IN}T12:00:00Z`);
-  out.setUTCDate(out.getUTCDate() + nights);
-  return `in=${CHECK_IN}&out=${out.toISOString().slice(0, 10)}`;
-};
-
-/** Texte aux espaces réduits (\s couvre aussi les espaces fines et insécables). */
-const plain = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
-
-async function open(page: Page, path: string): Promise<void> {
-  await page.goto(path, { waitUntil: 'load' });
-  await page.waitForFunction(() => document.body.classList.contains('ready'));
-}
-
-/** Attend la fin des appels (plus de « Vérification… », estimation à jour). */
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('.res-count')).not.toContainText(/Vérification|Checking/);
-  await expect(page.locator('.res-sum__total b[aria-busy="true"]')).toHaveCount(0);
-}
-
-async function total(page: Page): Promise<string> {
-  await settled(page);
-  return plain(await page.locator('.res-sum__total b').textContent());
-}
-
-async function checkExtras(page: Page, codes: readonly string[]): Promise<void> {
-  for (const code of codes) {
-    await page.locator(`.svc[data-svc="${code}"]`).click();
-  }
-}
+import { checkExtras, open, settled, stay, total } from '../support/booking';
 
 const cardSlugs = (page: Page) =>
   page

@@ -14,12 +14,14 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import {
   Observable,
+  TimeoutError,
   catchError,
   distinctUntilChanged,
   map,
   of,
   startWith,
   switchMap,
+  timeout,
   timer,
 } from 'rxjs';
 import {
@@ -39,16 +41,32 @@ import {
   Accommodation,
   AccommodationCategory,
 } from '../../core/data/accommodation/accommodation.model';
+import { HOTEL_CONTACT } from '../../core/constants/hotel.constants';
 import { StayAvailability } from '../../core/data/availability/availability.model';
 import { AvailabilityService } from '../../core/data/availability/availability.service';
 import { Extra } from '../../core/data/extra/extra.model';
-import { ReservationStay, StayQuote } from '../../core/data/reservation/reservation.model';
+import {
+  ReservationRequest,
+  ReservationResult,
+  ReservationStay,
+  StayQuote,
+} from '../../core/data/reservation/reservation.model';
 import { ReservationService } from '../../core/data/reservation/reservation.service';
 import { ApiError, toApiError } from '../../core/http/api-error';
 import { apiErrorMessage, fieldErrorMessage } from '../../core/http/api-error-messages';
 import { CURRENT_LANG } from '../../core/i18n/current-lang';
 import { BrowserStorageService } from '../../core/platform/browser-storage.service';
 import { STORAGE_KEYS } from '../../core/platform/storage-keys';
+import {
+  DetailsProblem,
+  EMPTY_DETAILS,
+  GuestDetails,
+  GuestField,
+  detailsProblems,
+  firstField,
+  isGuestField,
+  optionalText,
+} from './booking-details';
 import { BOOKING_SORTS, BookingSort, PRICE_SORTS, buildRoomList, pageOf } from './booking-list';
 import { money, onQuoteText, startingPriceText, withServicesText } from './booking-texts';
 
@@ -57,16 +75,32 @@ export const QUOTE_DEBOUNCE_MS = 250;
 /** Un devis déjà reçu est réutilisé pendant ce temps (retour à un choix précédent). */
 const QUOTE_CACHE_MS = 60_000;
 
-/** Étapes déjà disponibles dans cette version du parcours (les suivantes arrivent avec l'envoi). */
-const AVAILABLE_STEPS: readonly BookingStep[] = ['stay', 'details'];
+/**
+ * Attente maximale de la réponse à une demande. L'API enregistre la demande puis envoie les e-mails
+ * avant de répondre : au-delà, la demande est peut-être partie (le visiteur en est prévenu).
+ */
+export const REQUEST_TIMEOUT_MS = 30_000;
 
-/** Ce qui est gardé dans sessionStorage (onglet courant seulement). */
+/** Demande envoyée : ce qu'affiche l'étape Merci (aussi après un rechargement de la page). */
+export interface DoneBooking {
+  readonly firstName: string;
+  readonly result: ReservationResult;
+}
+
+/**
+ * Ce qui est gardé dans sessionStorage (onglet courant seulement). Les coordonnées n'y sont jamais :
+ * après l'envoi, seuls le prénom et la réponse de l'API (référence, montants) y restent.
+ */
 interface SavedBooking {
   readonly search: BookingSearch;
   readonly extras: readonly string[];
   readonly sort: BookingSort;
   readonly reached: BookingStep;
+  readonly done?: DoneBooking;
 }
+
+/** Résultat de « Vérifier ma demande » : `ok`, ou ce qui reçoit le focus. */
+export type DetailsCheck = 'ok' | GuestField | 'terms';
 
 /** Disponibilités d'un séjour, avec la requête qui les a données. */
 interface AvailabilityState {
@@ -163,6 +197,20 @@ export class BookingStore {
   /** Message de l'étape Séjour (zone `role="alert"`), vide s'il n'y en a pas. */
   readonly stayMessage = signal('');
 
+  /** Coordonnées saisies (mémoire seulement), conditions acceptées, champ piège. */
+  readonly details = signal<GuestDetails>(EMPTY_DETAILS);
+  readonly termsAccepted = signal(false);
+  readonly honeypot = signal('');
+  /** Champs en erreur (contrôle du site ou réponse de l'API), avec leur code. */
+  readonly fieldErrors = signal<Partial<Record<GuestField, string>>>({});
+  /** Messages des étapes Coordonnées et Vérification. */
+  readonly detailsMessage = signal('');
+  readonly reviewMessage = signal('');
+  /** Demande en cours d'envoi : un seul envoi à la fois. */
+  readonly sending = signal(false);
+  /** Demande envoyée (étape Merci). */
+  readonly done = signal<DoneBooking | null>(null);
+
   /** Vrai une fois l'hydratation faite et sessionStorage lu (appels à l'API permis). */
   private readonly ready = signal(false);
   private readonly availabilityRetry = signal(0);
@@ -225,6 +273,9 @@ export class BookingStore {
     );
   });
 
+  /** Étape Merci : le séjour envoyé reste affiché tel quel (plus de disponibilités ni de devis). */
+  readonly finished = computed(() => this.step() === 'done' && !!this.done());
+
   readonly list = computed(() => {
     const search = this.search();
     return buildRoomList({
@@ -246,10 +297,14 @@ export class BookingStore {
     ),
   );
 
-  /** Hébergement choisi, s'il convient encore (capacité, chambres libres). */
+  /** Hébergement choisi, s'il convient encore (capacité, chambres libres) ; à l'étape Merci, celui envoyé. */
   readonly selected = computed<Accommodation | null>(() => {
     const slug = this.search().accommodation;
-    return slug ? (this.list().eligible.find((item) => item.slug === slug) ?? null) : null;
+    if (!slug) {
+      return null;
+    }
+    const pool = this.finished() ? this.accommodations() : this.list().eligible;
+    return pool.find((item) => item.slug === slug) ?? null;
   });
 
   /** Services cochés, dans l'ordre du catalogue. */
@@ -262,7 +317,7 @@ export class BookingStore {
   private readonly stayToQuote = computed<ReservationStay | null>(() => {
     const accommodation = this.selected();
     const search = this.search();
-    if (!accommodation || !this.hasDates() || this.availabilityFailed()) {
+    if (!accommodation || !this.hasDates() || this.availabilityFailed() || this.finished()) {
       return null;
     }
     return {
@@ -336,8 +391,20 @@ export class BookingStore {
     if (!this.isBrowser || untracked(this.ready)) {
       return;
     }
-    const saved = this.readSaved();
-    const urlHasSearch = hasSearchParams(readerOf(this.route.snapshot.queryParamMap));
+    const params = readerOf(this.route.snapshot.queryParamMap);
+    const urlStep = parseStep(params);
+    let saved = this.readSaved();
+    if (saved?.done) {
+      // Demande déjà envoyée : l'étape Merci se réaffiche (rechargement) ; toute autre arrivée sur la
+      // page commence une nouvelle demande.
+      if (urlStep === 'done') {
+        this.done.set(saved.done);
+      } else {
+        this.storage.removeSession(STORAGE_KEYS.booking);
+        saved = null;
+      }
+    }
+    const urlHasSearch = hasSearchParams(params);
     if (saved) {
       const search = urlHasSearch ? this.search() : saved.search;
       if (!urlHasSearch) {
@@ -350,7 +417,8 @@ export class BookingStore {
       this.reached.set(saved.reached);
     }
     this.page.set(this.initialPage());
-    this.step.set(this.allowedStep(this.step()));
+    // L'étape de l'adresse, relue : le rendu serveur a pu la ramener en arrière (Merci, Vérification).
+    this.step.set(this.allowedStep(urlStep));
     this.raiseReached(this.step());
     this.ready.set(true);
   }
@@ -469,6 +537,190 @@ export class BookingStore {
     return true;
   }
 
+  // ── Étapes Coordonnées et Vérification
+
+  setDetail(field: GuestField, value: string): void {
+    this.details.update((details) => ({ ...details, [field]: value }));
+    if (this.fieldErrors()[field]) {
+      this.fieldErrors.update((errors) => {
+        const next = { ...errors };
+        delete next[field];
+        return next;
+      });
+    }
+  }
+
+  setTermsAccepted(accepted: boolean): void {
+    this.termsAccepted.set(accepted);
+  }
+
+  /** Champ piège : un visiteur ne le voit pas ; un robot qui le remplit reçoit une réponse vide. */
+  setHoneypot(value: string): void {
+    this.honeypot.set(value);
+  }
+
+  /**
+   * « Vérifier ma demande » (rysara.js : check(3)) : champs obligatoires, forme de l'e-mail et du
+   * téléphone, conditions acceptées. Renvoie `ok`, ou ce qui doit recevoir le focus.
+   */
+  checkDetails(): DetailsCheck {
+    const problems = detailsProblems(this.details());
+    const first = firstField(problems);
+    this.fieldErrors.set(problems);
+    if (first) {
+      this.detailsMessage.set(detailsMessage(problems));
+      return first;
+    }
+    if (!this.termsAccepted()) {
+      this.detailsMessage.set(
+        $localize`:@@booking.error.terms:Merci d'accepter les conditions générales.`,
+      );
+      return 'terms';
+    }
+    this.detailsMessage.set('');
+    return 'ok';
+  }
+
+  /**
+   * « Envoyer ma demande » : POST /api/reservations. Un seul envoi à la fois (le bouton est désactivé
+   * et un second appel est ignoré) ; aucun envoi une fois la demande partie.
+   */
+  send(): void {
+    if (this.sending() || this.done() || this.step() !== 'review') {
+      return;
+    }
+    const request = this.buildRequest();
+    if (!request) {
+      return;
+    }
+    const firstName = request.firstName;
+    this.sending.set(true);
+    this.reviewMessage.set('');
+    this.reservationApi
+      .request(request)
+      .pipe(timeout({ first: REQUEST_TIMEOUT_MS }), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.sending.set(false);
+          this.onSent({ firstName, result });
+        },
+        error: (error: unknown) => {
+          this.sending.set(false);
+          this.onSendError(error);
+        },
+      });
+  }
+
+  private buildRequest(): ReservationRequest | null {
+    const accommodation = this.selected();
+    const search = this.search();
+    if (!accommodation || !this.hasDates()) {
+      return null;
+    }
+    const details = this.details();
+    const honeypot = this.honeypot();
+    return {
+      accommodation: accommodation.slug,
+      checkIn: search.checkIn,
+      checkOut: search.checkOut,
+      roomCount: search.rooms,
+      adults: search.adults,
+      children: search.children,
+      extras: this.selectedExtras().map((extra) => extra.code),
+      firstName: details.firstName.trim(),
+      lastName: details.lastName.trim(),
+      email: details.email.trim(),
+      phone: details.phone.trim(),
+      country: optionalText(details.country),
+      language: this.lang,
+      arrivalTime: optionalText(details.arrivalTime),
+      message: optionalText(details.message),
+      // Envoyé seulement s'il est rempli (robot) : l'API répond alors sans rien enregistrer.
+      ...(honeypot ? { website: honeypot } : {}),
+    };
+  }
+
+  /** Demande enregistrée : étape Merci ; les coordonnées sont oubliées. */
+  private onSent(done: DoneBooking): void {
+    this.done.set(done);
+    this.details.set(EMPTY_DETAILS);
+    this.termsAccepted.set(false);
+    this.honeypot.set('');
+    this.fieldErrors.set({});
+    this.goTo('done');
+  }
+
+  private forgetDone(): void {
+    this.done.set(null);
+    this.details.set(EMPTY_DETAILS);
+    this.termsAccepted.set(false);
+    this.fieldErrors.set({});
+  }
+
+  /** Erreur de la demande : le visiteur est ramené là où il peut corriger, avec un message. */
+  private onSendError(error: unknown): void {
+    if (error instanceof TimeoutError) {
+      this.reviewMessage.set(uncertainSendText());
+      return;
+    }
+    const apiError = toApiError(error);
+    switch (apiError.code) {
+      case 'NOT_ENOUGH_ROOMS':
+      case 'ACCOMMODATION_NOT_FOUND':
+        this.onQuoteError(apiError);
+        this.moveTo('stay');
+        return;
+      case 'VALIDATION_FAILED':
+        this.onRequestFieldErrors(apiError);
+        return;
+      case 'TOO_MANY_REQUESTS':
+        this.reviewMessage.set(apiErrorMessage(apiError));
+        return;
+    }
+    if (apiError.status === 0) {
+      // Réseau coupé : la demande a pu arriver (pas de clé d'idempotence, choix validé).
+      this.reviewMessage.set(uncertainSendText());
+    } else if (apiError.status >= 500) {
+      this.reviewMessage.set(
+        $localize`:@@booking.error.sendUnavailable:Votre demande n'a pas pu être envoyée : le service est momentanément indisponible. Réessayez dans quelques instants, ou appelez l'hôtel au ${HOTEL_CONTACT.phone.display}:phone:.`,
+      );
+    } else {
+      this.reviewMessage.set(apiErrorMessage(apiError));
+    }
+  }
+
+  /** 400 VALIDATION_FAILED de la demande : coordonnées à corriger, ou séjour à revoir. */
+  private onRequestFieldErrors(error: ApiError): void {
+    const fields = error.fieldErrors;
+    const guest = Object.fromEntries(
+      Object.entries(fields).filter(([field]) => isGuestField(field)),
+    ) as Partial<Record<GuestField, string>>;
+    const first = firstField(guest);
+    if (first) {
+      this.fieldErrors.set(guest);
+      this.detailsMessage.set(
+        `${guestFieldLabel(first)} : ${fieldErrorMessage(guest[first] ?? '')}`,
+      );
+      this.moveTo('details');
+      return;
+    }
+    const stayFields = Object.keys(fields).filter((field) => field !== 'website');
+    if (stayFields.length) {
+      this.onQuoteFieldErrors(error);
+      this.moveTo('stay');
+      return;
+    }
+    this.reviewMessage.set(apiErrorMessage(error));
+  }
+
+  /** Changement d'étape décidé par le store (erreur de l'envoi) : nouvelle entrée d'historique. */
+  private moveTo(step: BookingStep): void {
+    if (step !== this.step()) {
+      this.pushNextUrl = true;
+      this.step.set(step);
+    }
+  }
+
   // ── Adresse
 
   /** Relit l'adresse quand elle change sans le store (retour arrière, panneau sur cette page). */
@@ -497,7 +749,13 @@ export class BookingStore {
         this.page.set(1);
       }
     }
-    this.step.set(this.allowedStep(parseStep(read)));
+    const step = parseStep(read);
+    if (external && step !== 'done' && untracked(this.done)) {
+      // Retour arrière depuis Merci, ou nouvelle recherche : la demande envoyée est oubliée, les
+      // coordonnées aussi (un second envoi demande de les saisir de nouveau).
+      this.forgetDone();
+    }
+    this.step.set(this.allowedStep(step));
     this.page.set(this.initialPage());
     if (external) {
       this.stayMessage.set('');
@@ -526,11 +784,13 @@ export class BookingStore {
   // ── sessionStorage
 
   private save(): void {
+    const done = this.done();
     const saved: SavedBooking = {
       search: this.search(),
       extras: this.extras(),
       sort: this.sort(),
       reached: this.reached(),
+      ...(done ? { done } : {}),
     };
     this.storage.setSession(STORAGE_KEYS.booking, JSON.stringify(saved));
   }
@@ -556,6 +816,7 @@ export class BookingStore {
         reached: BOOKING_STEPS.includes(value.reached as BookingStep)
           ? (value.reached as BookingStep)
           : 'stay',
+        ...(isDoneBooking(value.done) ? { done: value.done } : {}),
       };
     } catch {
       return null;
@@ -572,6 +833,10 @@ export class BookingStore {
 
   /** L'étape demandée si elle est permise, sinon la plus avancée permise avant elle. */
   private allowedStep(step: BookingStep): BookingStep {
+    if (step === 'done' && untracked(this.done)) {
+      // Merci : la demande est partie, les coordonnées ont été oubliées.
+      return 'done';
+    }
     let allowed: BookingStep = 'stay';
     for (const candidate of BOOKING_STEPS) {
       if (stepIndex(candidate) > stepIndex(step)) {
@@ -586,11 +851,26 @@ export class BookingStore {
   }
 
   private canEnter(step: BookingStep): boolean {
-    if (!AVAILABLE_STEPS.includes(step)) {
-      return false;
-    }
-    // Coordonnées : séjour complet (dates, hébergement qui convient).
-    return untracked(this.hasDates) && !!untracked(this.selected);
+    return untracked(() => {
+      switch (step) {
+        case 'done':
+          return !!this.done();
+        case 'review':
+          // Vérification : séjour complet, coordonnées correctes, conditions acceptées.
+          return (
+            this.stayComplete() &&
+            !firstField(detailsProblems(this.details())) &&
+            this.termsAccepted()
+          );
+        default:
+          // Coordonnées : séjour complet (dates, hébergement qui convient).
+          return this.stayComplete();
+      }
+    });
+  }
+
+  private stayComplete(): boolean {
+    return this.hasDates() && !!this.selected();
   }
 
   private raiseReached(step: BookingStep): void {
@@ -615,7 +895,7 @@ export class BookingStore {
   private fetchAvailability(): void {
     const query = computed(() => {
       const { checkIn, checkOut, rooms } = this.search();
-      if (!this.ready() || !this.hasDates()) {
+      if (!this.ready() || !this.hasDates() || this.finished()) {
         return null;
       }
       return { checkIn, checkOut, roomCount: rooms, retry: this.availabilityRetry() };
@@ -748,7 +1028,7 @@ export class BookingStore {
   private keepSelectionValid(): void {
     effect(() => {
       const slug = this.search().accommodation;
-      if (!slug || !this.ready()) {
+      if (!slug || !this.ready() || this.finished()) {
         return;
       }
       const known = this.accommodations().find((item) => item.slug === slug);
@@ -769,7 +1049,12 @@ export class BookingStore {
     });
     // Séjour devenu incomplet après l'étape Séjour (hébergement retiré, dates effacées) : on y revient.
     effect(() => {
-      if (this.ready() && this.step() !== 'stay' && !(this.hasDates() && this.selected())) {
+      if (
+        this.ready() &&
+        this.step() !== 'stay' &&
+        !this.finished() &&
+        !(this.hasDates() && this.selected())
+      ) {
         untracked(() => this.step.set('stay'));
       }
     });
@@ -779,6 +1064,16 @@ export class BookingStore {
     const accommodation = this.selected();
     if (!accommodation) {
       return null;
+    }
+    const done = this.done();
+    if (this.finished() && done) {
+      // Merci : le montant renvoyé par la demande.
+      const amount = done.result.amount;
+      return {
+        text: amount === null ? onQuoteText() : money(amount, this.lang),
+        pending: false,
+        quote: done.result,
+      };
     }
     const rooms = this.search().rooms;
     if (!this.hasDates()) {
@@ -815,4 +1110,54 @@ export class BookingStore {
     }
     return { text: '…', pending: true, quote: null };
   }
+}
+
+/** Libellé d'un champ, pour les messages d'erreur de l'API (« Téléphone : … »). */
+export function guestFieldLabel(field: GuestField): string {
+  switch (field) {
+    case 'firstName':
+      return $localize`:@@booking.field.firstName:Prénom`;
+    case 'lastName':
+      return $localize`:@@booking.field.lastName:Nom`;
+    case 'email':
+      return $localize`:@@booking.field.email:E-mail`;
+    case 'phone':
+      return $localize`:@@booking.field.phone:Téléphone`;
+    case 'country':
+      return $localize`:@@booking.field.country:Pays de résidence`;
+    case 'arrivalTime':
+      return $localize`:@@booking.field.arrivalTime:Heure d'arrivée estimée`;
+    case 'message':
+      return $localize`:@@booking.field.message:Demandes particulières`;
+  }
+}
+
+/**
+ * Message des coordonnées : celui du template s'il manque un champ, sinon le texte de l'erreur de
+ * forme (e-mail, téléphone), comme l'API le dirait.
+ */
+function detailsMessage(problems: Partial<Record<GuestField, DetailsProblem>>): string {
+  if (Object.values(problems).includes('REQUIRED')) {
+    return $localize`:@@booking.error.fill:Merci de compléter les champs indiqués.`;
+  }
+  const first = firstField(problems);
+  return first ? fieldErrorMessage(problems[first] ?? '') : '';
+}
+
+/** Coupure réseau ou délai dépassé pendant l'envoi (choix validé : pas de clé d'idempotence). */
+function uncertainSendText(): string {
+  return $localize`:@@booking.error.sendUncertain:La connexion a été interrompue pendant l'envoi : votre demande est peut-être partie. Avant de l'envoyer de nouveau, vérifiez si vous avez reçu un e-mail de notre part, ou appelez l'hôtel au ${HOTEL_CONTACT.phone.display}:phone:.`;
+}
+
+function isDoneBooking(value: unknown): value is DoneBooking {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+  const done = value as Partial<DoneBooking>;
+  return (
+    typeof done.firstName === 'string' &&
+    !!done.result &&
+    typeof done.result === 'object' &&
+    typeof done.result.accommodation === 'string'
+  );
 }

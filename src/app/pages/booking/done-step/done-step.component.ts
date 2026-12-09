@@ -1,0 +1,38 @@
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { HOTEL_CONTACT } from '../../../core/constants/hotel.constants';
+import { CURRENT_LANG } from '../../../core/i18n/current-lang';
+import { RoutePathPipe } from '../../../shared/pipes/route-path.pipe';
+import { money, onQuoteText } from '../booking-texts';
+import { BookingStore } from '../booking.store';
+
+/**
+ * Étape Merci (`section.res-step.res-done`, rysara.js : étape 5) : demande enregistrée, avec la
+ * référence et le montant renvoyés par l'API (null = sur devis). Sans référence (champ piège
+ * rempli), la ligne n'est pas affichée.
+ */
+@Component({
+  selector: 'section[ry-done-step]',
+  imports: [RouterLink, RoutePathPipe],
+  templateUrl: './done-step.component.html',
+  styleUrl: './done-step.component.css',
+  host: { class: 'res-step res-done on', 'data-step': '5', 'aria-labelledby': 't5' },
+})
+export class DoneStepComponent {
+  private readonly store = inject(BookingStore);
+  private readonly lang = inject(CURRENT_LANG);
+
+  protected readonly contact = HOTEL_CONTACT;
+
+  protected readonly title = computed(() => {
+    const firstName = this.store.done()?.firstName ?? '';
+    return $localize`:@@booking.done.title:Merci, ${firstName}:firstName:`;
+  });
+
+  protected readonly reference = computed(() => this.store.done()?.result.reference ?? null);
+
+  protected readonly amount = computed(() => {
+    const amount = this.store.done()?.result.amount ?? null;
+    return amount === null ? onQuoteText() : money(amount, this.lang);
+  });
+}

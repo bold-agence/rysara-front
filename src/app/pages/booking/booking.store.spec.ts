@@ -6,13 +6,18 @@ import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 import { StayAvailability } from '../../core/data/availability/availability.model';
 import { AvailabilityService } from '../../core/data/availability/availability.service';
 import { Extra } from '../../core/data/extra/extra.model';
-import { StayQuote } from '../../core/data/reservation/reservation.model';
+import {
+  ReservationRequest,
+  ReservationResult,
+  StayQuote,
+} from '../../core/data/reservation/reservation.model';
 import { ReservationService } from '../../core/data/reservation/reservation.service';
 import { CURRENT_LANG } from '../../core/i18n/current-lang';
 import { STORAGE_KEYS } from '../../core/platform/storage-keys';
 import { testRoom, testStudio } from '../../testing/accommodations';
 import { testAvailability, testQuote } from '../../testing/stays';
-import { BookingStore, QUOTE_DEBOUNCE_MS } from './booking.store';
+import { EMPTY_DETAILS } from './booking-details';
+import { BookingStore, QUOTE_DEBOUNCE_MS, REQUEST_TIMEOUT_MS } from './booking.store';
 
 const STANDARD = testRoom({ slug: 'standard', name: { fr: 'Standard', en: 'Standard' } });
 const DELUXE = testRoom({ slug: 'deluxe', maxChildren: 1 });
@@ -33,6 +38,21 @@ const EXTRAS = [extra('trf-in'), extra('lit-sup')];
 const STAY = { in: '2030-03-12', out: '2030-03-15' };
 const NOW = new Date('2030-03-01T12:00:00Z');
 
+/** Réponse d'une demande (201). */
+const RESULT: ReservationResult = {
+  ...testQuote({ accommodation: 'standard', amount: 435_000 }),
+  reference: 'RY-0042',
+  status: 'PENDING',
+};
+
+/** Coordonnées valides (données inventées). */
+const GUEST = {
+  firstName: ' Awa ',
+  lastName: 'Test',
+  email: 'awa.test@example.com',
+  phone: '+221 70 000 00 00',
+} as const;
+
 /** Adresse de la page, que `router.navigate` remplace comme le vrai routeur. */
 class FakeRoute {
   readonly params = new BehaviorSubject<ParamMap>(convertToParamMap({}));
@@ -50,6 +70,9 @@ describe('BookingStore', () => {
   let navigations: { params: Record<string, string>; replaceUrl: boolean }[];
   let availability: ReturnType<typeof vi.fn<(stay: unknown) => Observable<StayAvailability[]>>>;
   let quote: ReturnType<typeof vi.fn<(stay: unknown) => Observable<StayQuote>>>;
+  let request: ReturnType<
+    typeof vi.fn<(reservation: ReservationRequest) => Observable<ReservationResult>>
+  >;
 
   function setup(params: Record<string, string> = {}, saved?: unknown): BookingStore {
     if (saved) {
@@ -76,7 +99,7 @@ describe('BookingStore', () => {
           },
         },
         { provide: AvailabilityService, useValue: { checkStay: availability } },
-        { provide: ReservationService, useValue: { quote } },
+        { provide: ReservationService, useValue: { quote, request } },
       ],
     });
     const store = TestBed.inject(BookingStore);
@@ -108,6 +131,7 @@ describe('BookingStore', () => {
       ),
     );
     quote = vi.fn(() => of(testQuote({ amount: 435_000 })));
+    request = vi.fn(() => of(RESULT));
   });
 
   afterEach(() => {
@@ -129,7 +153,7 @@ describe('BookingStore', () => {
       expect(setup({ room: 'deluxe', step: 'details' }).step()).toBe('stay');
     });
 
-    it('never opens a step that is not available yet', () => {
+    it('opens the review only with valid details (never from the address alone)', () => {
       const store = setup({ in: STAY.in, out: STAY.out, room: 'deluxe', step: 'review' });
       expect(store.step()).toBe('details');
     });
@@ -496,6 +520,255 @@ describe('BookingStore', () => {
       other.init([...many, ELLA], EXTRAS);
       await start(other);
       expect(other.page()).toBe(2);
+    });
+  });
+
+  describe('coordonnées, vérification et envoi', () => {
+    /** Séjour complet, coordonnées saisies, conditions acceptées, étape Vérification. */
+    async function atReview(): Promise<BookingStore> {
+      const store = setup({ in: STAY.in, out: STAY.out, room: 'standard' });
+      await start(store);
+      store.toggleExtra('trf-in', true);
+      store.goTo('details');
+      for (const [field, value] of Object.entries(GUEST)) {
+        store.setDetail(field as keyof typeof GUEST, value);
+      }
+      store.setDetail('arrivalTime', '15 h – 18 h');
+      store.setTermsAccepted(true);
+      expect(store.checkDetails()).toBe('ok');
+      expect(store.goTo('review')).toBe(true);
+      await settle(QUOTE_DEBOUNCE_MS);
+      return store;
+    }
+
+    it('checks the details like the template, then the terms', async () => {
+      const store = setup({ in: STAY.in, out: STAY.out, room: 'standard', step: 'details' });
+      await start(store);
+      expect(store.checkDetails()).toBe('firstName');
+      expect(store.detailsMessage()).toBe('Merci de compléter les champs indiqués.');
+      expect(Object.keys(store.fieldErrors())).toEqual(['firstName', 'lastName', 'email', 'phone']);
+      expect(store.goTo('review')).toBe(false);
+
+      for (const [field, value] of Object.entries(GUEST)) {
+        store.setDetail(field as keyof typeof GUEST, value);
+      }
+      // Saisir un champ efface son erreur ; le contrôle suivant la repose s'il le faut.
+      expect(store.fieldErrors()).toEqual({});
+      store.setDetail('email', 'awa@example');
+      expect(store.checkDetails()).toBe('email');
+      expect(store.fieldErrors()).toEqual({ email: 'INVALID_EMAIL' });
+      expect(store.detailsMessage()).toBe('Adresse e-mail invalide.');
+
+      store.setDetail('email', GUEST.email);
+      expect(store.fieldErrors()).toEqual({});
+      expect(store.checkDetails()).toBe('terms');
+      expect(store.detailsMessage()).toBe("Merci d'accepter les conditions générales.");
+      store.setTermsAccepted(true);
+      expect(store.checkDetails()).toBe('ok');
+      expect(store.detailsMessage()).toBe('');
+    });
+
+    it('sends the request as the API expects it (trimmed, nulls, French arrival time)', async () => {
+      const store = await atReview();
+      store.send();
+      expect(request).toHaveBeenCalledWith({
+        accommodation: 'standard',
+        checkIn: STAY.in,
+        checkOut: STAY.out,
+        roomCount: 1,
+        adults: 2,
+        children: 0,
+        extras: ['trf-in'],
+        firstName: 'Awa',
+        lastName: 'Test',
+        email: GUEST.email,
+        phone: GUEST.phone,
+        country: null,
+        language: 'fr',
+        arrivalTime: '15 h – 18 h',
+        message: null,
+      });
+    });
+
+    it('sends only once, even with several clicks while sending', async () => {
+      const pending = new Subject<ReservationResult>();
+      request.mockReturnValue(pending);
+      const store = await atReview();
+      store.send();
+      store.send();
+      expect(store.sending()).toBe(true);
+      expect(request).toHaveBeenCalledTimes(1);
+      pending.next(RESULT);
+      pending.complete();
+      await settle();
+      expect(store.sending()).toBe(false);
+      store.send();
+      expect(request).toHaveBeenCalledTimes(1);
+    });
+
+    it('thanks with the API reference and amount, forgets the details, keeps no details stored', async () => {
+      const store = await atReview();
+      store.send();
+      await settle();
+      expect(store.step()).toBe('done');
+      expect(store.done()).toEqual({ firstName: 'Awa', result: RESULT });
+      expect(store.estimate()?.text).toMatch(/^435\s000\sFCFA$/);
+      expect(store.details()).toEqual(EMPTY_DETAILS);
+      expect(store.termsAccepted()).toBe(false);
+      expect(navigations.at(-1)).toEqual({
+        params: { in: STAY.in, out: STAY.out, room: 'standard', step: 'done' },
+        replaceUrl: false,
+      });
+      const saved = sessionStorage.getItem(STORAGE_KEYS.booking) ?? '';
+      expect(saved).toContain('RY-0042');
+      expect(saved).not.toContain(GUEST.email);
+      expect(saved).not.toContain('Test');
+    });
+
+    it('fills the hidden field only when a robot did, and thanks without a reference', async () => {
+      request.mockReturnValue(of({ ...RESULT, reference: null, amount: null }));
+      const store = await atReview();
+      store.setHoneypot('https://spam.example.com');
+      store.send();
+      await settle();
+      expect(request.mock.calls[0][0].website).toBe('https://spam.example.com');
+      expect(store.step()).toBe('done');
+      expect(store.done()?.result.reference).toBeNull();
+      expect(store.estimate()?.text).toBe('Sur devis');
+    });
+
+    it('shows Merci again after a reload, and starts afresh anywhere else', async () => {
+      const saved = {
+        search: {
+          checkIn: STAY.in,
+          checkOut: STAY.out,
+          rooms: 1,
+          adults: 2,
+          children: 0,
+          category: null,
+          accommodation: 'standard',
+        },
+        extras: [],
+        sort: 'reco',
+        reached: 'done',
+        done: { firstName: 'Awa', result: RESULT },
+      };
+      const params = { in: STAY.in, out: STAY.out, room: 'standard', step: 'done' };
+      const store = setup(params, saved);
+      await start(store);
+      expect(store.step()).toBe('done');
+      expect(store.selected()?.slug).toBe('standard');
+      // Plus de disponibilités ni de devis : la demande envoyée est affichée telle quelle.
+      expect(availability).not.toHaveBeenCalled();
+      expect(quote).not.toHaveBeenCalled();
+
+      TestBed.resetTestingModule();
+      route = new FakeRoute();
+      const fresh = setup({}, saved);
+      await start(fresh);
+      expect(fresh.step()).toBe('stay');
+      expect(fresh.done()).toBeNull();
+      expect(fresh.search().accommodation).toBe('');
+    });
+
+    it('forgets the request when going back from Merci (a new request needs the details again)', async () => {
+      const store = await atReview();
+      store.send();
+      await settle();
+      route.params.next(
+        convertToParamMap({ in: STAY.in, out: STAY.out, room: 'standard', step: 'review' }),
+      );
+      await settle();
+      expect(store.done()).toBeNull();
+      expect(store.step()).toBe('details');
+      expect(store.details()).toEqual(EMPTY_DETAILS);
+    });
+
+    it('goes back to the stay when the rooms are gone (409), and reloads the availability', async () => {
+      request.mockReturnValue(
+        throwError(() => httpError(409, { code: 'NOT_ENOUGH_ROOMS', conflicts: [] })),
+      );
+      const store = await atReview();
+      const calls = availability.mock.calls.length;
+      store.send();
+      await settle();
+      expect(store.step()).toBe('stay');
+      expect(store.stayMessage()).toContain('plus assez de chambres');
+      expect(availability.mock.calls.length).toBe(calls + 1);
+      expect(store.sending()).toBe(false);
+    });
+
+    it('goes back to the stay when the accommodation is no longer offered (404)', async () => {
+      request.mockReturnValue(
+        throwError(() => httpError(404, { code: 'ACCOMMODATION_NOT_FOUND' })),
+      );
+      const store = await atReview();
+      store.send();
+      await settle();
+      expect(store.step()).toBe('stay');
+      expect(store.search().accommodation).toBe('');
+      expect(store.accommodations().map((item) => item.slug)).not.toContain('standard');
+      expect(store.stayMessage()).toBe("Cet hébergement n'est plus proposé.");
+    });
+
+    it('reopens the details on a refused field (400), with the field marked', async () => {
+      request.mockReturnValue(
+        throwError(() =>
+          httpError(400, { code: 'VALIDATION_FAILED', errors: { phone: 'INVALID_PHONE' } }),
+        ),
+      );
+      const store = await atReview();
+      store.send();
+      await settle();
+      expect(store.step()).toBe('details');
+      expect(store.fieldErrors()).toEqual({ phone: 'INVALID_PHONE' });
+      expect(store.detailsMessage()).toMatch(/^Téléphone : Numéro de téléphone invalide/);
+      // Les coordonnées saisies restent : il n'y a qu'à corriger.
+      expect(store.details().email).toBe(GUEST.email);
+    });
+
+    it('goes back to the stay on a refused date (400), the dates to choose again', async () => {
+      request.mockReturnValue(
+        throwError(() =>
+          httpError(400, { code: 'VALIDATION_FAILED', errors: { checkIn: 'PAST_DATE' } }),
+        ),
+      );
+      const store = await atReview();
+      store.send();
+      await settle();
+      expect(store.step()).toBe('stay');
+      expect(store.search().checkIn).toBe('');
+      expect(store.stayMessage()).toBe('Cette date est déjà passée.');
+    });
+
+    it.each([
+      [429, { code: 'TOO_MANY_REQUESTS' }, "Trop d'envois en peu de temps"],
+      [503, { code: 'INTERNAL_ERROR' }, 'momentanément indisponible'],
+      [0, {}, 'peut-être partie'],
+    ])('stays on the review after a %s answer, with its message', async (status, body, text) => {
+      request.mockReturnValue(
+        throwError(() =>
+          status ? httpError(status, body) : new HttpErrorResponse({ status: 0, error: null }),
+        ),
+      );
+      const store = await atReview();
+      store.send();
+      await settle();
+      expect(store.step()).toBe('review');
+      expect(store.reviewMessage()).toContain(text);
+      expect(store.sending()).toBe(false);
+    });
+
+    it('warns that the request may have gone after the time limit (simulated time)', async () => {
+      request.mockReturnValue(new Subject<ReservationResult>());
+      const store = await atReview();
+      store.send();
+      await settle(REQUEST_TIMEOUT_MS - 1);
+      expect(store.sending()).toBe(true);
+      await settle(1);
+      expect(store.sending()).toBe(false);
+      expect(store.reviewMessage()).toContain('peut-être partie');
+      expect(store.step()).toBe('review');
     });
   });
 });

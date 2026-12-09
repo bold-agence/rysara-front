@@ -1,0 +1,4 @@
+/* done-step : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host .body {
+  max-width: 560px;
+}

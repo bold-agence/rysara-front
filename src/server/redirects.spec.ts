@@ -20,7 +20,6 @@ describe('legacy redirects', () => {
     ['/en/nos-hebergements', '/en/accommodation/'],
     ['/en/seminaires/', '/en/meetings-events/'],
     ['/en/reservation/', '/en/booking/'],
-    ['/en/confirmation-reservation/', '/en/booking-confirmation/'],
   ])('sends the old English address %s to %s', (from, to) => {
     expect(legacyRedirectTarget(from)).toBe(to);
   });

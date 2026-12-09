@@ -1,1 +1,13 @@
 /* details-step : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+.rcheck {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: var(--grey);
+  font-size: 15px;
+  cursor: pointer;
+}
+.rcheck input {
+  margin-top: 5px;
+  accent-color: var(--black);
+}

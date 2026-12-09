@@ -56,6 +56,9 @@
   align-items: baseline;
   gap: 12px;
   padding-top: 6px;
+  /* Écart au template (qui déborde à 320 px) : le montant passe sous le libellé quand la ligne
+     n'y tient plus (sous 330 px environ) ; rendu identique au-delà. */
+  flex-wrap: wrap;
 }
 .res-sum__total b {
   font-family: var(--serif);

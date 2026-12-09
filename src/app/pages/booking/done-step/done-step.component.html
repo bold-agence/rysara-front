@@ -1,0 +1,31 @@
+<p class="label muted" i18n="@@booking.done.kicker">Demande enregistrée</p>
+<h2 class="res-step__title display" id="t5" tabindex="-1">{{ title() }}</h2>
+<p class="body" i18n="@@booking.done.text">
+  Notre équipe vérifie la disponibilité et vous confirme votre séjour par e-mail dans les plus brefs
+  délais. Pour toute question :
+  <a [href]="contact.phone.href" class="link">{{ contact.phone.display }}</a> ·
+  <a [href]="contact.email.href" class="link">{{ contact.email.display }}</a>
+</p>
+<dl class="recap">
+  @if (reference(); as reference) {
+    <div>
+      <dt i18n="@@booking.done.reference">Référence</dt>
+      <dd>{{ reference }}</dd>
+    </div>
+  }
+  <div>
+    <dt i18n="@@booking.summary.estimate">Estimation</dt>
+    <dd>{{ amount() }}</dd>
+  </div>
+</dl>
+<div class="res-actions">
+  <a [routerLink]="'home' | routePath" class="label link" i18n="@@booking.done.home"
+    >Retour à l'accueil</a
+  >
+  <a
+    [routerLink]="'accommodations' | routePath"
+    class="btn label"
+    i18n="@@booking.done.accommodations"
+    >Voir nos hébergements</a
+  >
+</div>

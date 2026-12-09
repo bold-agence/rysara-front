@@ -20,7 +20,6 @@ export const ROUTE_PATHS = {
   events: { fr: 'seminaires', en: 'meetings-events' },
   contact: { fr: 'contact', en: 'contact' },
   booking: { fr: 'reservation', en: 'booking' },
-  bookingConfirmation: { fr: 'confirmation-reservation', en: 'booking-confirmation' },
   legalNotice: { fr: 'mentions-legales', en: 'legal-notice' },
   terms: { fr: 'conditions-generales', en: 'terms-and-conditions' },
   privacyPolicy: { fr: 'politique-de-confidentialite', en: 'privacy-policy' },

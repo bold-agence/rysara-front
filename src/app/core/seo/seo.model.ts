@@ -18,7 +18,7 @@ export interface PageSeo {
    * `null` pour une page d'erreur (404, 503) : ni canonique ni hreflang.
    */
   readonly page: { readonly key: RouteKey; readonly params?: RouteParams } | null;
-  /** Page à ne pas indexer (pages légales, confirmation, erreurs). */
+  /** Page à ne pas indexer (pages légales, erreurs). */
   readonly noindex?: boolean;
   /** Image de partage (Open Graph), chemin `/assets/…` ; par défaut la façade de l'hôtel. */
   readonly image?: string;

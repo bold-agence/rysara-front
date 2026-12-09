@@ -21,6 +21,8 @@ import { BookingSummaryComponent } from './booking-summary/booking-summary.compo
 import { BookingData } from './booking.resolver';
 import { BookingStore } from './booking.store';
 import { DetailsStepComponent } from './details-step/details-step.component';
+import { DoneStepComponent } from './done-step/done-step.component';
+import { ReviewStepComponent } from './review-step/review-step.component';
 import { StayStepComponent } from './stay-step/stay-step.component';
 
 /**
@@ -37,6 +39,8 @@ import { StayStepComponent } from './stay-step/stay-step.component';
     BookingStepsComponent,
     StayStepComponent,
     DetailsStepComponent,
+    ReviewStepComponent,
+    DoneStepComponent,
     BookingSummaryComponent,
     BookingMobileBarComponent,
   ],
@@ -80,7 +84,10 @@ export class BookingComponent {
     this.stayStep()?.continue();
   }
 
-  /** Changement d'étape : la page remonte au début du parcours, le focus va au titre de l'étape. */
+  /**
+   * Changement d'étape : la page remonte au début du parcours, le focus va au titre de l'étape (ou au
+   * premier champ à corriger, quand l'API a refusé une coordonnée).
+   */
   private followSteps(): void {
     let previous: BookingStep | null = null;
     effect(() => {
@@ -94,11 +101,25 @@ export class BookingComponent {
 
   private showStep(): void {
     const app = this.app().nativeElement;
+    const step = app.querySelector<HTMLElement>('.res-step.on');
+    // Merci sur téléphone (rysara.js : go(5)) : le récapitulatif est au-dessus, on amène « Merci ».
+    const summary = app.querySelector<HTMLElement>('.res-sum');
+    const stacked =
+      this.store.step() === 'done' &&
+      !!step &&
+      !!summary &&
+      summary.getBoundingClientRect().bottom <= step.getBoundingClientRect().top;
+    const target = stacked && step ? step : app;
     const top =
-      app.getBoundingClientRect().top + window.scrollY - (this.scroll.headerHeight() + 10);
-    if (window.scrollY > top) {
+      target.getBoundingClientRect().top +
+      window.scrollY -
+      (this.scroll.headerHeight() + (stacked ? 24 : 10));
+    if (window.scrollY > top || (stacked && Math.abs(window.scrollY - top) > 40)) {
       this.scroll.scrollToY(top, 1);
     }
-    app.querySelector<HTMLElement>('.res-step.on .res-step__title')?.focus({ preventScroll: true });
+    const focus =
+      step?.querySelector<HTMLElement>('.rf.invalid :is(input, select, textarea)') ??
+      step?.querySelector<HTMLElement>('.res-step__title');
+    focus?.focus({ preventScroll: true });
   }
 }

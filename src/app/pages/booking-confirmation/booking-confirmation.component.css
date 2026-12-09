@@ -1,4 +1,0 @@
-/* Page routée : son élément hôte n'ajoute aucune boîte (les sections suivent directement <main>). */
-:host {
-  display: contents;
-}

@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { LANGS, RouteKey, absolutePath } from '../app/core/i18n/route-paths';
+import { RouteKey, absolutePath } from '../app/core/i18n/route-paths';
 import { SEO_FILES_CACHE_CONTROL } from './cache-headers';
 import type { ServerEnvironment } from './environment';
 
@@ -14,19 +14,17 @@ export const SITEMAP_PAGES: readonly RouteKey[] = [
   'booking',
 ];
 
-/** Pages que les robots ne visitent pas : la confirmation d'une demande. */
-const ROBOTS_DISALLOWED: readonly RouteKey[] = ['bookingConfirmation'];
-
 /** Durée pendant laquelle la liste des hébergements est resservie sans appeler l'API. */
 const SLUGS_TTL_MS = 60_000;
 const API_TIMEOUT_MS = 5_000;
 const SLUG = /^[a-z0-9-]+$/;
 
+/**
+ * Tout le site est ouvert aux robots (`Disallow:` vide) : la confirmation d'une demande est une étape
+ * de la page Réservation, sans adresse à elle ; les pages légales sont en noindex.
+ */
 export function buildRobots(siteUrl: string): string {
-  const disallowed = ROBOTS_DISALLOWED.flatMap((key) =>
-    LANGS.map((lang) => `Disallow: ${absolutePath(key, lang)}`),
-  );
-  return ['User-agent: *', ...disallowed, '', `Sitemap: ${siteUrl}/sitemap.xml`, ''].join('\n');
+  return ['User-agent: *', 'Disallow:', '', `Sitemap: ${siteUrl}/sitemap.xml`, ''].join('\n');
 }
 
 /** Sitemap avec les liens entre langues (fr, en, x-default vers le français). */
