@@ -3,6 +3,7 @@ import {
   DestroyRef,
   ElementRef,
   PLATFORM_ID,
+  afterNextRender,
   effect,
   inject,
   signal,
@@ -46,7 +47,10 @@ export class HeaderComponent {
 
   constructor() {
     const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-    inject(ScrollEventsService).listen(() => this.update(), inject(DestroyRef));
+    const scrollEvents = inject(ScrollEventsService);
+    const destroyRef = inject(DestroyRef);
+    // Après le premier rendu : le logo existe (page Réservation, noire dès le chargement).
+    afterNextRender(() => scrollEvents.listen(() => this.update(), destroyRef));
     // Ouverture du menu ou du panneau : le logo rejoue son ouverture.
     effect(() => {
       if (this.overlay.anyOpen() && isBrowser) {

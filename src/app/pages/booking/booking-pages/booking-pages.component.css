@@ -1,0 +1,42 @@
+/* booking-pages : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+:host([hidden]) {
+  display: none;
+}
+.pg {
+  min-width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  font-size: 16px;
+  color: var(--grey);
+  transition:
+    border-color 0.3s,
+    color 0.3s;
+}
+.pg svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.pg:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+.pg.is-cur {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.pg:disabled {
+  opacity: 0.3;
+  cursor: default;
+  border-color: transparent;
+}

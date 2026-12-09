@@ -105,13 +105,15 @@ export function teaser(accommodation: Accommodation, lang: Lang): string {
   return ACCOMMODATION_TEASERS[accommodation.slug]?.[lang] ?? accommodation.intro[lang];
 }
 
-function adults(count: number): string {
+/** « 1 adulte », « 2 adultes ». */
+export function adults(count: number): string {
   return count === 1
     ? $localize`:@@accommodation.guests.adult:${count}:count: adulte`
     : $localize`:@@accommodation.guests.adults:${count}:count: adultes`;
 }
 
-function children(count: number): string {
+/** « 1 enfant », « 2 enfants ». */
+export function children(count: number): string {
   return count === 1
     ? $localize`:@@accommodation.guests.child:${count}:count: enfant`
     : $localize`:@@accommodation.guests.children:${count}:count: enfants`;

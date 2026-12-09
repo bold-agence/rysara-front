@@ -1,0 +1,33 @@
+<section ry-simple-hero [kicker]="hero.kicker" [heading]="hero.heading">
+  <ol
+    ry-booking-steps
+    id="steps"
+    aria-label="Étapes de la réservation"
+    i18n-aria-label="@@booking.steps.label"
+  ></ol>
+</section>
+
+<div
+  #app
+  class="res"
+  id="resApp"
+  [class.is-s1]="store.step() === 'stay'"
+  [class.cal-open]="calendarOpen()"
+>
+  <div class="res__main">
+    @switch (store.step()) {
+      @case ('details') {
+        <section ry-details-step></section>
+      }
+      @default {
+        <section ry-stay-step></section>
+      }
+    }
+  </div>
+  <aside
+    ry-booking-summary
+    aria-label="Récapitulatif"
+    i18n-aria-label="@@booking.summary.label"
+  ></aside>
+  <div ry-booking-mobile-bar (continued)="continueStay()"></div>
+</div>

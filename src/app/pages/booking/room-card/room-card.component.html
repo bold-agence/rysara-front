@@ -1,0 +1,24 @@
+<span class="rroom__img">
+  @if (card().image; as image) {
+    <img [src]="image" alt="" [attr.loading]="eager() ? null : 'lazy'" decoding="async" />
+  }
+</span>
+<span class="rroom__body">
+  <span class="rroom__cat label">{{ card().category }}</span>
+  <span class="rroom__name">{{ card().name }}</span>
+  <span class="rroom__info">{{ card().info[0] }}</span>
+  <span class="rroom__info">{{ card().info[1] }}</span>
+  @if (card().left; as left) {
+    <span class="rroom__left">{{ left }}</span>
+  }
+</span>
+<span class="rroom__price">
+  <b>{{ card().price.amount }}</b>
+  <small
+    >{{ card().price.detail }}
+    @if (card().minimum; as minimum) {
+      <span class="rroom__min">{{ minimum }}</span>
+    }
+  </small>
+  <span class="rroom__tick" aria-hidden="true"></span>
+</span>

@@ -235,6 +235,75 @@ export const COMPONENTS = [
       /^.(crumbs|room-(intro|lead|card|gallery)(__[w-]+)?|facts|specs|rates--dark|rg(__[w-]+|--[w-]+)?|equip(__[w-]+)?|others)(?![w-])/,
     keyframes: [],
   },
+  // --- Réservation, étape Séjour (première PR de la réservation) ---
+  {
+    name: 'booking-steps',
+    file: 'src/app/pages/booking/booking-steps/booking-steps.component.css',
+    host: 'steps',
+    match: /^\.steps(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    // Page : grille `.res` et ses états (`is-s1`, `cal-open`) qui règlent le récapitulatif et la
+    // barre mobile, hôtes posés dans le gabarit de la page.
+    name: 'booking',
+    file: 'src/app/pages/booking/booking.component.css',
+    host: null,
+    match: /^\.res(__main)?(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'stay-step',
+    file: 'src/app/pages/booking/stay-step/stay-step.component.css',
+    host: null,
+    match:
+      /^\.(res-(head|reset|bar|sort|rooms)|res-tabs(__[\w-]+)?|res-count(__[\w-]+)?|rfilter|rfields--5)(?![\w-])/,
+    keyframes: ['rowIn', 'roomAlert'],
+  },
+  {
+    name: 'room-card',
+    file: 'src/app/pages/booking/room-card/room-card.component.css',
+    host: 'rroom',
+    match: /^\.rroom(__[\w-]+)?(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'booking-pages',
+    file: 'src/app/pages/booking/booking-pages/booking-pages.component.css',
+    host: 'res-pages',
+    match: /^\.(res-pages|pg)(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    // L'animation rowIn est aussi définie dans ce composant (les noms d'animation sont propres à
+    // chaque composant).
+    name: 'booking-empty',
+    file: 'src/app/pages/booking/booking-empty/booking-empty.component.css',
+    host: 'res-empty',
+    match: /^\.res-empty(__[\w-]+)?(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'booking-extras',
+    file: 'src/app/pages/booking/booking-extras/booking-extras.component.css',
+    host: 'res-svc',
+    match: /^\.(res-svc(__[\w-]+)?|svc(-list|__[\w-]+)?)(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'booking-summary',
+    file: 'src/app/pages/booking/booking-summary/booking-summary.component.css',
+    host: 'res-sum',
+    match: /^\.res-sum(__[\w-]+)?(?![\w-])/,
+    keyframes: ['sumFade'],
+  },
+  {
+    name: 'booking-mobile-bar',
+    file: 'src/app/pages/booking/booking-mobile-bar/booking-mobile-bar.component.css',
+    host: 'res-mbar',
+    match: /^\.res-mbar(__[\w-]+)?(?![\w-])/,
+    keyframes: [],
+  },
 ];
 
 /** CSS mort : classes absentes de toutes les pages et de tous les scripts (ou remplacées). */
@@ -277,10 +346,12 @@ const GLOBAL = [
   /^(section|article)\[id\]$/,
   // Grille des forfaits : Nos hébergements et fiches des studios (PR 5).
   /^\.rates(-wrap)?(?![\w-])/,
+  // Réservation : classes communes aux étapes (Séjour, Coordonnées, Confirmation).
+  /^\.(res-step(__title)?|res-hint|res-error|rfields)(?![\w-])/,
 ];
 
 /** Animations globales (utilisées par plusieurs composants). */
-const GLOBAL_KEYFRAMES = ['logoOpen'];
+const GLOBAL_KEYFRAMES = ['logoOpen', 'resIn'];
 
 // ---------------------------------------------------------------------------------------------
 // Lecture du CSS

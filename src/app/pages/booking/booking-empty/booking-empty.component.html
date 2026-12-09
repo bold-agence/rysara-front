@@ -1,0 +1,8 @@
+<p class="res-empty__t">{{ texts().title }}</p>
+<p>{{ texts().text }}</p>
+<div class="res-empty__act">
+  @if (fixLabel(); as label) {
+    <button type="button" class="btn label" (click)="fix.emit(reason())">{{ label }}</button>
+  }
+  <a [href]="phone.href" class="label link">{{ callText }}</a>
+</div>

@@ -1,0 +1,161 @@
+/* stay-step : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+.res-tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.res-tabs button {
+  padding: 0 0 12px;
+  color: var(--grey);
+  position: relative;
+}
+.res-tabs button[aria-selected='true'] {
+  color: var(--ink);
+}
+.res-tabs button[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 0;
+  border-top: 1px solid var(--ink);
+}
+.res-rooms {
+  display: grid;
+  gap: 12px;
+}
+.res-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.res-reset {
+  font-size: 11.5px;
+  color: var(--grey);
+}
+.rfilter {
+  position: relative;
+}
+.rfields--5 {
+  grid-template-columns: 1.2fr 1.2fr 1fr 1fr 1fr;
+}
+.res-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px 28px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.res-bar .res-tabs {
+  border-bottom: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.res-bar .res-tabs::-webkit-scrollbar {
+  display: none;
+}
+.res-tabs button {
+  white-space: nowrap;
+  transition: color 0.3s;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.res-tabs button:hover {
+  color: var(--ink);
+}
+.res-tabs__n {
+  color: #8a8a8a;
+  font-weight: 400;
+  margin-left: 2px;
+}
+.res-sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+}
+.res-sort .label {
+  font-size: 11.5px;
+  color: var(--grey);
+}
+.res-sort select {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16.5px;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 2px 0;
+}
+.res-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 20px;
+  flex-wrap: wrap;
+  margin-top: -6px;
+}
+.res-count__main {
+  font-size: 16.5px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.res-count__sub,
+.res-count__range {
+  color: var(--grey);
+  font-size: 15px;
+}
+.res-rooms .rroom {
+  animation: rowIn 0.55s var(--slow) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.res-rooms.is-alert {
+  animation: roomAlert 1.3s;
+}
+@media (max-width: 640px) {
+  .rfields--5 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rfields--5 .rf--date {
+    grid-column: auto;
+  }
+}
+.res-head,
+.rfilter,
+.res-bar {
+  min-width: 0;
+  max-width: 100%;
+}
+.res-bar .res-tabs {
+  min-width: 0;
+  overscroll-behavior-x: contain;
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes roomAlert {
+  0%,
+  100% {
+    outline: 1px solid transparent;
+    outline-offset: 6px;
+  }
+  15%,
+  70% {
+    outline: 1px solid #a3392f;
+    outline-offset: 6px;
+  }
+}

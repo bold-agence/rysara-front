@@ -7,6 +7,8 @@ import { PageTransitionService } from './core/navigation/page-transition.service
 
 describe('AppComponent', () => {
   beforeEach(async () => {
+    // Calendrier du panneau « Réserver » : jsdom n'a pas matchMedia.
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
@@ -21,6 +23,7 @@ describe('AppComponent', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     document.body.className = '';
   });
 

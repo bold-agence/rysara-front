@@ -1,0 +1,65 @@
+<div class="res-sum__media">
+  @for (item of chosen(); track item.slug) {
+    <a class="res-sum__link" [routerLink]="'accommodationDetail' | routePath: { slug: item.slug }">
+      @if (item.image; as image) {
+        <img [src]="image" [alt]="item.name" decoding="async" />
+      }
+      <span class="res-sum__tag label"
+        ><ng-container i18n="@@booking.summary.see">Voir l'hébergement</ng-container>
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5" /></svg></span
+    ></a>
+  } @empty {
+    <span class="label" i18n="@@booking.summary.none">Aucun hébergement choisi</span>
+  }
+</div>
+<div class="res-sum__body">
+  @for (item of chosen(); track item.slug) {
+    <p class="label muted">{{ item.category }}</p>
+    <p class="res-sum__name">
+      <a
+        class="res-sum__name-link"
+        [routerLink]="'accommodationDetail' | routePath: { slug: item.slug }"
+        >{{ item.name }}</a
+      >
+    </p>
+  } @empty {
+    <p class="label muted" i18n="@@booking.summary.yourStay">Votre séjour</p>
+    <p class="res-sum__name" i18n="@@booking.summary.choose">Choisissez un hébergement</p>
+  }
+  <dl class="res-sum__list">
+    <div>
+      <dt i18n="@@booking.summary.checkIn">Arrivée</dt>
+      <dd>{{ rows().checkIn }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@booking.summary.checkOut">Départ</dt>
+      <dd>{{ rows().checkOut }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@booking.summary.length">Durée</dt>
+      <dd>{{ rows().nights }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@booking.summary.guests">Invités</dt>
+      <dd>{{ rows().guests }}</dd>
+    </div>
+  </dl>
+  @if (extras().length) {
+    <dl class="res-sum__list res-sum__svc">
+      @for (extra of extras(); track extra.code) {
+        <div>
+          <dt>{{ extra.name }}</dt>
+          <dd>{{ extra.amount }}</dd>
+        </div>
+      }
+    </dl>
+  }
+  <div class="res-sum__total">
+    <span class="label" i18n="@@booking.summary.estimate">Estimation</span
+    ><b [attr.aria-busy]="pending() || null">{{ total() }}</b>
+  </div>
+  <p class="res-sum__note" i18n="@@booking.summary.note">
+    Prix estimatif, variable selon les saisons. Aucun paiement en ligne : vous réglez sur place, à
+    votre arrivée. L'équipe vous confirme la disponibilité.
+  </p>
+</div>

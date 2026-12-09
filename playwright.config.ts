@@ -7,6 +7,7 @@
  * - Chaque capture existe en 3 tailles d'écran. `npm run visual:reference` photographie le template
  *   (références, non versionnées) ; `npm run visual` photographie le site et le compare.
  * - Navigateur : le Chrome installé sur la machine (aucun téléchargement), ou PLAYWRIGHT_CHANNEL.
+ * - Parcours de réservation (projet `booking`) : `npx playwright test --project=booking`.
  * - Données : l'API locale avec les données du seed (API_URL du .env, ou du terminal qui l'emporte),
  *   lancée avec SITE_URL=http://localhost:4000 (le panneau la lit depuis le navigateur).
  */
@@ -71,6 +72,12 @@ export default defineConfig({
         baseURL: BASE_URLS[process.env['FLEX_SOURCE'] === 'template' ? 'template' : 'site'],
         viewport: VIEWPORTS.desktop,
       },
+    },
+    // Parcours de réservation (e2e/booking) : le site seulement, comportements et montants de l'API.
+    {
+      name: 'booking',
+      testMatch: 'booking/**/*.spec.ts',
+      use: { baseURL: BASE_URLS.site, viewport: VIEWPORTS.desktop },
     },
   ],
   webServer: [

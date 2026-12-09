@@ -11,6 +11,8 @@
  *   (fenêtre de 1280 px → 640 px), largeurs couvertes par le balayage ; vérifié aussi avec une
  *   densité de pixels de 2.
  * - Téléphone en paysage, menu et panneau « Réserver » ouverts : même vérification.
+ * - Page Réservation : sans dates, avec dates et un hébergement choisi (services, récapitulatif,
+ *   barre du bas), et calendrier ouvert pendant tout le balayage.
  *
  * Lancement : `npm run flex` (construction SSR puis site sur le port 4000, API locale API_URL).
  * `FLEX_SOURCE=template npx playwright test --project=flex` passe les mêmes pages françaises sur le
@@ -31,6 +33,9 @@ const SLUGS = [
   'studio-romy',
 ];
 
+/** Séjour d'exemple de la page Réservation (dates fixes, à avancer quand elles seront passées). */
+const BOOKING_STAY = '?in=2027-03-10&out=2027-03-13&room=studio-ella';
+
 /** Pages présentes dans le template et le site (chemins français identiques). */
 const SHARED_PAGES = [
   '/',
@@ -43,6 +48,8 @@ const SHARED_PAGES = [
   '/conditions-generales/',
   '/politique-de-confidentialite/',
   '/confirmation-reservation/',
+  '/reservation/',
+  `/reservation/${BOOKING_STAY}`,
 ];
 
 /** Pages du site seulement : anglais (textes plus longs ou plus courts) et page 404. */
@@ -54,6 +61,7 @@ const SITE_PAGES = [
   '/en/accommodation/studio-imran/',
   '/en/restaurant/',
   '/en/meetings-events/',
+  `/en/booking/${BOOKING_STAY}`,
   '/accommodation/hebergement-inconnu/',
 ];
 
@@ -160,12 +168,33 @@ test.describe(`Flexibilité (${SOURCE})`, () => {
     });
   }
 
+  test('calendrier de la page Réservation ouvert, de 320 à 2560 px', async ({ page }) => {
+    await open(page, `/reservation/${BOOKING_STAY}`);
+    await page.waitForFunction(() => document.body.classList.contains('ready'));
+    await page.click('#rsInBtn');
+    await expect(page.locator('#rsCal')).toBeVisible();
+    const problems: string[] = [];
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      await settle(page);
+      for (const element of await overflowingElements(page)) {
+        problems.push(`${width} px : ${element}`);
+      }
+    }
+    expect(problems, problems.join('\n')).toEqual([]);
+  });
+
   test('paysage (téléphones, tablette), menu et panneau « Réserver » ouverts', async ({ page }) => {
     test.skip(SOURCE === 'template', 'Comparaison du balayage seulement');
     const problems: string[] = [];
     for (const size of LANDSCAPES) {
       await page.setViewportSize(size);
-      for (const path of ['/', '/nos-hebergements/', '/accommodation/studio-imran/']) {
+      for (const path of [
+        '/',
+        '/nos-hebergements/',
+        '/accommodation/studio-imran/',
+        `/reservation/${BOOKING_STAY}`,
+      ]) {
         await open(page, path);
         for (const element of await overflowingElements(page)) {
           problems.push(`${size.width}×${size.height} ${path} : ${element}`);
@@ -185,6 +214,13 @@ test.describe(`Flexibilité (${SOURCE})`, () => {
       for (const element of await overflowingElements(page)) {
         problems.push(`${size.width}×${size.height} panneau : ${element}`);
       }
+      // Calendrier du panneau.
+      await page.click('#bkInBtn');
+      await expect(page.locator('#bkCal')).toBeVisible();
+      await settle(page);
+      for (const element of await overflowingElements(page)) {
+        problems.push(`${size.width}×${size.height} calendrier du panneau : ${element}`);
+      }
     }
     expect(problems, problems.join('\n')).toEqual([]);
   });
@@ -193,12 +229,17 @@ test.describe(`Flexibilité (${SOURCE})`, () => {
 test.describe('Zoom 200 %', () => {
   test.use({ viewport: { width: 640, height: 450 }, deviceScaleFactor: 2 });
 
-  test('fenêtre de 1280 px zoomée à 200 % : accueil, Nos hébergements, une fiche', async ({
+  test('fenêtre de 1280 px zoomée à 200 % : accueil, Nos hébergements, une fiche, Réservation', async ({
     page,
   }) => {
     test.skip(SOURCE === 'template', 'Comparaison du balayage seulement');
     const problems: string[] = [];
-    for (const path of ['/', '/nos-hebergements/', '/accommodation/chambre-deluxe/']) {
+    for (const path of [
+      '/',
+      '/nos-hebergements/',
+      '/accommodation/chambre-deluxe/',
+      `/reservation/${BOOKING_STAY}`,
+    ]) {
       await open(page, path);
       for (const element of await overflowingElements(page)) {
         problems.push(`${path} : ${element}`);

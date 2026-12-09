@@ -127,9 +127,41 @@ describe('API requests during server rendering', () => {
     const availabilityRequest = http.expectOne((request) => request.url === `${base}/availability`);
     expect(availabilityRequest.request.params.get('checkIn')).toBe('2030-03-01');
     expect(availabilityRequest.request.params.get('checkOut')).toBe('2030-03-04');
+    expect(availabilityRequest.request.params.has('roomCount')).toBe(false);
     expect(availabilityRequest.request.context.get(API_REQUEST)).toEqual({ serverCache: false });
     availabilityRequest.flush([]);
     await availability;
+
+    const forTwoRooms = firstValueFrom(
+      TestBed.inject(AvailabilityService).checkStay({
+        checkIn: '2030-03-01',
+        checkOut: '2030-03-04',
+        roomCount: 2,
+      }),
+    );
+    await settle();
+    const twoRoomsRequest = http.expectOne((request) => request.url === `${base}/availability`);
+    expect(twoRoomsRequest.request.params.get('roomCount')).toBe('2');
+    twoRoomsRequest.flush([]);
+    await forTwoRooms;
+
+    const stay = {
+      accommodation: 'chambre-test',
+      checkIn: '2030-03-01',
+      checkOut: '2030-03-04',
+      roomCount: 1,
+      adults: 2,
+      children: 0,
+      extras: ['trf-in'],
+    };
+    const quoted = firstValueFrom(TestBed.inject(ReservationService).quote(stay));
+    await settle();
+    const quoteRequest = http.expectOne(`${base}/reservations/quote`);
+    expect(quoteRequest.request.method).toBe('POST');
+    expect(quoteRequest.request.body).toEqual(stay);
+    expect(quoteRequest.request.context.get(API_REQUEST)).toEqual({ serverCache: false });
+    quoteRequest.flush({ amount: 432_500 });
+    expect(await quoted).toMatchObject({ amount: 432_500 });
 
     const reservation = {
       accommodation: 'studio-test',

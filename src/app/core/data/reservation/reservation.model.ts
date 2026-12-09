@@ -1,3 +1,4 @@
+import { StayAmounts } from '../availability/availability.model';
 import { BillingMode } from '../extra/extra.model';
 import { Language, LocalizedText } from '../localized-text.model';
 
@@ -5,10 +6,10 @@ import { Language, LocalizedText } from '../localized-text.model';
 export type ReservationStatus = 'PENDING' | 'CONFIRMED' | 'DECLINED' | 'CANCELLED';
 
 /**
- * Demande de réservation envoyée par le site (POST /api/reservations). Pas de montant : il est
- * toujours calculé par l'API.
+ * Le séjour demandé : tout le corps du devis (POST /api/reservations/quote), et la première partie
+ * de la demande. Tout autre champ envoyé au devis est refusé (400 UNKNOWN_FIELD).
  */
-export interface ReservationRequest {
+export interface ReservationStay {
   /** Slug de l'hébergement en ligne. */
   readonly accommodation: string;
   readonly checkIn: string;
@@ -18,8 +19,15 @@ export interface ReservationRequest {
   readonly adults: number;
   /** 0 par défaut. */
   readonly children?: number;
-  /** Codes des services cochés. */
+  /** Codes des services cochés, chacun une fois. */
   readonly extras?: readonly string[];
+}
+
+/**
+ * Demande de réservation envoyée par le site (POST /api/reservations). Pas de montant : il est
+ * toujours calculé par l'API.
+ */
+export interface ReservationRequest extends ReservationStay {
   readonly firstName: string;
   readonly lastName: string;
   readonly email: string;
@@ -33,31 +41,37 @@ export interface ReservationRequest {
   readonly website?: string;
 }
 
-/** Ligne de service d'une demande, au prix du jour. */
-export interface ReservationExtra {
+/** Une ligne de service d'un devis ou d'une demande, au prix du jour. */
+export interface StayExtraLine {
   readonly code: string;
   readonly name: LocalizedText;
   readonly billing: BillingMode;
+  /** null = sur demande. */
   readonly unitPrice: number | null;
+  /** null = jours inconnus (service à la journée demandé sur le site). */
   readonly quantity: number | null;
+  /** null = sans montant (sur demande, ou jours inconnus). */
   readonly amount: number | null;
 }
 
-/** Réponse à une demande de réservation (201). */
-export interface ReservationResult {
-  /** Référence `RY-0001` ; null seulement quand le champ piège est rempli. */
-  readonly reference: string | null;
-  readonly status: ReservationStatus;
+/**
+ * Le séjour chiffré par l'API (réponse du devis, cœur de la réponse d'une demande). Le site affiche
+ * ces montants tels quels, sans rien recalculer.
+ */
+export interface StayQuote extends StayAmounts {
   readonly accommodation: string;
   readonly checkIn: string;
   readonly checkOut: string;
   readonly nights: number;
   readonly roomCount: number;
-  /** Montant estimé en FCFA ; null = sur devis. */
+  /** Hébergement + services chiffrés, en FCFA ; null = sur devis. */
   readonly amount: number | null;
-  readonly onQuote: boolean;
-  readonly minimumNights: number;
-  /** Studio de moins de 7 nuits : facturé une semaine. */
-  readonly belowMinimumNights: boolean;
-  readonly extras: readonly ReservationExtra[];
+  readonly extras: readonly StayExtraLine[];
+}
+
+/** Réponse à une demande de réservation (201) : le devis, plus la référence et le statut. */
+export interface ReservationResult extends StayQuote {
+  /** Référence `RY-0001` ; null seulement quand le champ piège est rempli. */
+  readonly reference: string | null;
+  readonly status: ReservationStatus;
 }
