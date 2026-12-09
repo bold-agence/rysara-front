@@ -33,7 +33,7 @@ export const BODY_STATES = ['menu-open', 'book-open', 'logo-top', 'page-resa', '
 
 /**
  * Composants qui ont reçu leur CSS : mise en page (PR 2), composants partagés et pages de
- * présentation (PR 4), hébergements (PR 5).
+ * présentation (PR 4), hébergements (PR 5), réservation et contact.
  * `host` : classe de l'élément hôte (remplacée par :host, ses variantes `--x` par :host(.x--y)) ;
  * `hostIds` : identifiants posés sur l'hôte par la page (`#reserver` → :host(#reserver)) ;
  * `match` : premier élément du sélecteur (après les classes de <body>) ; `keyframes` : animations
@@ -317,6 +317,28 @@ export const COMPONENTS = [
     file: 'src/app/pages/booking/done-step/done-step.component.css',
     host: 'res-done',
     match: /^\.res-done(?![\w-])/,
+    keyframes: [],
+  },
+  // --- Contact ---
+  {
+    name: 'contact',
+    file: 'src/app/pages/contact/contact.component.css',
+    host: null,
+    match: /^\.(contact(__[\w-]+)?|cinfo|hours)(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'contact-form',
+    file: 'src/app/pages/contact/contact-form/contact-form.component.css',
+    host: 'cform',
+    match: /^\.cform(__[\w-]+)?(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'contact-faq',
+    file: 'src/app/pages/contact/contact-faq/contact-faq.component.css',
+    host: 'faq',
+    match: /^\.faq(__[\w-]+)?(?![\w-])/,
     keyframes: [],
   },
 ];

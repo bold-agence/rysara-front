@@ -1,0 +1,19 @@
+<div class="faq__head reveal" ryReveal>
+  <div>
+    <span class="label muted" i18n="@@contact.faq.kicker">Questions fréquentes</span>
+    <h2 class="display h2" style="margin-top: 12px" i18n="@@contact.faq.title">FAQ</h2>
+  </div>
+  <p class="body">{{ intro }}</p>
+</div>
+<div class="faq__list">
+  @for (item of items(); track $index) {
+    <details class="faq__item" name="faq">
+      <summary>
+        <span>{{ item.question }}</span><i aria-hidden="true"></i>
+      </summary>
+      <div class="faq__a">
+        <p>{{ item.answer }}</p>
+      </div>
+    </details>
+  }
+</div>

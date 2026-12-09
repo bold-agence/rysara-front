@@ -57,6 +57,7 @@ import { apiErrorMessage, fieldErrorMessage } from '../../core/http/api-error-me
 import { CURRENT_LANG } from '../../core/i18n/current-lang';
 import { BrowserStorageService } from '../../core/platform/browser-storage.service';
 import { STORAGE_KEYS } from '../../core/platform/storage-keys';
+import { optionalText } from '../../core/forms/field-patterns';
 import {
   DetailsProblem,
   EMPTY_DETAILS,
@@ -65,7 +66,6 @@ import {
   detailsProblems,
   firstField,
   isGuestField,
-  optionalText,
 } from './booking-details';
 import { BOOKING_SORTS, BookingSort, PRICE_SORTS, buildRoomList, pageOf } from './booking-list';
 import { money, onQuoteText, startingPriceText, withServicesText } from './booking-texts';

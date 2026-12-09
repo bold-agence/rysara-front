@@ -1,0 +1,78 @@
+/* contact-faq : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+.faq__head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 5vw, 80px);
+  align-items: end;
+  margin-bottom: 40px;
+}
+.faq__head .body {
+  justify-self: end;
+}
+.faq__list {
+  border-top: 1px solid var(--ink);
+}
+.faq__item {
+  border-bottom: 1px solid var(--line);
+}
+.faq__item summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 0;
+  cursor: pointer;
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-size: clamp(18px, 1.7vw, 22px);
+  transition: opacity 0.3s;
+}
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+.faq__item summary:hover {
+  opacity: 0.65;
+}
+.faq__item summary i {
+  flex: 0 0 14px;
+  height: 14px;
+  position: relative;
+}
+.faq__item summary i::before,
+.faq__item summary i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0;
+  border-top: 1px solid var(--ink);
+  transition: transform 0.5s var(--ease);
+}
+.faq__item summary i::after {
+  transform: rotate(90deg);
+}
+.faq__item[open] summary i::after {
+  transform: rotate(0);
+}
+.faq__a {
+  overflow: hidden;
+}
+.faq__a p {
+  color: var(--grey);
+  max-width: 70ch;
+  padding: 0 0 24px;
+}
+.faq__item[open] .faq__a p {
+  animation: resIn 0.5s var(--slow);
+}
+@media (max-width: 900px) {
+  .faq__head {
+    grid-template-columns: 1fr;
+  }
+  .faq__head .body {
+    justify-self: start;
+  }
+}

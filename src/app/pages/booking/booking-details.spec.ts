@@ -5,7 +5,6 @@ import {
   detailsProblems,
   firstField,
   isGuestField,
-  optionalText,
 } from './booking-details';
 
 const VALID: GuestDetails = {
@@ -41,11 +40,6 @@ describe('booking details', () => {
   it('gives the first field in page order', () => {
     expect(firstField({ phone: 'X', firstName: 'Y' })).toBe('firstName');
     expect(firstField({})).toBeNull();
-  });
-
-  it('sends empty optional texts as null, others trimmed', () => {
-    expect(optionalText('  ')).toBeNull();
-    expect(optionalText(' Sénégal ')).toBe('Sénégal');
   });
 
   it('tells the guest fields from the stay fields', () => {

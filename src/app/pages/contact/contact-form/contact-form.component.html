@@ -1,0 +1,114 @@
+<!-- Champ piège invisible : un visiteur ne le remplit jamais, un robot souvent. -->
+<input
+  type="text"
+  name="site"
+  id="cHp"
+  class="hp"
+  tabindex="-1"
+  autocomplete="off"
+  aria-hidden="true"
+  [value]="website()"
+  (input)="website.set(valueOf($event))"
+/>
+<h2 class="display cform__title" i18n="@@contact.form.title">Écrivez-nous</h2>
+<div class="rfields rfields--2" [inert]="done()">
+  <div class="rf rf--full" [class.invalid]="invalid('fullName')">
+    <label [for]="ids.fullName">{{ labels.fullName }} *</label>
+    <input
+      type="text"
+      [id]="ids.fullName"
+      name="name"
+      autocomplete="name"
+      required
+      [attr.maxlength]="maxLength.fullName"
+      [attr.aria-invalid]="invalid('fullName') ? 'true' : null"
+      [attr.aria-describedby]="invalid('fullName') ? 'cErr' : null"
+      [value]="draft().fullName"
+      (input)="setField('fullName', valueOf($event))"
+    />
+  </div>
+  <div class="rf" [class.invalid]="invalid('email')">
+    <label [for]="ids.email">{{ labels.email }} *</label>
+    <input
+      type="email"
+      [id]="ids.email"
+      name="email"
+      autocomplete="email"
+      required
+      [attr.maxlength]="maxLength.email"
+      [attr.aria-invalid]="invalid('email') ? 'true' : null"
+      [attr.aria-describedby]="invalid('email') ? 'cErr' : null"
+      [value]="draft().email"
+      (input)="setField('email', valueOf($event))"
+    />
+  </div>
+  <div class="rf" [class.invalid]="invalid('phone')">
+    <label [for]="ids.phone">{{ labels.phone }}</label>
+    <input
+      type="tel"
+      [id]="ids.phone"
+      name="tel"
+      autocomplete="tel"
+      placeholder="+221 …"
+      [attr.maxlength]="maxLength.phone"
+      [attr.aria-invalid]="invalid('phone') ? 'true' : null"
+      [attr.aria-describedby]="invalid('phone') ? 'cErr' : null"
+      [value]="draft().phone"
+      (input)="setField('phone', valueOf($event))"
+    />
+  </div>
+  <div class="rf rf--full" [class.invalid]="invalid('subject')">
+    <label [for]="ids.subject">{{ labels.subject }} *</label>
+    <select
+      [id]="ids.subject"
+      name="subject"
+      required
+      [attr.aria-invalid]="invalid('subject') ? 'true' : null"
+      [attr.aria-describedby]="invalid('subject') ? 'cErr' : null"
+      (change)="setSubject(valueOf($event))"
+    >
+      <option value="" [selected]="!draft().subject" i18n="@@contact.subject.choose">
+        Choisir…
+      </option>
+      @for (subject of subjects; track subject.value) {
+        <option [value]="subject.value" [selected]="draft().subject === subject.value">
+          {{ subject.label() }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="rf rf--full" [class.invalid]="invalid('body')">
+    <label [for]="ids.body">{{ labels.body }} *</label>
+    <textarea
+      [id]="ids.body"
+      name="message"
+      rows="6"
+      required
+      [attr.maxlength]="maxLength.body"
+      [attr.aria-invalid]="invalid('body') ? 'true' : null"
+      [attr.aria-describedby]="invalid('body') ? 'cErr' : null"
+      [value]="draft().body"
+      (input)="setField('body', valueOf($event))"
+    ></textarea>
+  </div>
+</div>
+<p class="res-error" id="cErr" role="alert">{{ message() }}</p>
+<div class="cform__foot" [inert]="done()">
+  <p class="cform__legal" i18n="@@contact.form.legal">
+    Vos informations servent uniquement à répondre à votre demande.
+  </p>
+  <button
+    type="submit"
+    class="btn label"
+    [disabled]="sending()"
+    [attr.aria-busy]="sending() || null"
+  >
+    {{ sending() ? sendingText : sendText }}
+  </button>
+</div>
+<div class="cform__done" id="cDone" [hidden]="!done()">
+  <p class="label muted" i18n="@@contact.done.kicker">Message reçu</p>
+  <p class="display cform__title" id="cDoneTitle" tabindex="-1" i18n="@@contact.done.title">
+    Merci, nous revenons vers vous très vite.
+  </p>
+</div>

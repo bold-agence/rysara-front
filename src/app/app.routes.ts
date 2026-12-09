@@ -9,6 +9,7 @@ import { breadcrumbJsonLd, hotelJsonLd } from './core/seo/structured-data';
 import { accommodationResolver } from './pages/accommodation-detail/accommodation.resolver';
 import { accommodationsResolver } from './pages/accommodations/accommodations.resolver';
 import { bookingResolver } from './pages/booking/booking.resolver';
+import { contactPricesResolver } from './pages/contact/contact.resolver';
 
 const paths = {
   home: ROUTE_PATHS.home[BUILD_LANG],
@@ -144,6 +145,20 @@ export const routes: Routes = [
         },
         () => import('./pages/events/events.component').then((m) => m.EventsComponent),
       ),
+      {
+        // Montants de la FAQ et du bandeau « Accès » lus dans l'API à chaque rendu ; si elle ne
+        // répond pas, la page s'affiche sans montant (jamais de page 503 : les coordonnées restent).
+        ...staticPage(
+          'contact',
+          {
+            title: $localize`:@@contact.pageTitle:Contact · Rysara Hôtel Dakar`,
+            description: $localize`:@@contact.metaDescription:Téléphone, WhatsApp, e-mail et adresse du Rysara Hôtel, 8 avenue des Jambaars à Dakar. Questions fréquentes.`,
+            crumb: $localize`:@@contact.crumb:Contact`,
+          },
+          () => import('./pages/contact/contact.component').then((m) => m.ContactComponent),
+        ),
+        resolve: { prices: contactPricesResolver },
+      },
       staticPage(
         'legalNotice',
         {
