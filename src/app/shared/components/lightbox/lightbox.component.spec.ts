@@ -51,7 +51,10 @@ describe('LightboxComponent', () => {
     box = fixture.nativeElement.querySelector('.lb');
   });
 
-  afterEach(() => fixture.nativeElement.remove());
+  afterEach(() => {
+    vi.useRealTimers();
+    fixture.nativeElement.remove();
+  });
 
   it('is a closed, inert modal dialog until opened', () => {
     expect(box.getAttribute('role')).toBe('dialog');
@@ -79,12 +82,17 @@ describe('LightboxComponent', () => {
     expect(counter()).toBe('3 / 3');
   });
 
-  it('closes with Escape and gives the focus back to the link when opened with the keyboard', async () => {
+  it('closes with Escape and gives the focus back to the link when opened with the keyboard', () => {
+    // Temps simulé : le focus va à « Fermer » à l'image d'animation suivante, qu'on déclenche
+    // nous-mêmes (aucune attente réelle).
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout'],
+    });
     const opener = fixture.nativeElement.querySelector('a.opener') as HTMLElement;
     opener.focus();
     fixture.componentInstance.lightbox().open(0, true);
     fixture.detectChanges();
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    vi.advanceTimersToNextFrame();
     expect(document.activeElement?.textContent?.trim()).toBe('Fermer');
 
     key('Escape');
