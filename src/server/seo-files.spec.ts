@@ -20,16 +20,9 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe('robots.txt', () => {
-  it('keeps robots away from the confirmation page and points to the sitemap', () => {
+  it('opens the whole site to robots and points to the sitemap', () => {
     expect(buildRobots(SITE)).toBe(
-      [
-        'User-agent: *',
-        'Disallow: /confirmation-reservation/',
-        'Disallow: /en/booking-confirmation/',
-        '',
-        `Sitemap: ${SITE}/sitemap.xml`,
-        '',
-      ].join('\n'),
+      ['User-agent: *', 'Disallow:', '', `Sitemap: ${SITE}/sitemap.xml`, ''].join('\n'),
     );
   });
 });

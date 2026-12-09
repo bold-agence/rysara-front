@@ -1,0 +1,33 @@
+<h2 class="res-step__title display" id="t4" tabindex="-1" i18n="@@booking.review.title">
+  Votre demande
+</h2>
+<dl class="recap">
+  @for (row of rows(); track row.label) {
+    <div [class.full]="row.full">
+      <dt>{{ row.label }}</dt>
+      <dd>{{ row.value }}</dd>
+    </div>
+  }
+</dl>
+<p class="res-error" id="rsErr4" role="alert">{{ store.reviewMessage() }}</p>
+<div class="res-actions">
+  <button
+    type="button"
+    class="label link"
+    [disabled]="store.sending()"
+    (click)="store.goTo('details')"
+    i18n="@@booking.review.edit"
+  >
+    Modifier
+  </button>
+  <button
+    type="button"
+    class="btn label"
+    id="rsSend"
+    [disabled]="store.sending()"
+    [attr.aria-busy]="store.sending() || null"
+    (click)="store.send()"
+  >
+    {{ store.sending() ? sendingText : sendText }}
+  </button>
+</div>

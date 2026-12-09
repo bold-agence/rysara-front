@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 
 /**
  * Bannière noire courte (`.res-hero`, `#hero`) : petite ligne, titre, et date de mise à jour pour les
- * pages légales. Pages légales, confirmation, Réservation (étapes sous le titre), 404 et 503.
+ * pages légales. Pages légales, Réservation (étapes sous le titre), 404 et 503.
  */
 @Component({
   selector: 'section[ry-simple-hero]',

@@ -11,7 +11,7 @@ const route = (key: RouteKey): Route | undefined =>
 const seoOf = (key: RouteKey) => (route(key)!.data as { seo: RouteSeo }).seo;
 
 const PRESENTATION: RouteKey[] = ['ourHotel', 'restaurant', 'events'];
-const NOT_INDEXED: RouteKey[] = ['legalNotice', 'terms', 'privacyPolicy', 'bookingConfirmation'];
+const NOT_INDEXED: RouteKey[] = ['legalNotice', 'terms', 'privacyPolicy'];
 
 describe('routes', () => {
   it('declares every presentation page with its path, title and description', () => {
@@ -24,7 +24,7 @@ describe('routes', () => {
     }
   });
 
-  it('keeps the legal pages and the confirmation out of search engines', () => {
+  it('keeps the legal pages out of search engines', () => {
     for (const key of NOT_INDEXED) {
       expect(seoOf(key).noindex, key).toBe(true);
       expect(seoOf(key).jsonLd, key).toBeUndefined();

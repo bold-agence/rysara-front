@@ -304,6 +304,21 @@ export const COMPONENTS = [
     match: /^\.res-mbar(__[\w-]+)?(?![\w-])/,
     keyframes: [],
   },
+  // --- Réservation, étapes Coordonnées, Vérification et Merci (deuxième PR de la réservation) ---
+  {
+    name: 'details-step',
+    file: 'src/app/pages/booking/details-step/details-step.component.css',
+    host: null,
+    match: /^\.rcheck(?![\w-])/,
+    keyframes: [],
+  },
+  {
+    name: 'done-step',
+    file: 'src/app/pages/booking/done-step/done-step.component.css',
+    host: 'res-done',
+    match: /^\.res-done(?![\w-])/,
+    keyframes: [],
+  },
 ];
 
 /** CSS mort : classes absentes de toutes les pages et de tous les scripts (ou remplacées). */
@@ -323,6 +338,8 @@ const DEAD = [
   { test: /\.rroom__warn(?![\w-])/, reason: 'aucune page' },
   { test: /\.svc-flight(?![\w-])/, reason: 'aucune page' },
   { test: /^\.f input\[type=date\]/, reason: 'le panneau n’a pas de champ date natif' },
+  { test: /^\.ac(?![\w-])/, reason: 'pas de suggestions de coordonnées (aucun profil enregistré)' },
+  { test: /^\.res-note(?![\w-])/, reason: 'note de l’aperçu hors ligne du template' },
 ];
 
 /** Règles qui restent globales pour de bon (décision C de l'architecture). */
@@ -346,8 +363,12 @@ const GLOBAL = [
   /^(section|article)\[id\]$/,
   // Grille des forfaits : Nos hébergements et fiches des studios (PR 5).
   /^\.rates(-wrap)?(?![\w-])/,
-  // Réservation : classes communes aux étapes (Séjour, Coordonnées, Confirmation).
+  // Réservation : classes communes aux étapes (Séjour, Coordonnées, Vérification, Merci).
   /^\.(res-step(__title)?|res-hint|res-error|rfields)(?![\w-])/,
+  // Formulaires de la réservation et du contact (deux colonnes, champ piège).
+  /^\.(rfields--2|hp)(?![\w-])/,
+  // Récapitulatif en liste : Vérification et Merci.
+  /^\.recap(?![\w-])/,
 ];
 
 /** Animations globales (utilisées par plusieurs composants). */

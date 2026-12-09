@@ -20,7 +20,7 @@ const homeCrumb = (): string => $localize`:@@seo.breadcrumbHome:Accueil`;
 
 /**
  * Page fixe de la table des chemins : titre, description, et soit le fil d'Ariane (pages indexées),
- * soit `noindex` (pages légales, confirmation).
+ * soit `noindex` (pages légales).
  */
 function staticPage(
   key: RouteKey,
@@ -175,18 +175,6 @@ export const routes: Routes = [
         () =>
           import('./pages/legal/privacy-policy/privacy-policy.component').then(
             (m) => m.PrivacyPolicyComponent,
-          ),
-      ),
-      staticPage(
-        'bookingConfirmation',
-        {
-          title: $localize`:@@bookingConfirmation.pageTitle:Demande envoyée · Rysara Hôtel Dakar`,
-          description: $localize`:@@bookingConfirmation.metaDescription:Merci pour votre demande`,
-          noindex: true,
-        },
-        () =>
-          import('./pages/booking-confirmation/booking-confirmation.component').then(
-            (m) => m.BookingConfirmationComponent,
           ),
       ),
       {

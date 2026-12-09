@@ -1,8 +1,94 @@
 <h2 class="res-step__title display" id="t3" tabindex="-1" i18n="@@booking.details.title">
   Vos coordonnées
 </h2>
+<form class="rfields rfields--2" id="rsForm" autocomplete="on" novalidate>
+  <!-- Champ piège invisible : un visiteur ne le remplit jamais, un robot souvent. -->
+  <input
+    type="text"
+    name="site"
+    id="rsHp"
+    class="hp"
+    tabindex="-1"
+    autocomplete="off"
+    aria-hidden="true"
+    [value]="store.honeypot()"
+    (input)="store.setHoneypot(valueOf($event))"
+  />
+  @for (field of textFields; track field.name) {
+    <div class="rf" [class.invalid]="invalid(field.name)">
+      <label [for]="field.id">{{ field.label }}</label>
+      <input
+        [type]="field.type"
+        [id]="field.id"
+        [name]="field.htmlName"
+        [attr.autocomplete]="field.autocomplete"
+        [attr.placeholder]="field.placeholder"
+        [attr.maxlength]="maxLength[field.name]"
+        [required]="field.required"
+        [attr.aria-invalid]="invalid(field.name) ? 'true' : null"
+        [attr.aria-describedby]="invalid(field.name) ? 'rsErr3' : null"
+        [value]="store.details()[field.name]"
+        (input)="store.setDetail(field.name, valueOf($event))"
+      />
+    </div>
+  }
+  <div class="rf" [class.invalid]="invalid('arrivalTime')">
+    <label for="rsTime" i18n="@@booking.field.arrivalTime">Heure d'arrivée estimée</label>
+    <select
+      id="rsTime"
+      name="arrival"
+      [attr.aria-invalid]="invalid('arrivalTime') ? 'true' : null"
+      (change)="store.setDetail('arrivalTime', valueOf($event))"
+    >
+      <option value="" [selected]="!store.details().arrivalTime" i18n="@@booking.arrival.unknown">
+        Je ne sais pas encore
+      </option>
+      @for (time of arrivalTimes; track time.value) {
+        <option [value]="time.value" [selected]="store.details().arrivalTime === time.value">
+          {{ time.label() }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="rf rf--full" [class.invalid]="invalid('message')">
+    <label for="rsMsg" i18n="@@booking.field.message">Demandes particulières</label>
+    <textarea
+      id="rsMsg"
+      name="message"
+      rows="4"
+      [attr.maxlength]="maxLength.message"
+      [attr.placeholder]="messagePlaceholder"
+      [attr.aria-invalid]="invalid('message') ? 'true' : null"
+      [attr.aria-describedby]="invalid('message') ? 'rsErr3' : null"
+      [value]="store.details().message"
+      (input)="store.setDetail('message', valueOf($event))"
+    ></textarea>
+  </div>
+</form>
+<label class="rcheck"
+  ><input
+    #terms
+    type="checkbox"
+    id="rsCgv"
+    [checked]="store.termsAccepted()"
+    (change)="store.setTermsAccepted(terms.checked)"
+  /><span i18n="@@booking.details.terms"
+    >J'accepte les
+    <a [routerLink]="'terms' | routePath" target="_blank" rel="noopener" class="link"
+      >conditions générales</a
+    >
+    et la
+    <a [routerLink]="'privacyPolicy' | routePath" target="_blank" rel="noopener" class="link"
+      >politique de confidentialité</a
+    >.</span
+  ></label
+>
+<p class="res-error" id="rsErr3" role="alert">{{ store.detailsMessage() }}</p>
 <div class="res-actions">
   <button type="button" class="label link" (click)="store.goTo('stay')" i18n="@@booking.back">
     Retour
+  </button>
+  <button type="button" class="btn label" (click)="continue()" i18n="@@booking.details.next">
+    Vérifier ma demande
   </button>
 </div>

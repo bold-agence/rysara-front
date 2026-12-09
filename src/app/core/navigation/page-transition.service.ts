@@ -60,6 +60,8 @@ export class PageTransitionService {
   private finished = false;
   private covering = false;
   private started = false;
+  /** Navigation initiale encore en cours au démarrage (sa fin ne doit rien fermer). */
+  private initialNavigation = false;
   private lastPath: string | null = null;
   private timers: ReturnType<typeof setTimeout>[] = [];
 
@@ -84,6 +86,7 @@ export class PageTransitionService {
     const firstVisit = !this.storage.getSession(STORAGE_KEYS.visited);
     this.storage.setSession(STORAGE_KEYS.visited, '1');
     this.lastPath = this.currentPath();
+    this.initialNavigation = !this.router.navigated;
     void this.smoothScroll.init();
     if (!location.hash) {
       this.smoothScroll.jumpToTop();
@@ -160,7 +163,17 @@ export class PageTransitionService {
 
   private watchRouter(): void {
     this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd) {
+      if (event instanceof NavigationEnd && this.initialNavigation) {
+        // Page affichée dès l'ouverture : avec moins d'animations, le rideau peut s'être levé avant
+        // la fin de cette navigation, et le visiteur avoir déjà ouvert le menu ou le panneau.
+        this.initialNavigation = false;
+        this.lastPath = this.currentPath();
+        const fragment = this.router.parseUrl(this.router.url).fragment;
+        if (this.finished && fragment) {
+          // Ancre de l'adresse, inconnue du routeur quand le rideau s'est levé.
+          this.placeScroll(fragment, false);
+        }
+      } else if (event instanceof NavigationEnd) {
         this.afterNavigate();
       } else if (
         (event instanceof NavigationCancel || event instanceof NavigationError) &&

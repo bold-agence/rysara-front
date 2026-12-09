@@ -27,7 +27,6 @@ const prerendered: readonly RouteKey[] = [
   'legalNotice',
   'terms',
   'privacyPolicy',
-  'bookingConfirmation',
 ];
 
 export const serverRoutes: ServerRoute[] = [

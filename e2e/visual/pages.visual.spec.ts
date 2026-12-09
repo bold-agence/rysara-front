@@ -1,7 +1,7 @@
 /**
  * Captures pleine page, en français et en anglais, aux trois tailles d'écran, comparées au template :
- * accueil, Notre hôtel, Nos hébergements, les 8 fiches, Restaurant, Séminaires & Événements, pages
- * légales et confirmation.
+ * accueil, Notre hôtel, Nos hébergements, les 8 fiches, Restaurant, Séminaires & Événements et pages
+ * légales.
  *
  * Pour comparer à l'identique :
  * - mouvements réduits (playwright.config.ts) : apparitions, logo et titres déjà en place ;
@@ -51,7 +51,6 @@ const PAGES: readonly PageCase[] = [
   { name: 'legal-notice', ...both('/mentions-legales/', '/legal-notice/') },
   { name: 'terms', ...both('/conditions-generales/', '/terms-and-conditions/') },
   { name: 'privacy', ...both('/politique-de-confidentialite/', '/privacy-policy/') },
-  { name: 'confirmation', ...both('/confirmation-reservation/', '/booking-confirmation/') },
 ];
 
 /** Éléments qui ne font pas partie de la page photographiée. */

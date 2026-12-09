@@ -12,13 +12,15 @@
  *   densité de pixels de 2.
  * - Téléphone en paysage, menu et panneau « Réserver » ouverts : même vérification.
  * - Page Réservation : sans dates, avec dates et un hébergement choisi (services, récapitulatif,
- *   barre du bas), et calendrier ouvert pendant tout le balayage.
+ *   barre du bas), et calendrier ouvert pendant tout le balayage ; étapes Coordonnées (champs
+ *   signalés), Vérification et Merci, avec des coordonnées longues (envoi simulé, aucune demande).
  *
  * Lancement : `npm run flex` (construction SSR puis site sur le port 4000, API locale API_URL).
  * `FLEX_SOURCE=template npx playwright test --project=flex` passe les mêmes pages françaises sur le
  * template, pour savoir si un débordement vient de lui.
  */
 import { Page, expect, test } from '@playwright/test';
+import { GUEST, reachReview, recordQuotes, simulateRequest } from '../support/booking';
 
 const SOURCE = process.env['FLEX_SOURCE'] === 'template' ? 'template' : 'site';
 
@@ -47,7 +49,6 @@ const SHARED_PAGES = [
   '/mentions-legales/',
   '/conditions-generales/',
   '/politique-de-confidentialite/',
-  '/confirmation-reservation/',
   '/reservation/',
   `/reservation/${BOOKING_STAY}`,
 ];
@@ -225,6 +226,60 @@ test.describe(`Flexibilité (${SOURCE})`, () => {
     expect(problems, problems.join('\n')).toEqual([]);
   });
 });
+
+/** Coordonnées longues (inventées) : mots et adresse sans espace à couper. */
+const LONG_GUEST = {
+  ...GUEST,
+  firstName: 'Marie-Charlotte-Évangéline',
+  lastName: 'de La Tour-Ndiaye-Diallo-Sarr',
+  email: 'marie-charlotte.evangeline.de-la-tour-ndiaye@sous-domaine.example.com',
+  country: 'République démocratique du Congo',
+  message: 'Anniversaire de mariage : chambre calme, '.repeat(6).trim(),
+};
+
+/** Balayage des largeurs : problèmes de débordement de l'état affiché. */
+async function sweep(page: Page, label: string): Promise<string[]> {
+  const problems: string[] = [];
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await settle(page);
+    for (const element of await overflowingElements(page)) {
+      problems.push(`${label}, ${width} px : ${element}`);
+    }
+  }
+  return problems;
+}
+
+for (const lang of ['fr', 'en'] as const) {
+  test(`réservation (${lang}) : Coordonnées, Vérification et Merci, de 320 à 2560 px`, async ({
+    page,
+  }) => {
+    test.skip(SOURCE === 'template', 'États propres au site (envoi simulé)');
+    test.setTimeout(120_000);
+    const quote = recordQuotes(page);
+    await simulateRequest(page, async (route) =>
+      route.fulfill({
+        status: 201,
+        json: { ...(await quote()), reference: 'RY-123456', status: 'PENDING' },
+      }),
+    );
+    await reachReview(page, { lang, guest: LONG_GUEST });
+    const problems = await sweep(page, 'Vérification');
+
+    await page.locator('[data-step="4"] .res-actions .link').click();
+    await page.fill('#rsMail', 'adresse-sans-domaine');
+    await page.locator('.res-actions .btn').click();
+    await expect(page.locator('.rf.invalid')).toHaveCount(1);
+    problems.push(...(await sweep(page, 'Coordonnées')));
+
+    await page.fill('#rsMail', LONG_GUEST.email);
+    await page.locator('.res-actions .btn').click();
+    await page.locator('#rsSend').click();
+    await expect(page.locator('#t5')).toBeVisible();
+    problems.push(...(await sweep(page, 'Merci')));
+    expect(problems, problems.join('\n')).toEqual([]);
+  });
+}
 
 test.describe('Zoom 200 %', () => {
   test.use({ viewport: { width: 640, height: 450 }, deviceScaleFactor: 2 });
