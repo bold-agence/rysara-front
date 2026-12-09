@@ -11,6 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { todayInDakar } from '../../../core/booking/booking-query';
 import { CURRENT_LANG } from '../../../core/i18n/current-lang';
 
 /** Date au format `AAAA-MM-JJ` (jour local). */
@@ -37,12 +38,10 @@ interface CalendarMonth {
 /** Durées du template : fermeture après le choix du départ, puis disparition. */
 const CLOSE_AFTER_PICK_MS = 220;
 const HIDE_AFTER_CLOSE_MS = 250;
-/** Largeur d'écran à partir de laquelle deux mois sont affichés (valeur du template). */
+/** Largeur d'écran à partir de laquelle deux mois sont affichés (barre de l'accueil, template). */
 const TWO_MONTHS_FROM = 900;
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const isoOf = (date: Date): IsoDate =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const dateOf = (iso: IsoDate) => new Date(`${iso}T12:00:00`);
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -59,6 +58,7 @@ function shiftMonth(month: string, offset: number): string {
  *   état (`aria-expanded`, classe `open`) et sont passés dans `triggers` (un appui sur eux ne ferme pas).
  * - Échap le ferme sans fermer ce qui l'entoure ; un appui en dehors le ferme.
  * - Variante sombre (panneau de réservation) : classe `cal--dark` posée par le parent.
+ * - Aujourd'hui est le jour de Dakar (celui de l'API) : un jour déjà passé à Dakar n'est pas proposé.
  */
 @Component({
   selector: 'div[ry-date-range-calendar]',
@@ -78,6 +78,14 @@ export class DateRangeCalendarComponent {
   readonly checkOut = model<IsoDate>('');
   /** Boutons qui ouvrent le calendrier (le focus y revient à la fermeture). */
   readonly triggers = input<{ in: HTMLElement; out: HTMLElement } | null>(null);
+  /** Largeur d'écran (px) à partir de laquelle deux mois sont affichés ; 0 : toujours un seul mois. */
+  readonly twoMonthsFrom = input(TWO_MONTHS_FROM);
+  /**
+   * Page Réservation (template) : sur deux mois, le départ choisi dans un autre mois laisse l'arrivée
+   * à l'écran (le mois d'arrivée vient en premier), et le nombre de mois suit la largeur pendant que
+   * le calendrier est ouvert.
+   */
+  readonly keepArrivalInView = input(false);
   /** Après l'ouverture : le parent peut amener le calendrier à l'écran. */
   readonly opened = output<HTMLElement>();
 
@@ -109,7 +117,7 @@ export class DateRangeCalendarComponent {
   private readonly firstMonth = signal('');
   private readonly monthCount = signal(1);
   private readonly hovered = signal<IsoDate | null>(null);
-  private readonly today = signal(isoOf(new Date()));
+  private readonly today = signal(todayInDakar());
 
   protected readonly canGoBack = computed(() => this.firstMonth() > this.today().slice(0, 7));
   protected readonly months = computed<CalendarMonth[]>(() => {
@@ -210,11 +218,19 @@ export class DateRangeCalendarComponent {
         this.close(true);
       }
     };
+    // Largeur qui change pendant que le calendrier est ouvert (rotation, fenêtre) : un ou deux mois.
+    const onResize = () => {
+      if (this.mode() && this.keepArrivalInView()) {
+        this.monthCount.set(this.monthsForWidth());
+      }
+    };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeydown, true);
+    window.addEventListener('resize', onResize, { passive: true });
     inject(DestroyRef).onDestroy(() => {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeydown, true);
+      window.removeEventListener('resize', onResize);
       clearTimeout(this.hideTimer);
       clearTimeout(this.pickTimer);
     });
@@ -230,12 +246,25 @@ export class DateRangeCalendarComponent {
   }
 
   open(mode: CalendarMode): void {
-    const today = isoOf(new Date());
+    const today = todayInDakar();
     this.today.set(today);
-    const base = mode === 'out' && this.checkOut() ? this.checkOut() : this.checkIn() || today;
-    const month = base.slice(0, 7);
+    const count = this.monthsForWidth();
+    const checkIn = this.checkIn();
+    const checkOut = this.checkOut();
+    const base = mode === 'out' && checkOut ? checkOut : checkIn || today;
+    let month = base.slice(0, 7);
+    if (
+      this.keepArrivalInView() &&
+      mode === 'out' &&
+      count === 2 &&
+      checkIn &&
+      checkOut &&
+      checkOut.slice(0, 7) !== checkIn.slice(0, 7)
+    ) {
+      month = checkIn.slice(0, 7);
+    }
     this.firstMonth.set(month < today.slice(0, 7) ? today.slice(0, 7) : month);
-    this.monthCount.set(window.innerWidth >= TWO_MONTHS_FROM ? 2 : 1);
+    this.monthCount.set(count);
     this.modeState.set(mode);
     clearTimeout(this.hideTimer);
     this.rendered.set(true);
@@ -307,6 +336,11 @@ export class DateRangeCalendarComponent {
     if (day?.dataset['d']) {
       this.hovered.set(day.dataset['d']);
     }
+  }
+
+  private monthsForWidth(): number {
+    const from = this.twoMonthsFrom();
+    return from > 0 && window.innerWidth >= from ? 2 : 1;
   }
 
   private longDate(iso: IsoDate): string {

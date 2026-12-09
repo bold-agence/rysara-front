@@ -1,0 +1,54 @@
+/* booking-mobile-bar : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  display: none;
+}
+@media (max-width: 900px) {
+  :host {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px max(16px, env(safe-area-inset-right, 0px))
+      calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background: var(--black);
+    color: var(--white);
+    border-top: 1px solid var(--line-dark);
+    transform: translateY(105%);
+    transition: transform 0.5s var(--slow);
+  }
+  .res-mbar__txt {
+    min-width: 0;
+  }
+  :host .label {
+    font-size: 11.5px;
+    color: var(--grey-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .res-mbar__main {
+    font-family: var(--serif);
+    font-weight: var(--sw);
+    font-variation-settings: var(--sv);
+    font-size: 19px;
+    line-height: 1.3;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  :host .btn {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--white);
+    padding: 12px 20px;
+    flex: none;
+  }
+  :host .btn:hover {
+    background: transparent;
+    color: var(--white);
+  }
+}

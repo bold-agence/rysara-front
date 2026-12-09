@@ -1,0 +1,29 @@
+/* booking : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+.res {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: clamp(32px, 5vw, 90px);
+  padding: clamp(48px, 6vw, 90px) var(--pad) clamp(72px, 9vw, 130px);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .res {
+    grid-template-columns: 1fr;
+  }
+  .res.is-s1 .res-sum {
+    display: none;
+  }
+  .res.is-s1 .res-mbar {
+    transform: none;
+  }
+  .res.is-s1.cal-open .res-mbar {
+    transform: translateY(105%);
+  }
+  .res.is-s1 {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.res__main {
+  min-width: 0;
+  max-width: 100%;
+}

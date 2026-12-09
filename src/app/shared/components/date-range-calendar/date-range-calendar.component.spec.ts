@@ -13,6 +13,8 @@ import { DateRangeCalendarComponent } from './date-range-calendar.component';
       [(checkIn)]="checkIn"
       [(checkOut)]="checkOut"
       [triggers]="{ in: inButton, out: outButton }"
+      [twoMonthsFrom]="twoMonthsFrom()"
+      [keepArrivalInView]="keepArrivalInView()"
     ></div>
     <p class="outside">Ailleurs</p>
   `,
@@ -20,6 +22,8 @@ import { DateRangeCalendarComponent } from './date-range-calendar.component';
 class Host {
   readonly checkIn = signal('');
   readonly checkOut = signal('');
+  readonly twoMonthsFrom = signal(900);
+  readonly keepArrivalInView = signal(false);
   readonly calendar = viewChild.required(DateRangeCalendarComponent);
 }
 
@@ -148,5 +152,55 @@ describe('DateRangeCalendarComponent', () => {
     expect(host.checkIn()).toBe('');
     expect(host.checkOut()).toBe('');
     expect(host.calendar().mode()).toBe('in');
+  });
+
+  const titles = () =>
+    Array.from(element.querySelectorAll('.cal__title')).map((title) => title.textContent);
+
+  it('shows one month below its width (0: always one month)', () => {
+    host.twoMonthsFrom.set(0);
+    fixture.detectChanges();
+    host.calendar().open('in');
+    render();
+    expect(titles()).toEqual(['Janvier 2031']);
+    host.calendar().close();
+    host.twoMonthsFrom.set(window.innerWidth + 1);
+    fixture.detectChanges();
+    host.calendar().open('in');
+    render();
+    expect(titles()).toEqual(['Janvier 2031']);
+  });
+
+  it('booking page: keeps the check-in month in view, and follows the width', () => {
+    host.checkIn.set('2031-01-28');
+    host.checkOut.set('2031-02-03');
+    fixture.detectChanges();
+    host.calendar().open('out');
+    render();
+    expect(titles()).toEqual(['Février 2031', 'Mars 2031']);
+    host.calendar().close();
+
+    host.keepArrivalInView.set(true);
+    host.twoMonthsFrom.set(760);
+    fixture.detectChanges();
+    host.calendar().open('out');
+    render();
+    expect(titles()).toEqual(['Janvier 2031', 'Février 2031']);
+
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 700 });
+    window.dispatchEvent(new Event('resize'));
+    fixture.detectChanges();
+    expect(titles()).toEqual(['Janvier 2031']);
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+  });
+
+  it("takes today in Dakar, the API's day", () => {
+    // 15 janvier, 23 h 30 à New York : déjà le 16 à Dakar.
+    vi.setSystemTime(new Date('2031-01-16T04:30:00Z'));
+    host.calendar().open('in');
+    render();
+    expect(day('2031-01-15').disabled).toBe(true);
+    expect(day('2031-01-16').classList.contains('is-today')).toBe(true);
   });
 });

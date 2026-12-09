@@ -86,6 +86,24 @@ export class SmoothScrollService {
     }
   }
 
+  /** Défile doucement jusqu'à une position (page Réservation : liste, calendrier, étape). */
+  scrollToY(top: number, duration = 1): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    const y = Math.max(0, top);
+    if (this.lenis) {
+      this.lenis.scrollTo(y, { duration });
+    } else {
+      window.scrollTo({ top: y, behavior: this.motion.reducedMotion ? 'auto' : 'smooth' });
+    }
+  }
+
+  /** Hauteur de l'en-tête fixe (à laisser libre au-dessus de ce qu'on amène à l'écran). */
+  headerHeight(): number {
+    return this.isBrowser ? (document.getElementById('header')?.offsetHeight ?? 0) : 0;
+  }
+
   /**
    * Défile jusqu'à une ancre (`top` ou l'identifiant d'une section), en laissant la place de l'en-tête
    * et de la sous-navigation. `instant` : saut immédiat (arrivée sur une page avec une ancre).

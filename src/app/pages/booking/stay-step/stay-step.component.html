@@ -1,0 +1,194 @@
+<div class="res-head">
+  <h2 class="res-step__title display" id="t1" tabindex="-1" i18n="@@booking.stay.title">
+    Votre séjour
+  </h2>
+  <button
+    type="button"
+    class="label link res-reset"
+    (click)="store.reset()"
+    i18n="@@booking.stay.reset"
+  >
+    Réinitialiser
+  </button>
+</div>
+<div class="rfilter">
+  <div class="rfields rfields--5">
+    <button
+      #inButton
+      type="button"
+      id="rsInBtn"
+      class="rf rf--date"
+      [class.open]="calendarMode() === 'in'"
+      [class.invalid]="invalidDate() === 'in'"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="calendarMode() === 'in'"
+      aria-controls="rsCal"
+      (click)="calendar.toggle('in')"
+    >
+      <span class="rf__lbl" i18n="@@booking.filters.checkIn">Arrivée</span
+      ><span class="rf__val" [class.is-empty]="!store.search().checkIn">{{
+        checkInText()
+      }}</span></button
+    ><button
+      #outButton
+      type="button"
+      id="rsOutBtn"
+      class="rf rf--date"
+      [class.open]="calendarMode() === 'out'"
+      [class.invalid]="invalidDate() === 'out'"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="calendarMode() === 'out'"
+      aria-controls="rsCal"
+      (click)="calendar.toggle('out')"
+    >
+      <span class="rf__lbl" i18n="@@booking.filters.checkOut">Départ</span
+      ><span class="rf__val" [class.is-empty]="!store.search().checkOut">{{ checkOutText() }}</span>
+    </button>
+    <div class="rf">
+      <label for="rsQty" i18n="@@booking.filters.rooms">Chambres</label
+      ><select id="rsQty" (change)="store.setRooms(readNumber($event))">
+        @for (choice of choices.rooms; track choice) {
+          <option [value]="choice" [selected]="choice === store.search().rooms">
+            {{ choice }}
+          </option>
+        }
+      </select>
+    </div>
+    <div class="rf">
+      <label for="rsAd" i18n="@@booking.filters.adults">Adultes</label
+      ><select id="rsAd" (change)="store.setAdults(readNumber($event))">
+        @for (choice of choices.adults; track choice) {
+          <option [value]="choice" [selected]="choice === store.search().adults">
+            {{ choice }}
+          </option>
+        }
+      </select>
+    </div>
+    <div class="rf">
+      <label for="rsCh" i18n="@@booking.filters.children">Enfants</label
+      ><select id="rsCh" (change)="store.setChildren(readNumber($event))">
+        @for (choice of choices.children; track choice) {
+          <option [value]="choice" [selected]="choice === store.search().children">
+            {{ choice }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+  <div
+    ry-date-range-calendar
+    #calendar="ryDateRangeCalendar"
+    id="rsCal"
+    aria-label="Dates du séjour"
+    i18n-aria-label="@@booking.filters.calendarLabel"
+    [checkIn]="store.search().checkIn"
+    (checkInChange)="setCheckIn($event)"
+    [checkOut]="store.search().checkOut"
+    (checkOutChange)="setCheckOut($event)"
+    [triggers]="{ in: inButton, out: outButton }"
+    [twoMonthsFrom]="calendarTwoMonthsFrom"
+    [keepArrivalInView]="true"
+    (opened)="bringCalendarIntoView($event)"
+  ></div>
+</div>
+<div class="res-bar">
+  <div
+    class="res-tabs label"
+    role="tablist"
+    aria-label="Type d'hébergement"
+    i18n-aria-label="@@booking.tabs.label"
+  >
+    @for (tab of tabs(); track tab.key) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab.key === store.search().category"
+        (click)="store.setCategory(tab.key)"
+      >
+        {{ tab.label }} <span class="res-tabs__n">{{ tab.count }}</span>
+      </button>
+    }
+  </div>
+  <label class="res-sort"
+    ><span class="label" i18n="@@booking.sort.label">Trier</span
+    ><select id="rsSort" (change)="setSort($event)">
+      <option value="reco" [selected]="store.effectiveSort() === 'reco'">
+        {{ sortLabels.reco }}
+      </option>
+      @if (store.priceSortEnabled()) {
+        <option value="asc" [selected]="store.effectiveSort() === 'asc'">
+          {{ sortLabels.asc }}
+        </option>
+        <option value="desc" [selected]="store.effectiveSort() === 'desc'">
+          {{ sortLabels.desc }}
+        </option>
+      } @else {
+        <optgroup [label]="sortLabels.needsDates">
+          <option value="asc" disabled>{{ sortLabels.asc }}</option>
+          <option value="desc" disabled>{{ sortLabels.desc }}</option>
+        </optgroup>
+      }
+      <option value="m2" [selected]="store.effectiveSort() === 'm2'">{{ sortLabels.m2 }}</option>
+    </select></label
+  >
+</div>
+<div class="res-count" #countBox aria-live="polite">
+  <div>
+    <p class="res-count__main">{{ count().main }}</p>
+    <p class="res-count__sub">{{ count().details }}</p>
+  </div>
+  <p class="res-count__range">{{ count().range }}</p>
+</div>
+<div
+  class="res-rooms"
+  #roomsBox
+  role="radiogroup"
+  aria-label="Hébergements"
+  i18n-aria-label="@@booking.rooms.label"
+>
+  @if (emptyReason() !== 'availability') {
+    @for (card of cards(); track card.slug + '|' + listKey()) {
+      <!-- Contenu de la carte dans son composant (RoomCardComponent). -->
+      <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
+      <button
+        ry-room-card
+        [card]="card"
+        [checked]="card.slug === store.search().accommodation"
+        [index]="$index"
+        [eager]="$index < eagerImages"
+        [tabIndex]="card.slug === focusSlug() ? 0 : -1"
+        (click)="store.toggleAccommodation(card.slug)"
+        (keydown)="onRoomsKeydown($event)"
+      ></button>
+    }
+  }
+</div>
+@if (store.list().pageCount > 1 && !emptyReason()) {
+  <nav
+    ry-booking-pages
+    aria-label="Pagination des hébergements"
+    i18n-aria-label="@@booking.pages.label"
+    [page]="store.list().page"
+    [pageCount]="store.list().pageCount"
+    (pageChange)="goToPage($event)"
+  ></nav>
+}
+@if (emptyReason(); as reason) {
+  <div
+    ry-booking-empty
+    [reason]="reason"
+    [category]="store.search().category"
+    [others]="store.list().eligible.length"
+    [adults]="store.search().adults"
+    [children]="store.search().children"
+    (fix)="onEmptyFix($event)"
+  ></div>
+}
+@if (store.selected() && store.extrasCatalog().length) {
+  <div ry-booking-extras></div>
+}
+<p class="res-error" role="alert">{{ store.stayMessage() }}</p>
+<div class="res-actions res-actions--end">
+  <span></span
+  ><button type="button" class="btn label" (click)="continue()">{{ continueText }}</button>
+</div>

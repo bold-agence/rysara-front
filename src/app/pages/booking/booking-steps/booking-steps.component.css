@@ -1,0 +1,64 @@
+/* booking-steps : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line-dark);
+}
+:host button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 16px 8px 4px 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--grey-dark);
+  position: relative;
+  transition: color 0.4s;
+}
+:host button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 0;
+  border-top: 1px solid var(--white);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s var(--ease);
+}
+:host button span {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-size: 17px;
+  letter-spacing: 0;
+}
+:host button[aria-current='step'],
+:host button.done {
+  color: var(--white);
+}
+:host button[aria-current='step']::before,
+:host button.done::before {
+  transform: scaleX(1);
+}
+:host button:disabled {
+  cursor: default;
+}
+:host button.done:hover {
+  opacity: 0.7;
+}
+@media (max-width: 900px) {
+  :host button {
+    font-size: 0;
+    gap: 0;
+  }
+  :host button span {
+    font-size: 19px;
+  }
+}

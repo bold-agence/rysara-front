@@ -45,60 +45,72 @@
     <div class="bk-rooms" id="bkRooms"></div>
   }
   <div class="bk-form">
-    <form id="bookForm" novalidate (submit)="$event.preventDefault()">
+    <form id="bookForm" novalidate (submit)="submit($event)">
       <fieldset class="book">
         <legend i18n="@@common.book">Réserver</legend>
         <div class="book__grid">
           <button
+            #inButton
             type="button"
             class="f f--date"
             id="bkInBtn"
+            [class.open]="calendar.mode() === 'in'"
             aria-haspopup="dialog"
-            aria-expanded="false"
+            [attr.aria-expanded]="calendar.mode() === 'in'"
             aria-controls="bkCal"
+            (click)="openCalendar(calendar, 'in', inButton)"
           >
             <span class="f__lbl" i18n="@@layout.booking.checkIn">Arrivée</span
-            ><span class="f__val is-empty" id="bkInVal" i18n="@@layout.booking.choose"
-              >Choisir</span
-            >
+            ><span class="f__val" [class.is-empty]="!checkIn()" id="bkInVal">{{
+              checkInText()
+            }}</span>
           </button>
           <button
+            #outButton
             type="button"
             class="f f--date"
             id="bkOutBtn"
+            [class.open]="calendar.mode() === 'out'"
             aria-haspopup="dialog"
-            aria-expanded="false"
+            [attr.aria-expanded]="calendar.mode() === 'out'"
             aria-controls="bkCal"
+            (click)="openCalendar(calendar, 'out', inButton)"
           >
             <span class="f__lbl" i18n="@@layout.booking.checkOut">Départ</span
-            ><span class="f__val is-empty" id="bkOutVal" i18n="@@layout.booking.choose"
-              >Choisir</span
-            >
+            ><span class="f__val" [class.is-empty]="!checkOut()" id="bkOutVal">{{
+              checkOutText()
+            }}</span>
           </button>
-          <input type="hidden" id="bkIn" /><input type="hidden" id="bkOut" />
           <div
-            class="cal cal--dark"
+            ry-date-range-calendar
+            #calendar="ryDateRangeCalendar"
+            class="cal--dark"
             id="bkCal"
-            role="dialog"
             i18n-aria-label="@@layout.booking.datesLabel"
             aria-label="Dates du séjour"
-            hidden
+            [style.top.px]="calendarTop()"
+            [checkIn]="checkIn()"
+            (checkInChange)="setDates($event, checkOut() > $event ? checkOut() : '')"
+            [checkOut]="checkOut()"
+            (checkOutChange)="setDates(checkIn(), $event)"
+            [triggers]="{ in: inButton, out: outButton }"
+            [twoMonthsFrom]="0"
+            (opened)="bringIntoView($event)"
           ></div>
           <div class="f">
             <label for="bkAd" i18n="@@layout.booking.adults">Adultes</label
-            ><select id="bkAd">
-              <option>1</option>
-              <option selected>2</option>
-              <option>3</option>
-              <option>4</option>
+            ><select id="bkAd" (change)="adults.set(readNumber($event))">
+              @for (choice of adultChoices; track choice) {
+                <option [value]="choice" [selected]="choice === adults()">{{ choice }}</option>
+              }
             </select>
           </div>
           <div class="f">
             <label for="bkCh" i18n="@@layout.booking.children">Enfants</label
-            ><select id="bkCh">
-              <option selected>0</option>
-              <option>1</option>
-              <option>2</option>
+            ><select id="bkCh" (change)="children.set(readNumber($event))">
+              @for (choice of childChoices; track choice) {
+                <option [value]="choice" [selected]="choice === children()">{{ choice }}</option>
+              }
             </select>
           </div>
           <div class="f full">
@@ -138,7 +150,7 @@
           <button type="submit" class="label">
             <ng-container i18n="@@layout.booking.submit">Vérifier les disponibilités</ng-container>
           </button>
-          <p class="book__msg" id="bookMsg" role="status"></p>
+          <p class="book__msg" id="bookMsg" role="status">{{ message() }}</p>
         </div>
       </fieldset>
     </form>

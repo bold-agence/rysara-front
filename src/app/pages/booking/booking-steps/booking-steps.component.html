@@ -1,0 +1,13 @@
+@for (button of buttons; track button.step) {
+  <li>
+    <button
+      type="button"
+      [attr.aria-current]="isCurrent(button.step) ? 'step' : null"
+      [class.done]="isDone(button.step)"
+      [disabled]="isDisabled(button.step)"
+      (click)="store.goTo(button.step)"
+    >
+      <span>{{ button.number }}</span>{{ button.label }}
+    </button>
+  </li>
+}

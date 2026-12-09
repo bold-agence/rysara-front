@@ -30,4 +30,15 @@ export class BrowserStorageService {
       // Stockage refusé : le site fonctionne sans mémoire de session.
     }
   }
+
+  removeSession(key: string): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      // Stockage refusé : rien à effacer.
+    }
+  }
 }

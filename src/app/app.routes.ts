@@ -8,6 +8,7 @@ import { homeDescription, homeTitle } from './core/seo/site-texts';
 import { breadcrumbJsonLd, hotelJsonLd } from './core/seo/structured-data';
 import { accommodationResolver } from './pages/accommodation-detail/accommodation.resolver';
 import { accommodationsResolver } from './pages/accommodations/accommodations.resolver';
+import { bookingResolver } from './pages/booking/booking.resolver';
 
 const paths = {
   home: ROUTE_PATHS.home[BUILD_LANG],
@@ -110,6 +111,20 @@ export const routes: Routes = [
             ),
         ),
         resolve: { accommodations: accommodationsResolver },
+      },
+      {
+        // Hébergements et services en ligne lus par le resolver (API indisponible : page 503). Les
+        // filtres et l'étape sont dans les paramètres de l'adresse, hors de l'adresse canonique.
+        ...staticPage(
+          'booking',
+          {
+            title: $localize`:@@booking.pageTitle:Réservation · Rysara Hôtel Dakar`,
+            description: $localize`:@@booking.metaDescription:Réservez votre chambre ou votre appartement au Rysara Hôtel, au cœur du Plateau à Dakar.`,
+            crumb: $localize`:@@booking.crumb:Réservation`,
+          },
+          () => import('./pages/booking/booking.component').then((m) => m.BookingComponent),
+        ),
+        resolve: { booking: bookingResolver },
       },
       staticPage(
         'restaurant',

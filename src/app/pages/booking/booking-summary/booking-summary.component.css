@@ -1,0 +1,125 @@
+/* booking-summary : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  position: sticky;
+  top: calc(var(--h-header) + 28px);
+  background: var(--black);
+  color: var(--white);
+}
+.res-sum__media {
+  aspect-ratio: 16/10;
+  background: #151515;
+  display: grid;
+  place-items: center;
+  color: var(--grey-dark);
+  overflow: hidden;
+}
+.res-sum__media img {
+  animation: sumFade 0.45s ease both;
+}
+.res-sum__body {
+  padding: 24px clamp(20px, 2.4vw, 30px) 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+:host .muted {
+  color: var(--grey-dark);
+}
+.res-sum__name {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  text-transform: uppercase;
+  font-size: 26px;
+  line-height: 1.05;
+}
+.res-sum__list {
+  border-top: 1px solid var(--line-dark);
+}
+.res-sum__list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-dark);
+  font-size: 15px;
+}
+.res-sum__list dt {
+  color: var(--grey-dark);
+}
+.res-sum__list dd {
+  text-align: right;
+}
+.res-sum__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 6px;
+}
+.res-sum__total b {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.res-sum__note {
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--grey-dark);
+}
+@media (max-width: 900px) {
+  :host {
+    position: static;
+    order: -1;
+  }
+  .res-sum__media {
+    display: none;
+  }
+}
+.res-sum__link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.res-sum__tag {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  padding: 8px 12px;
+  background: #0000008c;
+  color: var(--white);
+  transition: background 0.3s;
+}
+.res-sum__tag svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+.res-sum__link:hover .res-sum__tag {
+  background: var(--black);
+}
+.res-sum__name-link {
+  background: linear-gradient(currentColor, currentColor) 0 100%/0 1px no-repeat;
+  transition: background-size 0.6s var(--ease);
+}
+.res-sum__name-link:hover {
+  background-size: 100% 1px;
+}
+@keyframes sumFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

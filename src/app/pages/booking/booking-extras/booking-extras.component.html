@@ -1,0 +1,24 @@
+<h3 class="res-svc__title display" i18n="@@booking.extras.title">Services &amp; options</h3>
+<p class="res-hint" i18n="@@booking.extras.hint">
+  Cochez les services souhaités : leur prix s'ajoute à l'estimation de votre séjour.
+</p>
+<div class="svc-list">
+  @for (item of items(); track item.code) {
+    <label class="svc" [attr.data-svc]="item.code"
+      ><input
+        type="checkbox"
+        [value]="item.code"
+        [checked]="item.checked"
+        (change)="toggle(item.code, $event)"
+      /><span class="svc__box" aria-hidden="true"></span
+      ><span class="svc__txt"
+        ><b>{{ item.name }}</b
+        ><small>{{ item.description }}</small></span
+      ><span class="svc__price">{{ item.price }}</span></label
+    >
+  }
+</div>
+<p class="res-svc__note" i18n="@@booking.extras.note">
+  Le transfert est facturé par trajet et par chambre, la voiture avec chauffeur selon les jours
+  utilisés. Les services sur demande sont confirmés par l'hôtel.
+</p>

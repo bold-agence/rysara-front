@@ -1,0 +1,125 @@
+/* booking-extras : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.res-svc__title {
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+:host .res-hint {
+  margin: 10px 0 18px;
+  max-width: 60ch;
+  min-height: 0;
+}
+.svc-list {
+  display: grid;
+  gap: 10px;
+}
+.svc {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  border: 1px solid var(--line);
+  padding: 16px 18px;
+  cursor: pointer;
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+}
+.svc:hover {
+  border-color: var(--grey);
+}
+.svc input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.svc__box {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--grey);
+  position: relative;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.svc__box::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--white);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.25s var(--slow);
+}
+.svc:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--paper);
+}
+.svc input:checked + .svc__box {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.svc input:checked + .svc__box::after {
+  transform: rotate(45deg) scale(1);
+}
+.svc input:focus-visible + .svc__box {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.svc__txt b {
+  display: block;
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  text-transform: uppercase;
+  font-size: 18px;
+  line-height: 1.15;
+}
+.svc__txt small {
+  display: block;
+  color: var(--grey);
+  font-size: 15px;
+  margin-top: 3px;
+}
+.svc__price {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  font-size: 18px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.svc.is-na {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.res-svc__note {
+  color: var(--grey);
+  font-size: 13.5px;
+  margin-top: 14px;
+}
+@media (max-width: 640px) {
+  .svc {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .svc__price {
+    grid-column: 2;
+    font-size: 16.5px;
+  }
+}
+:host([hidden]) {
+  display: none;
+}
+:host(.is-empty) {
+  display: none !important;
+}

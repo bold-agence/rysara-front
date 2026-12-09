@@ -1,0 +1,42 @@
+/* booking-empty : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+:host {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: clamp(22px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  animation: rowIn 0.5s var(--slow) both;
+}
+:host([hidden]) {
+  display: none;
+}
+.res-empty__t {
+  font-family: var(--serif);
+  font-weight: var(--sw);
+  font-variation-settings: var(--sv);
+  text-transform: uppercase;
+  font-size: 24px;
+  line-height: 1.15;
+}
+:host p {
+  max-width: 60ch;
+}
+.res-empty__act {
+  display: flex;
+  gap: 14px 24px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 6px;
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
