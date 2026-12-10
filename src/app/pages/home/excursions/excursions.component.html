@@ -30,9 +30,14 @@
   @for (excursion of excursions; track $index) {
     <figure class="excu__slide" [class.on]="current() === $index">
       <div class="excu__ph" aria-hidden="true">
-        <img decoding="async" class="excu__orn" src="/assets/icone-clair.svg" alt="" /><span>{{
-          comingSoon
-        }}</span>
+        <img
+          decoding="async"
+          class="excu__orn"
+          src="/assets/icone-clair.svg"
+          width="1500"
+          height="1466"
+          alt=""
+        /><span>{{ comingSoon }}</span>
       </div>
       @if (!missing().has($index)) {
         <img

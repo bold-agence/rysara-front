@@ -11,6 +11,15 @@ export type ViewportName = keyof typeof VIEWPORTS;
 export type Source = 'template' | 'site';
 
 /**
+ * Adresses locales des deux sources pendant les tests : le template (e2e/support/static-server.mjs)
+ * et la construction SSR du site, lancés par playwright.config.ts.
+ */
+export const BASE_URLS: Record<Source, string> = {
+  template: 'http://localhost:5500',
+  site: 'http://localhost:4000',
+};
+
+/**
  * API locale lue par le site pendant les captures (et par les tests pour aligner les photos du
  * template sur celles de l'API) : API_URL du .env du site, ou du terminal (qui l'emporte). Aucune
  * valeur par défaut. Elle doit accepter l'origine du site des captures : SITE_URL=http://localhost:4000

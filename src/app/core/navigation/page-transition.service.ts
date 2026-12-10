@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Injectable, Injector, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
 import { BodyClassService } from '../platform/body-class.service';
@@ -22,9 +22,10 @@ export const TRANSITION_TIMINGS = {
   /** Début du tracé de la ligne sous le logo. */
   lineFirstVisit: 500,
   lineNextVisit: 350,
-  /** Saut vers une ancre après l'ouverture. */
-  anchorJump: 60,
 } as const;
+
+/** Écart (px) en dessous duquel deux positions de défilement sont considérées identiques. */
+const SCROLL_TOLERANCE = 2;
 
 /**
  * Écran de chargement et rideau entre les pages, comme le template :
@@ -33,6 +34,10 @@ export const TRANSITION_TIMINGS = {
  * - vers une autre page : le rideau tombe (780 ms), la page change dessous, puis l'écran de chargement
  *   se rejoue (1,1 s) ;
  * - avec moins d'animations demandées : ni rideau ni attente.
+ * Ancre dans l'adresse (`/notre-hotel/#histoire`, à l'ouverture, au retour arrière ou après un clic) :
+ * la page est placée sur la section pendant que l'écran la couvre, puis encore juste avant qu'il se
+ * lève, sans délai. Le visiteur ne voit ni le haut de la page ni de saut. Dans la même page, l'ancre
+ * est rejointe par une glissade (ou un saut, avec moins d'animations).
  * Le HTML rendu par le serveur contient l'écran de chargement fermé ; tout le reste se passe dans le
  * navigateur.
  */
@@ -46,6 +51,7 @@ export class PageTransitionService {
   private readonly smoothScroll = inject(SmoothScrollService);
   private readonly scrollEvents = inject(ScrollEventsService);
   private readonly overlay = inject(OverlayService);
+  private readonly injector = inject(Injector);
 
   /** Rideau levé (classe `done` de l'écran de chargement). */
   readonly loaderDone = signal(false);
@@ -63,6 +69,8 @@ export class PageTransitionService {
   /** Navigation initiale encore en cours au démarrage (sa fin ne doit rien fermer). */
   private initialNavigation = false;
   private lastPath: string | null = null;
+  /** Dernière position donnée par `placeScroll` (pour ne pas déplacer un visiteur qui a défilé). */
+  private placedTop: number | null = null;
   private timers: ReturnType<typeof setTimeout>[] = [];
 
   /** Classes de départ de <body>, posées aussi pendant le rendu serveur. */
@@ -88,9 +96,8 @@ export class PageTransitionService {
     this.lastPath = this.currentPath();
     this.initialNavigation = !this.router.navigated;
     void this.smoothScroll.init();
-    if (!location.hash) {
-      this.smoothScroll.jumpToTop();
-    }
+    // Sous l'écran de chargement : déjà sur la section de l'adresse, ou en haut de la page.
+    this.placeScroll(this.addressFragment());
     this.watchRouter();
     window.addEventListener('pageshow', (event) => {
       // Retour arrière depuis le cache du navigateur : la page est déjà prête.
@@ -164,14 +171,20 @@ export class PageTransitionService {
   private watchRouter(): void {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd && this.initialNavigation) {
-        // Page affichée dès l'ouverture : avec moins d'animations, le rideau peut s'être levé avant
-        // la fin de cette navigation, et le visiteur avoir déjà ouvert le menu ou le panneau.
+        // Page affichée dès l'ouverture : le rideau peut s'être levé avant la fin de cette navigation
+        // (pages qui attendent l'API), et le visiteur avoir déjà ouvert le menu ou le panneau.
         this.initialNavigation = false;
         this.lastPath = this.currentPath();
-        const fragment = this.router.parseUrl(this.router.url).fragment;
+        const fragment = this.routerFragment();
         if (this.finished && fragment) {
-          // Ancre de l'adresse, inconnue du routeur quand le rideau s'est levé.
-          this.placeScroll(fragment, false);
+          // La page hydratée est celle du serveur : la section n'a normalement pas bougé. Sinon, et si
+          // le visiteur n'a pas défilé entre-temps, on la rejoint (saut, sans animation).
+          this.afterRender(() => {
+            const target = this.smoothScroll.anchorTop(fragment);
+            if (target !== null && this.untouched() && !this.near(target)) {
+              this.placeScroll(fragment);
+            }
+          });
         }
       } else if (event instanceof NavigationEnd) {
         this.afterNavigate();
@@ -191,14 +204,16 @@ export class PageTransitionService {
     const path = this.currentPath();
     const samePage = path === this.lastPath;
     this.lastPath = path;
-    const fragment = this.router.parseUrl(this.router.url).fragment;
+    const fragment = this.routerFragment();
 
     if (this.covering) {
-      // Nouvelle page sous le rideau : l'écran de chargement se rejoue.
+      // Nouvelle page sous le rideau : l'écran de chargement se rejoue, et la page est placée sur sa
+      // section (ou en haut) dès qu'elle est affichée, avant que le rideau se lève.
       this.covering = false;
       this.leaving.set(false);
       this.cycle.update((value) => value + 1);
       this.playOpening(false);
+      this.placeOnArrival(fragment);
       this.later(() => this.finish(true), TRANSITION_TIMINGS.nextVisit);
       return;
     }
@@ -213,8 +228,16 @@ export class PageTransitionService {
       }
       return;
     }
-    this.placeScroll(fragment, true);
-    this.focusContent();
+    // Sans rideau : placée dès qu'elle est affichée, avant d'être peinte.
+    this.placeOnArrival(fragment, () => this.focusContent());
+  }
+
+  /** Nouvelle page : placée sur sa section (ou en haut) dès son rendu, avant d'être peinte. */
+  private placeOnArrival(fragment: string | null, then?: () => void): void {
+    this.afterRender(() => {
+      this.placeScroll(fragment);
+      then?.();
+    });
   }
 
   private playOpening(firstVisit: boolean): void {
@@ -233,33 +256,70 @@ export class PageTransitionService {
     }
     this.finished = true;
     this.clearTimers();
-    this.leaving.set(false);
-    this.loaderDone.set(true);
     this.bodyClass.toggle('loading', false);
     this.bodyClass.toggle('ready', true);
     this.smoothScroll.start();
-    this.placeScroll(this.router.parseUrl(this.router.url).fragment, false);
+    // Dernière mise en place, dans la même tâche que le lever du rideau (photos et polices chargées
+    // entre-temps) : la première image peinte est déjà à la bonne position.
+    this.placeScroll(this.initialNavigation ? this.addressFragment() : this.routerFragment());
+    this.leaving.set(false);
+    this.loaderDone.set(true);
     if (afterNavigation) {
       this.focusContent();
     }
   }
 
-  /** En haut de la page, ou à l'ancre de l'adresse (saut immédiat, avec la place de l'en-tête). */
-  private placeScroll(fragment: string | null, immediate: boolean): void {
-    if (!fragment) {
+  /**
+   * Saut immédiat à l'ancre (avec la place de l'en-tête), ou en haut de la page sans ancre ou si elle
+   * n'existe pas. L'en-tête prend ensuite l'état de cette position ; s'il change de hauteur, la position
+   * est recalculée une fois.
+   */
+  private placeScroll(fragment: string | null): void {
+    if (!fragment || !this.smoothScroll.scrollToAnchor(fragment, true)) {
       this.smoothScroll.jumpToTop();
       this.scrollEvents.refresh();
+      this.placedTop = window.scrollY;
       return;
     }
-    const jump = () => {
-      this.smoothScroll.scrollToAnchor(fragment, true);
+    this.scrollEvents.refresh();
+    const target = this.smoothScroll.anchorTop(fragment);
+    if (target !== null && !this.near(target)) {
+      this.smoothScroll.jumpTo(target);
       this.scrollEvents.refresh();
-    };
-    if (immediate) {
-      jump();
-    } else {
-      setTimeout(jump, TRANSITION_TIMINGS.anchorJump);
     }
+    this.placedTop = window.scrollY;
+  }
+
+  /** Ancre de l'adresse du navigateur (avant que le routeur ait fini sa première navigation). */
+  private addressFragment(): string | null {
+    const raw = location.hash.slice(1);
+    if (!raw) {
+      return null;
+    }
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  }
+
+  private routerFragment(): string | null {
+    return this.router.parseUrl(this.router.url).fragment;
+  }
+
+  /** Vrai si la page est à `top` (à la tolérance près). */
+  private near(top: number): boolean {
+    return Math.abs(window.scrollY - top) <= SCROLL_TOLERANCE;
+  }
+
+  /** Vrai si le visiteur n'a pas défilé depuis le dernier placement. */
+  private untouched(): boolean {
+    return this.placedTop !== null && this.near(this.placedTop);
+  }
+
+  /** Après le prochain rendu de l'application (la nouvelle page est dans le DOM, pas encore peinte). */
+  private afterRender(callback: () => void): void {
+    afterNextRender({ write: callback }, { injector: this.injector });
   }
 
   /** Après un changement de page, le focus va au contenu (lecteurs d'écran, clavier). */
