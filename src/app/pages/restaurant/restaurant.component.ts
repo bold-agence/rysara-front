@@ -1,6 +1,7 @@
-import { Component, viewChild } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HOTEL_CONTACT } from '../../core/constants/hotel.constants';
+import { CURRENT_LANG } from '../../core/i18n/current-lang';
 import { FeatureBannerComponent } from '../../shared/components/feature-banner/feature-banner.component';
 import { HeroComponent } from '../../shared/components/hero/hero.component';
 import {
@@ -36,6 +37,11 @@ import { RoutePathPipe } from '../../shared/pipes/route-path.pipe';
 })
 export class RestaurantComponent {
   protected readonly contact = HOTEL_CONTACT;
+  /**
+   * Langue du menu PDF : il n'existe qu'en français. Sur le site anglais, le lien le signale
+   * (« (in French) » et hreflang), en attendant une version anglaise fournie par l'hôtel.
+   */
+  protected readonly menuPdfLang = inject(CURRENT_LANG) === 'fr' ? null : 'fr';
 
   protected readonly hero = {
     kicker: $localize`:@@restaurant.hero.kicker:L'excellence au cœur de la ville`,

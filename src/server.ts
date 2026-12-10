@@ -7,7 +7,12 @@ import {
 import compression from 'compression';
 import express from 'express';
 import { join } from 'node:path';
-import { NO_CACHE, staticCacheControl } from './server/cache-headers';
+import {
+  NO_CACHE,
+  dropConditionalHeaders,
+  setHtmlCacheHeaders,
+  staticCacheControl,
+} from './server/cache-headers';
 import { serverEnvironment } from './server/server-environment';
 import { legacyRedirects, trailingSlashRedirect } from './server/redirects';
 import { runtimeConfigRoute } from './server/runtime-config.route';
@@ -55,9 +60,12 @@ app.use((request, response, next) => {
 
 /**
  * Rendu Angular (pages rendues à la demande ou pré-rendues, 404, 503) : nonce CSP de la requête,
- * adresse publique du site (SITE_URL) à la place du marqueur, et page toujours revalidée.
+ * adresse publique du site (SITE_URL) à la place du marqueur. Une page n'est jamais gardée par le
+ * navigateur ni revalidée en 304 (son nonce change à chaque réponse) ; le cache de 60 s des appels à
+ * l'API, côté serveur, n'en dépend pas.
  */
 app.use((request, response, next) => {
+  dropConditionalHeaders(request.headers);
   angularApp
     .handle(request)
     .then(async (rendered) => {
@@ -65,10 +73,12 @@ app.use((request, response, next) => {
         next();
         return;
       }
-      if (!rendered.headers.has('Cache-Control')) {
+      const isHtml = rendered.headers.get('Content-Type')?.startsWith('text/html') ?? false;
+      if (isHtml) {
+        setHtmlCacheHeaders(rendered.headers);
+      } else if (!rendered.headers.has('Cache-Control')) {
         rendered.headers.set('Cache-Control', NO_CACHE);
       }
-      const isHtml = rendered.headers.get('Content-Type')?.startsWith('text/html') ?? false;
       if (!isHtml || !rendered.body) {
         await writeResponseToNodeResponse(rendered, response);
         return;

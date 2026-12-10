@@ -67,11 +67,16 @@ export class SmoothScrollService {
 
   /** Retour immédiat en haut de la page (changement de page, fin du chargement). */
   jumpToTop(): void {
+    this.jumpTo(0);
+  }
+
+  /** Saut immédiat à une position, Lenis compris. */
+  jumpTo(top: number): void {
     if (!this.isBrowser) {
       return;
     }
-    this.lenis?.scrollTo(0, { immediate: true, force: true });
-    window.scrollTo(0, 0);
+    this.lenis?.scrollTo(top, { immediate: true, force: true });
+    window.scrollTo(0, top);
   }
 
   /** Remonte doucement en haut de la page (bouton « remonter »). */
@@ -105,41 +110,44 @@ export class SmoothScrollService {
   }
 
   /**
-   * Défile jusqu'à une ancre (`top` ou l'identifiant d'une section), en laissant la place de l'en-tête
-   * et de la sous-navigation. `instant` : saut immédiat (arrivée sur une page avec une ancre).
-   * Renvoie `false` si l'ancre n'existe pas dans la page.
+   * Position de défilement d'une ancre (`top` ou l'identifiant d'une section), comme le template : le
+   * haut de la section arrive sous l'en-tête fixe et, s'il y en a une, sous la sous-navigation.
+   * Une seule mesure pour la glissade, le saut immédiat et les mouvements réduits : la règle CSS
+   * `scroll-margin-top` (que Lenis et `scrollIntoView` appliqueraient en plus) n'est pas utilisée.
+   * `null` si l'ancre n'existe pas dans la page.
+   */
+  anchorTop(id: string): number | null {
+    if (!this.isBrowser) {
+      return null;
+    }
+    if (id === 'top') {
+      return 0;
+    }
+    const element = document.getElementById(id);
+    if (!element) {
+      return null;
+    }
+    const subnav = document.querySelector('.subnav') ? SUBNAV_HEIGHT : 0;
+    const top = element.getBoundingClientRect().top + window.scrollY - this.headerHeight() - subnav;
+    return Math.max(0, Math.round(top));
+  }
+
+  /**
+   * Va à une ancre : glissade douce (Lenis, 1,6 s), ou saut immédiat si `instant` (arrivée sur une page,
+   * sous le rideau) ou si le visiteur demande moins d'animations. Renvoie `false` si l'ancre n'existe
+   * pas dans la page.
    */
   scrollToAnchor(id: string, instant = false): boolean {
-    if (!this.isBrowser) {
+    const top = this.anchorTop(id);
+    if (top === null) {
       return false;
     }
-    const element = id === 'top' ? null : document.getElementById(id);
-    if (id !== 'top' && !element) {
-      return false;
-    }
-    const header = document.getElementById('header');
-    const subnav = document.querySelector<HTMLElement>('.subnav');
-    if (instant) {
-      const top = element
-        ? Math.max(
-            0,
-            element.getBoundingClientRect().top +
-              window.scrollY -
-              (header?.offsetHeight ?? 0) -
-              (subnav ? SUBNAV_HEIGHT : 0),
-          )
-        : 0;
-      window.scrollTo(0, top);
-      this.lenis?.scrollTo(top, { immediate: true, force: true });
-      return true;
-    }
-    const offset = -((header?.offsetHeight ?? 0) + (subnav?.offsetHeight ?? 0));
-    if (this.lenis) {
-      this.lenis.scrollTo(element ?? 0, { offset: element ? offset : 0, duration: 1.6 });
-    } else if (element) {
-      element.scrollIntoView({ behavior: this.motion.reducedMotion ? 'auto' : 'smooth' });
+    if (instant || this.motion.reducedMotion) {
+      this.jumpTo(top);
+    } else if (this.lenis) {
+      this.lenis.scrollTo(top, { duration: 1.6 });
     } else {
-      window.scrollTo({ top: 0, behavior: this.motion.reducedMotion ? 'auto' : 'smooth' });
+      window.scrollTo({ top, behavior: 'smooth' });
     }
     return true;
   }

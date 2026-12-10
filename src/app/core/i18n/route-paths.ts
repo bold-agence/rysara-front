@@ -60,6 +60,43 @@ export function absolutePath(key: RouteKey, lang: Lang, params: RouteParams = {}
   return path ? `${prefix}${path}/` : prefix;
 }
 
+/**
+ * Page de la table qui correspond à un chemin de la langue courante (sans préfixe de langue, barres,
+ * paramètres d'adresse et ancre ignorés) : `/notre-hotel/` → `ourHotel`. `null` si aucune page ne
+ * correspond. Sert avant la fin de la première navigation, quand le routeur ne connaît pas encore la
+ * page affichée.
+ */
+export function pageFromPath(
+  path: string,
+  lang: Lang,
+): { readonly key: RouteKey; readonly params: RouteParams } | null {
+  const clean = path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, '');
+  const segments = clean ? clean.split('/') : [];
+  for (const key of Object.keys(ROUTE_PATHS) as RouteKey[]) {
+    const pattern: string = ROUTE_PATHS[key][lang];
+    const parts = pattern ? pattern.split('/') : [];
+    if (parts.length !== segments.length) {
+      continue;
+    }
+    const params: Record<string, string> = {};
+    const matches = parts.every((part, index) => {
+      if (!part.startsWith(':')) {
+        return part === segments[index];
+      }
+      try {
+        params[part.slice(1)] = decodeURIComponent(segments[index]);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    if (matches) {
+      return { key, params };
+    }
+  }
+  return null;
+}
+
 /** Vrai si `value` est une clé de la table (lecture des `data` des routes). */
 export function isRouteKey(value: unknown): value is RouteKey {
   return typeof value === 'string' && Object.hasOwn(ROUTE_PATHS, value);

@@ -9,19 +9,17 @@
  * - Navigateur : le Chrome installé sur la machine (aucun téléchargement), ou PLAYWRIGHT_CHANNEL.
  * - Parcours de réservation (projet `booking`) : `npx playwright test --project=booking`.
  * - Page Contact (projet `contact`) : `npx playwright test --project=contact`.
+ * - Liens et boutons (projet `links`), ancres et rideau image par image (projet `anchors`) :
+ *   `npx playwright test --project=links --project=anchors`.
  * - Données : l'API locale avec les données du seed (API_URL du .env, ou du terminal qui l'emporte),
  *   lancée avec SITE_URL=http://localhost:4000 (le panneau la lit depuis le navigateur).
  */
 // En premier : lecture du .env (une variable du terminal l'emporte), avant viewports.ts.
 import './e2e/support/load-env';
 import { defineConfig } from '@playwright/test';
-import { API_URL, Source, VIEWPORTS, ViewportName } from './e2e/support/viewports';
+import { API_URL, BASE_URLS, Source, VIEWPORTS, ViewportName } from './e2e/support/viewports';
 
 const TEMPLATE_DIR = process.env['RYSARA_TEMPLATE_DIR'] ?? '../rysara-template';
-const BASE_URLS: Record<Source, string> = {
-  template: 'http://localhost:5500',
-  site: 'http://localhost:4000',
-};
 
 const SOURCES: Source[] = ['template', 'site'];
 const VIEWPORT_NAMES = Object.keys(VIEWPORTS) as ViewportName[];
@@ -85,6 +83,24 @@ export default defineConfig({
       name: 'contact',
       testMatch: 'contact/**/*.spec.ts',
       use: { baseURL: BASE_URLS.site, viewport: VIEWPORTS.desktop },
+    },
+    // Liens et boutons (e2e/navigation/links) : le site seulement, en français et en anglais.
+    {
+      name: 'links',
+      testMatch: 'navigation/links.spec.ts',
+      use: { baseURL: BASE_URLS.site, viewport: VIEWPORTS.desktop },
+    },
+    // Ancres (e2e/navigation/anchors) : image par image, site et template. Défilement doux et rideau
+    // actifs (les tests choisissent les mouvements réduits quand il le faut), CSP du site appliquée.
+    {
+      name: 'anchors',
+      testMatch: 'navigation/anchors.spec.ts',
+      use: {
+        baseURL: BASE_URLS.site,
+        viewport: VIEWPORTS.desktop,
+        reducedMotion: 'no-preference',
+        bypassCSP: false,
+      },
     },
   ],
   webServer: [

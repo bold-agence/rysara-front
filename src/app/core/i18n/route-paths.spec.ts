@@ -1,4 +1,12 @@
-import { LANGS, ROUTE_PATHS, RouteKey, absolutePath, isRouteKey, routerPath } from './route-paths';
+import {
+  LANGS,
+  ROUTE_PATHS,
+  RouteKey,
+  absolutePath,
+  isRouteKey,
+  pageFromPath,
+  routerPath,
+} from './route-paths';
 
 describe('route-paths', () => {
   it('builds router paths without language prefix', () => {
@@ -23,6 +31,23 @@ describe('route-paths', () => {
   it('encodes parameters and rejects a missing one', () => {
     expect(routerPath('accommodationDetail', 'fr', { slug: 'a b' })).toBe('/accommodation/a%20b');
     expect(() => routerPath('accommodationDetail', 'fr')).toThrowError(/slug/);
+  });
+
+  it('finds the page of an address, in each language', () => {
+    expect(pageFromPath('/', 'fr')).toEqual({ key: 'home', params: {} });
+    expect(pageFromPath('/notre-hotel/', 'fr')).toEqual({ key: 'ourHotel', params: {} });
+    expect(pageFromPath('/our-hotel/#histoire', 'en')).toEqual({ key: 'ourHotel', params: {} });
+    expect(pageFromPath('/contact/?sujet=sejour', 'fr')).toEqual({ key: 'contact', params: {} });
+    expect(pageFromPath('/accommodation/studio-ella/', 'en')).toEqual({
+      key: 'accommodationDetail',
+      params: { slug: 'studio-ella' },
+    });
+  });
+
+  it('finds no page for an unknown address or one of the other language', () => {
+    expect(pageFromPath('/our-hotel/', 'fr')).toBeNull();
+    expect(pageFromPath('/does-not-exist/', 'fr')).toBeNull();
+    expect(pageFromPath('/accommodation/%E0/', 'fr')).toBeNull();
   });
 
   it('recognises route keys only', () => {

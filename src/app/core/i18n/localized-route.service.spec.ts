@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Location } from '@angular/common';
 import { Router, provideRouter } from '@angular/router';
 import { CURRENT_LANG } from './current-lang';
 import { LocalizedRouteService } from './localized-route.service';
@@ -8,10 +9,11 @@ import { Lang } from './route-paths';
 @Component({ template: '' })
 class EmptyPage {}
 
-function setup(lang: Lang) {
+function setup(lang: Lang, address?: string) {
   TestBed.configureTestingModule({
     providers: [
       { provide: CURRENT_LANG, useValue: lang },
+      ...(address ? [{ provide: Location, useValue: { path: () => address } }] : []),
       provideRouter([
         { path: '', pathMatch: 'full', component: EmptyPage, data: { routeKey: 'home' } },
         {
@@ -56,5 +58,14 @@ describe('LocalizedRouteService', () => {
     await router.navigateByUrl('/does-not-exist');
     expect(service.page().key).toBeNull();
     expect(service.languageLinks().map((link) => link.href)).toEqual(['/', '/en/']);
+  });
+
+  it('reads the page from the address before the first navigation ends', () => {
+    const { service, router } = setup('fr', '/notre-hotel/#histoire');
+    expect(router.navigated).toBe(false);
+    expect(service.languageLinks().map((link) => link.href)).toEqual([
+      '/notre-hotel/',
+      '/en/our-hotel/',
+    ]);
   });
 });
