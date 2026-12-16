@@ -91,10 +91,11 @@ test.describe('Entrées', () => {
 test.describe('Montants de l’API', () => {
   const cases = [
     {
+      // Voiture avec chauffeur : jours préremplis avec les nuits (3 × 25 000).
       name: 'Chambre Standard, 3 nuits, 4 services',
       query: `${stay(3)}&room=chambre-standard`,
       extras: ['trf-in', 'lit-sup', 'chauffeur', 'pressing'],
-      total: '507 500 FCFA',
+      total: '582 500 FCFA',
     },
     {
       name: 'Chambre Standard ×2, 3 nuits',
@@ -112,7 +113,7 @@ test.describe('Montants de l’API', () => {
       name: 'Studio Ella, 10 nuits',
       query: `${stay(10)}&room=studio-ella`,
       extras: ['lit-sup', 'chauffeur'],
-      total: '1 250 000 FCFA',
+      total: '1 500 000 FCFA',
     },
     {
       name: 'Studio Ella, 31 nuits',

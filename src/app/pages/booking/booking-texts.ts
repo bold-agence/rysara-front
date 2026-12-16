@@ -37,6 +37,25 @@ export function nightsLabel(count: number): string {
     : $localize`:@@booking.nights.other:${count}:count: nuits`;
 }
 
+export function daysLabel(count: number): string {
+  return count === 1
+    ? $localize`:@@booking.days.one:${count}:count: jour`
+    : $localize`:@@booking.days.other:${count}:count: jours`;
+}
+
+/**
+ * Nom d'un service, avec ses jours pour un service facturé par jour (`days` null sinon) :
+ * « Voiture avec chauffeur · 2 jours ».
+ */
+export function extraName(name: string, days: number | null): string {
+  return days === null ? name : `${name} · ${daysLabel(days)}`;
+}
+
+/** Jours d'une ligne du devis ou de la demande : sa quantité, pour un service par jour seulement. */
+export function lineDays(line: Pick<StayExtraLine, 'billing' | 'quantity'>): number | null {
+  return line.billing === 'PER_DAY' ? line.quantity : null;
+}
+
 export function roomsLabel(count: number): string {
   return count === 1
     ? $localize`:@@booking.rooms.one:${count}:count: chambre`
@@ -172,6 +191,16 @@ export function minimumNightsText(count: number): string {
 /** Estimation sans dates avec des services chiffrés cochés : « À partir de … + services ». */
 export function withServicesText(amount: string): string {
   return $localize`:@@booking.estimate.withServices:${amount}:amount: + services`;
+}
+
+/**
+ * Détail d'une estimation, sous le total : « Hébergement 530 000 · Services 25 000 ». Les deux
+ * montants viennent tels quels de l'API (accommodationAmount, extrasAmount).
+ */
+export function amountsBreakdown(accommodation: number, extras: number, lang: Lang): string {
+  const lodging = number(accommodation, lang);
+  const services = number(extras, lang);
+  return $localize`:@@booking.estimate.breakdown:Hébergement ${lodging}:accommodation: · Services ${services}:extras:`;
 }
 
 export function onQuoteText(): string {

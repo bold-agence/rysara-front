@@ -1,1 +1,9 @@
 /* review-step : règles reprises de rysara-template/assets/rysara.css (voir scripts/css-inventory.mjs). */
+/* Ajout du site (absent du template) : détail de l'estimation sous le total. */
+.recap__sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--grey);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}

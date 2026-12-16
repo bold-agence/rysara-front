@@ -17,6 +17,12 @@
     <dt i18n="@@booking.summary.estimate">Estimation</dt>
     <dd>{{ amount() }}</dd>
   </div>
+  @if (services(); as services) {
+    <div class="full">
+      <dt i18n="@@booking.recap.services">Services</dt>
+      <dd>{{ services }}</dd>
+    </div>
+  }
 </dl>
 <div class="res-actions">
   <a [routerLink]="'home' | routePath" class="label link" i18n="@@booking.done.home"

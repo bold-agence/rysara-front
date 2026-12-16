@@ -33,6 +33,19 @@ export async function total(page: Page): Promise<string> {
   return plain(await page.locator('.res-sum__total b').textContent());
 }
 
+/** Lignes d'un récapitulatif (`libellé : valeur`). */
+export async function recapRows(page: Page, scope: string): Promise<string[]> {
+  return page
+    .locator(`${scope} .recap > div`)
+    .evaluateAll((rows) =>
+      rows.map(
+        (row) =>
+          `${row.querySelector('dt')?.textContent?.trim()} : ${row.querySelector('dd')?.textContent?.trim()}`,
+      ),
+    )
+    .then((rows) => rows.map(plain));
+}
+
 export async function checkExtras(page: Page, codes: readonly string[]): Promise<void> {
   for (const code of codes) {
     await page.locator(`.svc[data-svc="${code}"]`).click();

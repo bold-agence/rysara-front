@@ -4,18 +4,60 @@
 </p>
 <div class="svc-list">
   @for (item of items(); track item.code) {
-    <label class="svc" [attr.data-svc]="item.code"
-      ><input
+    <!-- Toute la carte coche le service (le libellé la couvre) ; le sélecteur des jours est hors du
+         libellé : il n'entre pas dans le nom de la case. -->
+    <div class="svc" [attr.data-svc]="item.code">
+      <input
         type="checkbox"
+        [id]="'svc-' + item.code"
         [value]="item.code"
         [checked]="item.checked"
+        [attr.aria-describedby]="'svcDesc-' + item.code + ' svcPrice-' + item.code"
         (change)="toggle(item.code, $event)"
       /><span class="svc__box" aria-hidden="true"></span
       ><span class="svc__txt"
-        ><b>{{ item.name }}</b
-        ><small>{{ item.description }}</small></span
-      ><span class="svc__price">{{ item.price }}</span></label
-    >
+        ><label class="svc__name" [for]="'svc-' + item.code"
+          ><b>{{ item.name }}</b></label
+        ><small [id]="'svcDesc-' + item.code">{{ item.description }}</small></span
+      ><span class="svc__side"
+        ><span class="svc__price" [id]="'svcPrice-' + item.code">{{ item.price }}</span>
+        @if (item.days; as days) {
+          <span
+            class="svc__days"
+            role="group"
+            [attr.aria-labelledby]="'svcDaysName-' + item.code"
+            [attr.data-svc-days]="item.code"
+            ><span class="visually-hidden" [id]="'svcDaysName-' + item.code"
+              ><ng-container i18n="@@booking.extras.days">Jours</ng-container> –
+              {{ item.name }}</span
+            ><button
+              type="button"
+              class="svc__step"
+              [attr.aria-disabled]="days.atMin || null"
+              [attr.aria-label]="lessText"
+              [attr.aria-controls]="'svcDays-' + item.code"
+              (click)="step(item.code, days.value, -1)"
+            >
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10" /></svg></button
+            ><span
+              class="svc__count"
+              [id]="'svcDays-' + item.code"
+              aria-live="polite"
+              aria-atomic="true"
+              >{{ days.label }}</span
+            ><button
+              type="button"
+              class="svc__step"
+              [attr.aria-disabled]="days.atMax || null"
+              [attr.aria-label]="moreText"
+              [attr.aria-controls]="'svcDays-' + item.code"
+              (click)="step(item.code, days.value, 1)"
+            >
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" /></svg></button
+          ></span>
+        }
+      </span>
+    </div>
   }
 </div>
 <p class="res-svc__note" i18n="@@booking.extras.note">

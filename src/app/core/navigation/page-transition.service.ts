@@ -7,6 +7,7 @@ import { MotionPreferencesService } from '../platform/motion-preferences.service
 import { STORAGE_KEYS } from '../platform/storage-keys';
 import { ScrollEventsService } from '../scroll/scroll-events.service';
 import { SmoothScrollService } from '../scroll/smooth-scroll.service';
+import { arrivalField } from './anchors';
 import { OverlayService } from './overlay.service';
 
 /** Durées du template (rysara.js), en millisecondes. */
@@ -38,6 +39,8 @@ const SCROLL_TOLERANCE = 2;
  * la page est placée sur la section pendant que l'écran la couvre, puis encore juste avant qu'il se
  * lève, sans délai. Le visiteur ne voit ni le haut de la page ni de saut. Dans la même page, l'ancre
  * est rejointe par une glissade (ou un saut, avec moins d'animations).
+ * Focus à l'arrivée : le contenu de la page, ou, pour une ancre marquée `data-arrival-focus` (formulaire
+ * de Contact), son premier champ ; toujours sans défilement.
  * Le HTML rendu par le serveur contient l'écran de chargement fermé ; tout le reste se passe dans le
  * navigateur.
  */
@@ -229,7 +232,7 @@ export class PageTransitionService {
       return;
     }
     // Sans rideau : placée dès qu'elle est affichée, avant d'être peinte.
-    this.placeOnArrival(fragment, () => this.focusContent());
+    this.placeOnArrival(fragment, () => this.focusContent(fragment));
   }
 
   /** Nouvelle page : placée sur sa section (ou en haut) dès son rendu, avant d'être peinte. */
@@ -261,11 +264,15 @@ export class PageTransitionService {
     this.smoothScroll.start();
     // Dernière mise en place, dans la même tâche que le lever du rideau (photos et polices chargées
     // entre-temps) : la première image peinte est déjà à la bonne position.
-    this.placeScroll(this.initialNavigation ? this.addressFragment() : this.routerFragment());
+    const fragment = this.initialNavigation ? this.addressFragment() : this.routerFragment();
+    this.placeScroll(fragment);
     this.leaving.set(false);
     this.loaderDone.set(true);
     if (afterNavigation) {
-      this.focusContent();
+      this.focusContent(fragment);
+    } else {
+      // Ouverture directe d'une adresse avec ancre : seul un champ demandé reçoit le focus.
+      arrivalField(fragment)?.focus({ preventScroll: true });
     }
   }
 
@@ -322,9 +329,12 @@ export class PageTransitionService {
     afterNextRender({ write: callback }, { injector: this.injector });
   }
 
-  /** Après un changement de page, le focus va au contenu (lecteurs d'écran, clavier). */
-  private focusContent(): void {
-    document.getElementById('top')?.focus({ preventScroll: true });
+  /**
+   * Après un changement de page, le focus va au contenu (lecteurs d'écran, clavier), ou au premier
+   * champ de l'ancre qui le demande. `preventScroll` : la page reste là où elle a été placée.
+   */
+  private focusContent(fragment: string | null): void {
+    (arrivalField(fragment) ?? document.getElementById('top'))?.focus({ preventScroll: true });
   }
 
   private currentPath(): string {
