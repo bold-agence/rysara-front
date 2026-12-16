@@ -193,6 +193,16 @@ export function withServicesText(amount: string): string {
   return $localize`:@@booking.estimate.withServices:${amount}:amount: + services`;
 }
 
+/**
+ * Détail d'une estimation, sous le total : « Hébergement 530 000 · Services 25 000 ». Les deux
+ * montants viennent tels quels de l'API (accommodationAmount, extrasAmount).
+ */
+export function amountsBreakdown(accommodation: number, extras: number, lang: Lang): string {
+  const lodging = number(accommodation, lang);
+  const services = number(extras, lang);
+  return $localize`:@@booking.estimate.breakdown:Hébergement ${lodging}:accommodation: · Services ${services}:extras:`;
+}
+
 export function onQuoteText(): string {
   return $localize`:@@booking.price.onQuote:Sur devis`;
 }

@@ -371,14 +371,18 @@ describe('BookingStore', () => {
       quote.mockReturnValue(pending);
       const store = setup({ in: STAY.in, out: STAY.out, room: 'standard' });
       await start(store);
-      expect(store.estimate()).toMatchObject({ text: '400 000 FCFA', pending: false });
+      expect(store.estimate()).toMatchObject({
+        text: '400 000 FCFA',
+        amount: 400_000,
+        pending: false,
+      });
       store.toggleExtra('trf-in', true);
       await settle();
       expect(store.estimate()).toMatchObject({ text: '400 000 FCFA', pending: true });
       await settle(QUOTE_DEBOUNCE_MS);
       pending.next(testQuote({ amount: null }));
       await settle();
-      expect(store.estimate()).toMatchObject({ text: 'Sur devis', pending: false });
+      expect(store.estimate()).toMatchObject({ text: 'Sur devis', amount: null, pending: false });
     });
 
     it('gives the starting price without dates (times the rooms)', async () => {

@@ -137,6 +137,8 @@ interface QuoteState {
 /** Estimation affichée dans le récapitulatif et la barre du bas. */
 export interface Estimate {
   readonly text: string;
+  /** Montant du séjour affiché (FCFA, de l'API) ; null = sur devis, sans dates ou pas encore connu. */
+  readonly amount: number | null;
   /** Un devis plus récent est attendu : le texte affiché est l'ancien. */
   readonly pending: boolean;
   /** Devis de l'API correspondant au séjour affiché (lignes des services), s'il est là. */
@@ -1142,6 +1144,7 @@ export class BookingStore {
       const amount = done.result.amount;
       return {
         text: amount === null ? onQuoteText() : money(amount, this.lang),
+        amount,
         pending: false,
         quote: done.result,
       };
@@ -1155,18 +1158,24 @@ export class BookingStore {
       const pricedExtras = this.selectedExtras().some(
         (extra) => !extra.onRequest && extra.price !== null,
       );
-      return { text: pricedExtras ? withServicesText(text) : text, pending: false, quote: null };
+      return {
+        text: pricedExtras ? withServicesText(text) : text,
+        amount: null,
+        pending: false,
+        quote: null,
+      };
     }
     const quote = this.quote();
     if (quote) {
       return {
         text: quote.amount === null ? onQuoteText() : money(quote.amount, this.lang),
+        amount: quote.amount,
         pending: false,
         quote,
       };
     }
     if (this.quoteFailed()) {
-      return { text: '–', pending: false, quote: null };
+      return { text: '–', amount: null, pending: false, quote: null };
     }
     const entry = this.availabilityForPrices()?.get(accommodation.slug);
     if (entry && !this.extras().length) {
@@ -1175,11 +1184,12 @@ export class BookingStore {
           entry.accommodationAmount === null
             ? onQuoteText()
             : money(entry.accommodationAmount, this.lang),
+        amount: entry.accommodationAmount,
         pending: false,
         quote: null,
       };
     }
-    return { text: '…', pending: true, quote: null };
+    return { text: '…', amount: null, pending: true, quote: null };
   }
 }
 

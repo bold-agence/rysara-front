@@ -2,6 +2,7 @@ import { Extra } from '../../core/data/extra/extra.model';
 import { testRoom, testStudio } from '../../testing/accommodations';
 import { testAvailability } from '../../testing/stays';
 import {
+  amountsBreakdown,
   cardInfo,
   cardPrice,
   countDetails,
@@ -109,6 +110,15 @@ describe('booking texts', () => {
       expect(extraPrice(extra(), 'fr')).toBe(`25${N}000${N}FCFA / nuit`);
       expect(extraPrice(extra({ billing: 'FLAT', price: 35_000 }), 'fr')).toBe(`35${N}000${N}FCFA`);
       expect(extraPrice(extra({ onRequest: true, price: null }), 'fr')).toBe('Sur demande');
+    });
+
+    it('details an estimate: accommodation and services, without the unit', () => {
+      expect(amountsBreakdown(530_000, 25_000, 'fr')).toBe(
+        `Hébergement 530${N}000 · Services 25${N}000`,
+      );
+      expect(amountsBreakdown(1_200_000, 75_000, 'en')).toBe(
+        'Hébergement 1,200,000 · Services 75,000',
+      );
     });
 
     it('adds « + services » to an estimate without dates', () => {

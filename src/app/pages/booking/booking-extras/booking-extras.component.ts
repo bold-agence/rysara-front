@@ -1,19 +1,22 @@
 import { Component, computed, inject } from '@angular/core';
 import { CURRENT_LANG } from '../../../core/i18n/current-lang';
 import { BookingStore } from '../booking.store';
-import { extraPrice } from '../booking-texts';
+import { daysLabel, extraPrice } from '../booking-texts';
 
-/** Champ « Jours » d'un service par jour coché : valeur et choix (de 1 au nombre de nuits). */
-interface DaysField {
+/** Sélecteur « − 2 jours + » d'un service par jour coché (de 1 au nombre de nuits). */
+interface DaysStepper {
   readonly value: number;
-  readonly choices: readonly number[];
+  readonly label: string;
+  readonly atMin: boolean;
+  readonly atMax: boolean;
 }
 
 /**
- * Services & options de l'étape Séjour (`.res-svc`), affichés une fois l'hébergement choisi : une case
- * par service en ligne, avec son prix du catalogue. Un service facturé par jour (PER_DAY, quel que
- * soit son code), coché avec des dates, reçoit un champ « Jours » (prérempli avec le nombre de
- * nuits). Le montant des services cochés vient du devis de l'API (récapitulatif).
+ * Services & options de l'étape Séjour (`.res-svc`), affichés une fois l'hébergement choisi : une carte
+ * par service en ligne, avec son prix du catalogue (toute la carte coche le service). Un service
+ * facturé par jour (PER_DAY, quel que soit son code), coché avec des dates, reçoit sous son prix un
+ * sélecteur « − 2 jours + » (prérempli avec le nombre de nuits). Le montant des services cochés vient
+ * du devis de l'API (récapitulatif).
  */
 @Component({
   selector: 'div[ry-booking-extras]',
@@ -25,14 +28,13 @@ export class BookingExtrasComponent {
   protected readonly store = inject(BookingStore);
   private readonly lang = inject(CURRENT_LANG);
 
-  /** 1 à n nuits, recalculé seulement quand les nuits changent. */
-  private readonly dayChoices = computed(() =>
-    Array.from({ length: this.store.nights() }, (_, index) => index + 1),
-  );
+  protected readonly lessText = $localize`:@@booking.extras.lessDays:Un jour de moins`;
+  protected readonly moreText = $localize`:@@booking.extras.moreDays:Un jour de plus`;
 
   protected readonly items = computed(() => {
     const checked = this.store.extras();
     const chosen = this.store.chosenExtras();
+    const nights = this.store.nights();
     return this.store.extrasCatalog().map((extra) => {
       const days = chosen.find((item) => item.extra.code === extra.code)?.days ?? null;
       return {
@@ -41,7 +43,15 @@ export class BookingExtrasComponent {
         description: extra.description[this.lang],
         price: extraPrice(extra, this.lang),
         checked: checked.includes(extra.code),
-        days: days === null ? null : ({ value: days, choices: this.dayChoices() } as DaysField),
+        days:
+          days === null
+            ? null
+            : ({
+                value: days,
+                label: daysLabel(days),
+                atMin: days <= 1,
+                atMax: days >= nights,
+              } satisfies DaysStepper),
       };
     });
   });
@@ -50,7 +60,11 @@ export class BookingExtrasComponent {
     this.store.toggleExtra(code, (event.target as HTMLInputElement).checked);
   }
 
-  protected setDays(code: string, event: Event): void {
-    this.store.setExtraDays(code, Number((event.target as HTMLSelectElement).value));
+  /**
+   * « − » ou « + » : le store refuse ce qui sort de 1 à n nuits (bouton grisé, `aria-disabled` : il
+   * garde le focus aux limites, contrairement à `disabled`).
+   */
+  protected step(code: string, value: number, delta: -1 | 1): void {
+    this.store.setExtraDays(code, value + delta);
   }
 }

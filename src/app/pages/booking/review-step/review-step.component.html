@@ -5,7 +5,12 @@
   @for (row of rows(); track row.label) {
     <div [class.full]="row.full">
       <dt>{{ row.label }}</dt>
-      <dd>{{ row.value }}</dd>
+      <dd>
+        {{ row.value }}
+        @if (row.sub) {
+          <small class="recap__sub">{{ row.sub }}</small>
+        }
+      </dd>
     </div>
   }
 </dl>

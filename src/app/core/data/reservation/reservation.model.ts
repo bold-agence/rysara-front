@@ -73,6 +73,11 @@ export interface StayQuote extends StayAmounts {
   readonly roomCount: number;
   /** Hébergement + services chiffrés, en FCFA ; null = sur devis. */
   readonly amount: number | null;
+  /**
+   * Total des services chiffrés, en FCFA (calculé par l'API). Facultatif : tant que l'API ne le
+   * renvoie pas, le détail « Hébergement … · Services … » n'est pas affiché.
+   */
+  readonly extrasAmount?: number | null;
   readonly extras: readonly StayExtraLine[];
 }
 
