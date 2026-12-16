@@ -45,6 +45,11 @@ describe('ContactComponent', () => {
     expect(details[0]).toBe(HOTEL_CONTACT.phone.display);
     expect(details[2]).toBe(HOTEL_CONTACT.email.display);
     expect(page.querySelector('form.cform#contactForm')).not.toBeNull();
+    // Ancre des liens « Demander un devis » : l'enveloppe du formulaire, sans effet d'apparition.
+    const anchor = page.querySelector('#formulaire')!;
+    expect(anchor.hasAttribute('data-arrival-focus')).toBe(true);
+    expect(anchor.classList.contains('reveal')).toBe(false);
+    expect(anchor.querySelector('form#contactForm')).not.toBeNull();
     const items = page.querySelectorAll<HTMLDetailsElement>('details.faq__item');
     expect(items).toHaveLength(13);
     expect(Array.from(items).every((item) => item.getAttribute('name') === 'faq')).toBe(true);

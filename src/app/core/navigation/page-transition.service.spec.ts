@@ -68,6 +68,7 @@ describe('PageTransitionService', () => {
 
   afterEach(() => {
     document.body.className = '';
+    document.getElementById('arrival-dom')?.remove();
     sessionStorage.clear();
     history.replaceState(null, '', '/');
     vi.useRealTimers();
@@ -140,5 +141,74 @@ describe('PageTransitionService', () => {
     await router.navigateByUrl('/autre#salle');
     TestBed.tick();
     expect(calls).toEqual([{ anchor: 'salle', covered: false }]);
+  });
+
+  describe('focus à l’arrivée', () => {
+    /** Contenu de la page (#top) et une ancre de formulaire qui demande le focus sur son 1er champ. */
+    function mountPage(): { top: HTMLElement; field: HTMLElement } {
+      const dom = document.createElement('div');
+      dom.id = 'arrival-dom';
+      dom.innerHTML = `
+        <main id="top" tabindex="-1"></main>
+        <div id="formulaire" data-arrival-focus>
+          <input id="trap" tabindex="-1" /><input id="cName" />
+        </div>
+        <section id="salle"><input id="other" /></section>`;
+      document.body.append(dom);
+      return {
+        top: document.getElementById('top')!,
+        field: document.getElementById('cName')!,
+      };
+    }
+
+    it('focuses the first field of the form anchor once the curtain lifts, without scrolling', async () => {
+      const { field } = mountPage();
+      const focus = vi.spyOn(field, 'focus');
+      setup(false);
+      service.start();
+      await router.navigateByUrl('/');
+      await vi.advanceTimersByTimeAsync(TRANSITION_TIMINGS.firstVisitFallback);
+
+      const navigation = router.navigateByUrl('/autre?sujet=evenement#formulaire');
+      await vi.advanceTimersByTimeAsync(TRANSITION_TIMINGS.curtain);
+      await navigation;
+      TestBed.tick();
+      expect(focus).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(TRANSITION_TIMINGS.nextVisit);
+      expect(document.activeElement).toBe(field);
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
+    it('keeps the focus on the page content for any other anchor', async () => {
+      const { top } = mountPage();
+      setup(false);
+      service.start();
+      await router.navigateByUrl('/');
+      await vi.advanceTimersByTimeAsync(TRANSITION_TIMINGS.firstVisitFallback);
+
+      const navigation = router.navigateByUrl('/autre#salle');
+      await vi.advanceTimersByTimeAsync(TRANSITION_TIMINGS.curtain);
+      await navigation;
+      await vi.advanceTimersByTimeAsync(TRANSITION_TIMINGS.nextVisit);
+      expect(document.activeElement).toBe(top);
+    });
+
+    it('focuses the field when the address is opened directly on the form anchor', async () => {
+      history.replaceState(null, '', '/autre?sujet=evenement#formulaire');
+      const { field } = mountPage();
+      setup(true);
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(document.activeElement).toBe(field);
+    });
+
+    it('moves no focus when the address is opened directly on another anchor', async () => {
+      history.replaceState(null, '', '/#salle');
+      mountPage();
+      setup(true);
+      service.start();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(document.activeElement).toBe(document.body);
+    });
   });
 });

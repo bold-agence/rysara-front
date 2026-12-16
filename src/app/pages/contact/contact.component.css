@@ -84,3 +84,7 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+/* Ajout du site (absent du template) : enveloppe du formulaire, porteuse de l'ancre #formulaire. */
+.contact__form {
+  min-width: 0;
+}

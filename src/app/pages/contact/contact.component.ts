@@ -10,6 +10,7 @@ import { HeroComponent } from '../../shared/components/hero/hero.component';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 import { PageLink } from '../../shared/models/page-link.model';
 import { ContactFaqComponent } from './contact-faq/contact-faq.component';
+import { CONTACT_FORM_ANCHOR } from '../../core/navigation/anchors';
 import { ContactFormComponent } from './contact-form/contact-form.component';
 import { ContactPrices } from './contact-prices';
 import { accessText, faqItems } from './contact-texts';
@@ -34,6 +35,8 @@ import { accessText, faqItems } from './contact-texts';
 })
 export class ContactComponent {
   private readonly lang = inject(CURRENT_LANG);
+  /** Ancre du formulaire (liens « Demander un devis »). */
+  protected readonly formAnchor = CONTACT_FORM_ANCHOR;
   private readonly prices = toSignal(
     inject(ActivatedRoute).data.pipe(map((data) => data['prices'] as ContactPrices)),
     { requireSync: true },

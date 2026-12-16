@@ -8,6 +8,9 @@
  *   coupé, délai dépassé (horloge simulée, aucune attente réelle), champ piège, envoi en cours ;
  * - sujet pré-choisi par `?sujet=` (boutons « Demander un devis » de Séminaires, en français et en
  *   anglais), valeur inconnue ignorée, adresse canonique sans paramètre ;
+ * - ancre `#formulaire` : arrivée sous le rideau déjà sur le formulaire (sous l'en-tête), sujet
+ *   gardé, focus sur le premier champ, sans défilement après le lever du rideau ; aussi avec moins
+ *   d'animations et en ouverture directe ;
  * - montants de la FAQ et du bandeau lus dans l'API ; sans réponse de l'API ou sans le service, les
  *   phrases s'affichent sans montant, avec un renvoi vers le contact ;
  * - FAQ : une seule question ouverte, lien « FAQ » du pied de page ; envoi sans JavaScript (rien
@@ -19,6 +22,7 @@
  */
 import { Page, Request, Route, expect, test } from '@playwright/test';
 import { open, plain } from '../support/booking';
+import { recordFrames, visibleFrames, waitForStill } from '../support/frame-recorder';
 import { API_URL } from '../support/viewports';
 
 /** Coordonnées inventées (domaine réservé example.com, numéro fictif). */
@@ -313,14 +317,14 @@ test.describe('Sujet pré-choisi', () => {
   }) => {
     await open(page, '/seminaires/');
     await page.getByRole('link', { name: 'Demander un devis' }).first().click();
-    await expect(page).toHaveURL(/\/contact\/\?sujet=evenement$/);
+    await expect(page).toHaveURL(/\/contact\/\?sujet=evenement#formulaire$/);
     await expect(page.locator('#cSubject')).toHaveValue('EVENT');
   });
 
   test('anglais : « Request a quote », même paramètre', async ({ page }) => {
     await open(page, '/en/meetings-events/');
     await page.getByRole('link', { name: 'Request a quote' }).first().click();
-    await expect(page).toHaveURL(/\/en\/contact\/\?sujet=evenement$/);
+    await expect(page).toHaveURL(/\/en\/contact\/\?sujet=evenement#formulaire$/);
     await expect(page.locator('#cSubject')).toHaveValue('EVENT');
     await expect(page.locator('#cSubject option:checked')).toHaveText('A meeting or an event');
   });
@@ -336,6 +340,74 @@ test.describe('Sujet pré-choisi', () => {
     await openContact(page, '/contact/?sujet=mariage');
     await expect(page.locator('#cSubject')).toHaveValue('');
     await expect(page).toHaveURL(/\?sujet=mariage$/);
+  });
+});
+
+test.describe('Ancre du formulaire', () => {
+  /** Écart toléré (px) entre le formulaire et sa place, sous l'en-tête. */
+  const TOLERANCE = 2;
+
+  const cases = [
+    { lang: 'fr', from: '/seminaires/', link: 'Demander un devis', to: '/contact/' },
+    { lang: 'en', from: '/en/meetings-events/', link: 'Request a quote', to: '/en/contact/' },
+  ] as const;
+
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    test.describe(`mouvements ${reducedMotion}`, () => {
+      test.use({ reducedMotion });
+
+      for (const item of cases) {
+        test(`${item.lang} : « ${item.link} » → formulaire à sa place, sujet gardé, focus sur le nom`, async ({
+          page,
+        }) => {
+          const recording = await recordFrames(page, 'formulaire');
+          await open(page, item.from);
+          const since = Date.now();
+          await page.getByRole('link', { name: item.link }).first().click();
+          await expect(page).toHaveURL(/\?sujet=evenement#formulaire$/);
+          const final = await waitForStill(page, recording, item.to, { since });
+
+          // Aucune image visible ailleurs que sur le formulaire (ni le haut de la page, ni un saut
+          // après le lever du rideau).
+          const misplaced = visibleFrames(recording.frames, item.to, since).filter(
+            (frame) => frame.offset === null || Math.abs(frame.offset) > TOLERANCE,
+          );
+          expect(misplaced.map((frame) => `y=${frame.y} écart=${frame.offset}`)).toEqual([]);
+          expect(Math.abs(final.offset ?? Infinity)).toBeLessThanOrEqual(TOLERANCE);
+
+          await expect(page.locator('#cSubject')).toHaveValue('EVENT');
+          await expect(page.locator('#cName')).toBeFocused();
+          // Le focus n'a pas fait défiler la page.
+          expect(await page.evaluate(() => Math.round(scrollY))).toBe(final.y);
+        });
+      }
+
+      test('ouverture directe avec l’ancre : formulaire à sa place, focus sur le nom', async ({
+        page,
+      }) => {
+        const recording = await recordFrames(page, 'formulaire');
+        await openContact(page, '/contact/?sujet=restaurant#formulaire');
+        const final = await waitForStill(page, recording, '/contact/');
+        expect(Math.abs(final.offset ?? Infinity)).toBeLessThanOrEqual(TOLERANCE);
+        await expect(page.locator('#cSubject')).toHaveValue('RESTAURANT');
+        await expect(page.locator('#cName')).toBeFocused();
+        expect(await page.evaluate(() => Math.round(scrollY))).toBe(final.y);
+      });
+    });
+  }
+
+  test('liens généraux (menu, pied de page) : page Contact sans sujet ni ancre', async ({
+    page,
+  }) => {
+    await open(page, '/');
+    await expect(
+      page.locator('.footer').getByRole('link', { name: 'Contact', exact: true }),
+    ).toHaveAttribute('href', /\/contact\/?$/);
+    const menuHref = await page
+      .locator('.menu__small a', { hasText: /^Contact$/ })
+      .first()
+      .getAttribute('href');
+    expect(menuHref).toMatch(/\/contact\/?$/);
   });
 });
 

@@ -9,6 +9,7 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 import { TouchTraceDirective } from '../../shared/directives/touch-trace.directive';
 import { PageLink } from '../../shared/models/page-link.model';
 import { RoutePathPipe } from '../../shared/pipes/route-path.pipe';
+import { CONTACT_FORM_ANCHOR } from '../../core/navigation/anchors';
 
 /** Sujet pré-choisi dans le formulaire de contact pour une demande de devis. */
 const QUOTE_QUERY = { sujet: 'evenement' } as const;
@@ -16,7 +17,8 @@ const QUOTE_QUERY = { sujet: 'evenement' } as const;
 /**
  * Séminaires & Événements : manifeste, sous-navigation, séminaires, piliers, forfaits (trait des
  * valeurs au doigt), réceptions (mosaïque et 4 raisons), témoignages et bloc « Parlons de votre projet ».
- * Les demandes de devis mènent au formulaire de contact avec le sujet « événement ».
+ * Les demandes de devis mènent directement au formulaire de contact (ancre #formulaire), avec le
+ * sujet « événement ».
  */
 @Component({
   selector: 'ry-events',
@@ -36,6 +38,7 @@ const QUOTE_QUERY = { sujet: 'evenement' } as const;
 })
 export class EventsComponent {
   protected readonly quoteQuery = QUOTE_QUERY;
+  protected readonly formAnchor = CONTACT_FORM_ANCHOR;
 
   protected readonly hero = {
     kicker: $localize`:@@events.hero.kicker:Le Rysara, partenaire de vos événements`,
@@ -73,6 +76,7 @@ export class EventsComponent {
       label: $localize`:@@events.quote:Demander un devis`,
       route: 'contact',
       queryParams: QUOTE_QUERY,
+      fragment: CONTACT_FORM_ANCHOR,
     } satisfies PageLink,
   };
 }
