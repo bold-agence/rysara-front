@@ -45,7 +45,7 @@
       ><span class="rf__val" [class.is-empty]="!store.search().checkOut">{{ checkOutText() }}</span>
     </button>
     <div class="rf">
-      <label for="rsQty" i18n="@@booking.filters.rooms">Chambres</label
+      <label for="rsQty" i18n="@@booking.filters.rooms">Nombre</label
       ><select id="rsQty" (change)="store.setRooms(readNumber($event))">
         @for (choice of choices.rooms; track choice) {
           <option [value]="choice" [selected]="choice === store.search().rooms">

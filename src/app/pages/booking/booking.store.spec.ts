@@ -469,6 +469,110 @@ describe('BookingStore', () => {
     });
   });
 
+  describe('services facturés par jour', () => {
+    /** Un service par jour au code quelconque : rien n'est lié à un code écrit en dur. */
+    const NAVETTE: Extra = { ...extra('navette'), price: 20_000, billing: 'PER_DAY' };
+
+    async function withPerDay(params: Record<string, string> = {}, saved?: unknown) {
+      const store = setup({ in: STAY.in, out: STAY.out, room: 'standard', ...params }, saved);
+      store.extrasCatalog.set([...EXTRAS, NAVETTE]);
+      await start(store);
+      await settle(QUOTE_DEBOUNCE_MS);
+      return store;
+    }
+
+    const days = (store: BookingStore) =>
+      store.chosenExtras().find((item) => item.extra.code === 'navette')?.days;
+
+    it('prefills the days with the nights, and asks a quote with { code, days }', async () => {
+      const store = await withPerDay();
+      store.toggleExtra('navette', true);
+      store.toggleExtra('trf-in', true);
+      expect(days(store)).toBe(3);
+      await settle(QUOTE_DEBOUNCE_MS);
+      expect(quote).toHaveBeenLastCalledWith(
+        expect.objectContaining({ extras: ['trf-in', { code: 'navette', days: 3 }] }),
+      );
+
+      store.setExtraDays('navette', 2);
+      expect(days(store)).toBe(2);
+      await settle(QUOTE_DEBOUNCE_MS);
+      expect(quote).toHaveBeenLastCalledWith(
+        expect.objectContaining({ extras: ['trf-in', { code: 'navette', days: 2 }] }),
+      );
+    });
+
+    it('keeps the days from 1 to the nights, and only for a checked per-day service', async () => {
+      const store = await withPerDay();
+      store.toggleExtra('navette', true);
+      for (const wrong of [0, 4, 1.5, Number.NaN]) {
+        store.setExtraDays('navette', wrong);
+        expect(days(store)).toBe(3);
+      }
+      store.toggleExtra('trf-in', true);
+      store.setExtraDays('trf-in', 2);
+      store.setExtraDays('lit-sup', 2);
+      expect(store.extraDays()).toEqual({});
+      expect(store.chosenExtras().find((item) => item.extra.code === 'trf-in')?.days).toBeNull();
+    });
+
+    it('brings the days down to shorter dates, and drops them without dates', async () => {
+      const store = await withPerDay();
+      store.toggleExtra('navette', true);
+      store.setExtraDays('navette', 2);
+      store.setDates(STAY.in, '2030-03-13');
+      expect(days(store)).toBe(1);
+      store.setDates(STAY.in, '2030-03-17');
+      expect(days(store)).toBe(2);
+      store.setDates('', '');
+      expect(days(store)).toBeNull();
+    });
+
+    it('forgets the days when the service is unchecked (checked again: the nights)', async () => {
+      const store = await withPerDay();
+      store.toggleExtra('navette', true);
+      store.setExtraDays('navette', 1);
+      store.toggleExtra('navette', false);
+      expect(store.extraDays()).toEqual({});
+      store.toggleExtra('navette', true);
+      expect(days(store)).toBe(3);
+    });
+
+    it('sends the days with the request', async () => {
+      const store = await withPerDay();
+      store.toggleExtra('navette', true);
+      store.setExtraDays('navette', 2);
+      store.goTo('details');
+      for (const [field, value] of Object.entries(GUEST)) {
+        store.setDetail(field as keyof typeof GUEST, value);
+      }
+      store.setTermsAccepted(true);
+      expect(store.goTo('review')).toBe(true);
+      store.send();
+      expect(request).toHaveBeenCalledWith(
+        expect.objectContaining({ extras: [{ code: 'navette', days: 2 }] }),
+      );
+    });
+
+    it('keeps the days in sessionStorage, and ignores what is not a whole number of days', async () => {
+      const store = await withPerDay();
+      store.toggleExtra('navette', true);
+      store.setExtraDays('navette', 2);
+      await settle();
+      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.booking) ?? '{}');
+      expect(saved.extraDays).toEqual({ navette: 2 });
+
+      TestBed.resetTestingModule();
+      route = new FakeRoute();
+      const restored = await withPerDay(
+        {},
+        { ...saved, extraDays: { navette: 2, zero: 0, text: '2', half: 1.5, list: [] } },
+      );
+      expect(restored.extraDays()).toEqual({ navette: 2 });
+      expect(days(restored)).toBe(2);
+    });
+  });
+
   describe('étape Séjour', () => {
     it('tells what is missing before going on', async () => {
       const store = setup();

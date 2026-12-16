@@ -46,6 +46,7 @@ import { StayAvailability } from '../../core/data/availability/availability.mode
 import { AvailabilityService } from '../../core/data/availability/availability.service';
 import { Extra } from '../../core/data/extra/extra.model';
 import {
+  ExtraChoice,
   ReservationRequest,
   ReservationResult,
   ReservationStay,
@@ -94,9 +95,23 @@ export interface DoneBooking {
 interface SavedBooking {
   readonly search: BookingSearch;
   readonly extras: readonly string[];
+  /** Jours choisis pour les services par jour (code → jours), seulement ceux changés. */
+  readonly extraDays?: ExtraDays;
   readonly sort: BookingSort;
   readonly reached: BookingStep;
   readonly done?: DoneBooking;
+}
+
+/** Jours choisis par le visiteur pour les services facturés par jour (code → jours). */
+export type ExtraDays = Readonly<Record<string, number>>;
+
+/**
+ * Un service coché, avec ses jours : un nombre pour un service facturé par jour quand les dates
+ * sont choisies (de 1 au nombre de nuits), null sinon.
+ */
+export interface ChosenExtra {
+  readonly extra: Extra;
+  readonly days: number | null;
 }
 
 /** Résultat de « Vérifier ma demande » : `ok`, ou ce qui reçoit le focus. */
@@ -164,7 +179,7 @@ function paramMapKey(params: ParamMap): string {
  *   réécrit l'adresse sans nouvelle entrée d'historique ; un changement d'étape en ajoute une (le
  *   bouton Retour du navigateur revient à l'étape précédente). Une adresse qui change sans le store
  *   (retour arrière, panneau « Réserver » ouvert sur cette page) est relue.
- * - **sessionStorage** (`rysara-resa`) : recherche, services, tri, étape atteinte. Lu après
+ * - **sessionStorage** (`rysara-resa`) : recherche, services (et leurs jours), tri, étape atteinte. Lu après
  *   l'hydratation ; il complète l'adresse (qui l'emporte pour la recherche), ou la remplace si
  *   l'adresse est nue (lien « Réserver » du menu).
  * - **API** : disponibilités dès que les dates sont choisies, devis 250 ms après le dernier
@@ -189,6 +204,11 @@ export class BookingStore {
   readonly search = signal<BookingSearch>(DEFAULT_SEARCH);
   /** Codes des services cochés. */
   readonly extras = signal<readonly string[]>([]);
+  /**
+   * Jours changés par le visiteur (services par jour cochés). Un service absent d'ici prend le
+   * nombre de nuits ; une valeur au-delà des nuits (dates raccourcies) est ramenée aux nuits.
+   */
+  readonly extraDays = signal<ExtraDays>({});
   readonly sort = signal<BookingSort>('reco');
   readonly page = signal(1);
   readonly step = signal<BookingStep>('stay');
@@ -313,6 +333,29 @@ export class BookingStore {
     return this.extrasCatalog().filter((extra) => codes.includes(extra.code));
   });
 
+  /**
+   * Services cochés avec leurs jours : un service facturé par jour (quel qu'il soit) prend les jours
+   * choisis, sinon le nombre de nuits, toujours de 1 au nombre de nuits. Sans dates : pas de jours.
+   */
+  readonly chosenExtras = computed<readonly ChosenExtra[]>(() => {
+    const nights = this.nights();
+    const chosen = this.extraDays();
+    return this.selectedExtras().map((extra) => ({
+      extra,
+      days:
+        extra.billing === 'PER_DAY' && nights > 0
+          ? Math.min(Math.max(chosen[extra.code] ?? nights, 1), nights)
+          : null,
+    }));
+  });
+
+  /** Les services tels que l'API les attend : code seul, ou `{ code, days }` (service par jour). */
+  private readonly extraChoices = computed<ExtraChoice[]>(() =>
+    this.chosenExtras().map(({ extra, days }) =>
+      days === null ? extra.code : { code: extra.code, days },
+    ),
+  );
+
   /** Le séjour à chiffrer (dates et hébergement choisis), ou null. */
   private readonly stayToQuote = computed<ReservationStay | null>(() => {
     const accommodation = this.selected();
@@ -327,7 +370,7 @@ export class BookingStore {
       roomCount: search.rooms,
       adults: search.adults,
       children: search.children,
-      extras: this.selectedExtras().map((extra) => extra.code),
+      extras: this.extraChoices(),
     };
   });
   private readonly quoteKey = computed(() => {
@@ -412,6 +455,7 @@ export class BookingStore {
       }
       if (saved.search.accommodation === search.accommodation) {
         this.extras.set(saved.extras);
+        this.extraDays.set(saved.extraDays ?? {});
       }
       this.sort.set(saved.sort);
       this.reached.set(saved.reached);
@@ -469,9 +513,31 @@ export class BookingStore {
     this.stayMessage.set('');
   }
 
+  /** Coche ou décoche un service ; décoché, il oublie ses jours (recoché : le nombre de nuits). */
   toggleExtra(code: string, checked: boolean): void {
     const codes = this.extras().filter((item) => item !== code);
     this.extras.set(checked ? [...codes, code] : codes);
+    if (!checked) {
+      this.forgetDays([code]);
+    }
+  }
+
+  /** Champ « Jours » d'un service par jour coché : de 1 au nombre de nuits (sinon ignoré). */
+  setExtraDays(code: string, days: number): void {
+    const known = this.chosenExtras().some(
+      (item) => item.extra.code === code && item.days !== null,
+    );
+    if (known && Number.isInteger(days) && days >= 1 && days <= this.nights()) {
+      this.extraDays.update((chosen) => ({ ...chosen, [code]: days }));
+    }
+  }
+
+  private forgetDays(codes: readonly string[]): void {
+    if (codes.some((code) => code in this.extraDays())) {
+      this.extraDays.update((chosen) =>
+        Object.fromEntries(Object.entries(chosen).filter(([code]) => !codes.includes(code))),
+      );
+    }
   }
 
   /** « Voir tous les hébergements » : l'onglet Tous. */
@@ -489,6 +555,7 @@ export class BookingStore {
   reset(): void {
     this.search.set(DEFAULT_SEARCH);
     this.extras.set([]);
+    this.extraDays.set({});
     this.sort.set('reco');
     this.page.set(1);
     this.stayMessage.set('');
@@ -626,7 +693,7 @@ export class BookingStore {
       roomCount: search.rooms,
       adults: search.adults,
       children: search.children,
-      extras: this.selectedExtras().map((extra) => extra.code),
+      extras: this.extraChoices(),
       firstName: details.firstName.trim(),
       lastName: details.lastName.trim(),
       email: details.email.trim(),
@@ -744,6 +811,7 @@ export class BookingStore {
       if (!sameSearch(search, before)) {
         if (search.accommodation !== before.accommodation) {
           this.extras.set([]);
+          this.extraDays.set({});
         }
         this.search.set(search);
         this.page.set(1);
@@ -788,6 +856,7 @@ export class BookingStore {
     const saved: SavedBooking = {
       search: this.search(),
       extras: this.extras(),
+      extraDays: this.extraDays(),
       sort: this.sort(),
       reached: this.reached(),
       ...(done ? { done } : {}),
@@ -810,6 +879,7 @@ export class BookingStore {
         extras: Array.isArray(value.extras)
           ? value.extras.filter((code): code is string => typeof code === 'string')
           : [],
+        extraDays: readExtraDays(value.extraDays),
         sort: BOOKING_SORTS.includes(value.sort as BookingSort)
           ? (value.sort as BookingSort)
           : 'reco',
@@ -1010,6 +1080,7 @@ export class BookingStore {
       // Service retiré entre-temps : il disparaît de la liste et du choix.
       this.extrasCatalog.update((list) => list.filter((item) => !goneExtras.includes(item.code)));
       this.extras.update((codes) => codes.filter((code) => !goneExtras.includes(code)));
+      this.forgetDays(goneExtras);
       this.stayMessage.set(fieldErrorMessage('UNKNOWN_EXTRA'));
       return;
     }
@@ -1147,6 +1218,18 @@ function detailsMessage(problems: Partial<Record<GuestField, DetailsProblem>>): 
 /** Coupure réseau ou délai dépassé pendant l'envoi (choix validé : pas de clé d'idempotence). */
 function uncertainSendText(): string {
   return $localize`:@@booking.error.sendUncertain:La connexion a été interrompue pendant l'envoi : votre demande est peut-être partie. Avant de l'envoyer de nouveau, vérifiez si vous avez reçu un e-mail de notre part, ou appelez l'hôtel au ${HOTEL_CONTACT.phone.display}:phone:.`;
+}
+
+/** Jours relus de sessionStorage : seulement des entiers d'au moins 1 (bornés ensuite aux nuits). */
+function readExtraDays(value: unknown): ExtraDays {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, number] => Number.isInteger(entry[1]) && entry[1] >= 1,
+    ),
+  );
 }
 
 function isDoneBooking(value: unknown): value is DoneBooking {

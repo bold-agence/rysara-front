@@ -13,12 +13,12 @@
  * lancée avec SITE_URL=http://localhost:4000). Limite de l'API : 3 demandes par minute et par
  * adresse IP ; un passage n'en fait qu'une.
  */
-import { Page, Route, expect, test } from '@playwright/test';
+import { Route, expect, test } from '@playwright/test';
 import {
   GUEST,
   open,
-  plain,
   reachReview,
+  recapRows,
   recordQuotes,
   recordRequests,
   settled,
@@ -27,19 +27,6 @@ import {
 } from '../support/booking';
 
 const UNCERTAIN = 'votre demande est peut-être partie';
-
-/** Lignes d'un récapitulatif (`libellé : valeur`). */
-async function recapRows(page: Page, scope: string): Promise<string[]> {
-  return page
-    .locator(`${scope} .recap > div`)
-    .evaluateAll((rows) =>
-      rows.map(
-        (row) =>
-          `${row.querySelector('dt')?.textContent?.trim()} : ${row.querySelector('dd')?.textContent?.trim()}`,
-      ),
-    )
-    .then((rows) => rows.map(plain));
-}
 
 /** Erreur de l'API au format de rysara-api. */
 function apiError(status: number, code: string, extra: Record<string, unknown> = {}) {
@@ -64,6 +51,7 @@ test.describe('Demande réelle', () => {
       'Départ : sam. 13 mars 2027',
       'Invités : 2 adultes',
       `Heure d'arrivée : ${GUEST.arrivalTime}`,
+      'Services : Transfert aéroport → hôtel',
       `Nom : ${GUEST.firstName} ${GUEST.lastName}`,
       `Téléphone : ${GUEST.phone}`,
       `E-mail : ${GUEST.email}`,
@@ -100,6 +88,7 @@ test.describe('Demande réelle', () => {
     expect(await recapRows(page, '.res-done')).toEqual([
       `Référence : ${result.reference}`,
       `Estimation : ${estimate}`,
+      'Services : Transfert aéroport → hôtel',
     ]);
     expect(sent).toHaveLength(1);
 
@@ -216,6 +205,7 @@ test.describe('Envoi : réponses simulées', () => {
     expect(await recapRows(page, '.res-done')).toEqual([
       'Référence : RY-9001',
       `Estimation : ${estimate}`,
+      'Services : Transfert aéroport → hôtel',
     ]);
     expect(sent).toHaveLength(1);
   });
@@ -358,7 +348,10 @@ test.describe('Envoi : réponses simulées', () => {
     await page.locator('#rsSend').click();
     await expect(page).toHaveURL(/step=done/);
     expect(website).toBe('https://spam.example.com');
-    expect(await recapRows(page, '.res-done')).toEqual(['Estimation : Sur devis']);
+    expect(await recapRows(page, '.res-done')).toEqual([
+      'Estimation : Sur devis',
+      'Services : Transfert aéroport → hôtel',
+    ]);
   });
 
   test('anglais : demande en anglais, heure d’arrivée en français, Merci traduit', async ({
@@ -382,6 +375,7 @@ test.describe('Envoi : réponses simulées', () => {
     expect(await recapRows(page, '.res-done')).toEqual([
       'Reference : RY-9003',
       `Estimate : ${estimate}`,
+      'Services : Airport → hotel transfer',
     ]);
   });
 });

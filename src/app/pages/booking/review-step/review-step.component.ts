@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { CURRENT_LANG } from '../../../core/i18n/current-lang';
 import { ARRIVAL_TIMES } from '../booking-details';
-import { cardPrice, formatDate, partyLabel } from '../booking-texts';
+import { cardPrice, extraName, formatDate, partyLabel } from '../booking-texts';
 import { BookingStore } from '../booking.store';
 
 interface RecapRow {
@@ -59,6 +59,8 @@ export class ReviewStepComponent {
         $localize`:@@booking.recap.arrivalTime:Heure d'arrivée`,
         time ? time.label() : $localize`:@@booking.recap.timeUnknown:Non précisée`,
       ),
+      // Après une paire de lignes : la grille à deux colonnes reste alignée.
+      ...this.servicesRows(),
       row(
         $localize`:@@booking.recap.name:Nom`,
         `${details.firstName.trim()} ${details.lastName.trim()}`.trim(),
@@ -73,6 +75,21 @@ export class ReviewStepComponent {
     }
     return rows;
   });
+
+  /** Services envoyés, sur toute la largeur : « Transfert, Voiture avec chauffeur · 2 jours ». */
+  private servicesRows(): RecapRow[] {
+    const chosen = this.store.chosenExtras();
+    if (!chosen.length) {
+      return [];
+    }
+    return [
+      {
+        label: $localize`:@@booking.recap.services:Services`,
+        value: chosen.map(({ extra, days }) => extraName(extra.name[this.lang], days)).join(', '),
+        full: true,
+      },
+    ];
+  }
 
   /**
    * « 507 500 FCFA · 3 nuits × 132 500 FCFA · services compris » : montant de l'API, détail de la

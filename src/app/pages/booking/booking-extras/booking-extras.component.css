@@ -107,6 +107,43 @@
   font-size: 13.5px;
   margin-top: 14px;
 }
+/* Ajout du site (absent du template) : champ « Jours » d'un service par jour coché, accolé sous sa
+   ligne, aligné sur son texte (18 px de marge + 18 px de case + 16 px d'écart). */
+.svc-days {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--ink);
+  border-top: 0;
+  background: var(--paper);
+  padding: 0 18px 14px 52px;
+}
+.svc-days label {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.svc-days select {
+  border: 1px solid var(--line);
+  background: var(--white);
+  font: inherit;
+  font-size: 16.5px;
+  color: var(--ink);
+  min-width: 76px;
+  min-height: 44px;
+  padding: 4px 10px;
+  transition: border-color 0.3s;
+}
+.svc-days select:hover,
+.svc-days select:focus-visible {
+  border-color: var(--ink);
+}
+.svc-days select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 @media (max-width: 640px) {
   .svc {
     grid-template-columns: auto minmax(0, 1fr);
@@ -115,6 +152,9 @@
   .svc__price {
     grid-column: 2;
     font-size: 16.5px;
+  }
+  .svc-days {
+    padding-left: 48px;
   }
 }
 :host([hidden]) {

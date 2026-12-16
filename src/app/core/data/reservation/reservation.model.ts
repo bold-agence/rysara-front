@@ -2,6 +2,13 @@ import { StayAmounts } from '../availability/availability.model';
 import { BillingMode } from '../extra/extra.model';
 import { Language, LocalizedText } from '../localized-text.model';
 
+/**
+ * Un service coché tel qu'il est envoyé à l'API : son code seul, ou, pour un service facturé par
+ * jour (PER_DAY), `{ code, days }` avec de 1 au nombre de nuits du séjour (au-delà : 400 TOO_LARGE
+ * sur `extras.N.days`).
+ */
+export type ExtraChoice = string | { readonly code: string; readonly days: number };
+
 /** Statut d'une réservation (une demande du site est toujours PENDING à sa création). */
 export type ReservationStatus = 'PENDING' | 'CONFIRMED' | 'DECLINED' | 'CANCELLED';
 
@@ -19,8 +26,8 @@ export interface ReservationStay {
   readonly adults: number;
   /** 0 par défaut. */
   readonly children?: number;
-  /** Codes des services cochés, chacun une fois. */
-  readonly extras?: readonly string[];
+  /** Services cochés, chacun une fois (code seul, ou code et jours pour un service par jour). */
+  readonly extras?: readonly ExtraChoice[];
 }
 
 /**
@@ -48,7 +55,7 @@ export interface StayExtraLine {
   readonly billing: BillingMode;
   /** null = sur demande. */
   readonly unitPrice: number | null;
-  /** null = jours inconnus (service à la journée demandé sur le site). */
+  /** Nombre d'unités : 1 (forfait), les nuits, ou les jours envoyés ; null = jours non envoyés. */
   readonly quantity: number | null;
   /** null = sans montant (sur demande, ou jours inconnus). */
   readonly amount: number | null;

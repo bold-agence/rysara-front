@@ -3,7 +3,15 @@ import { RouterLink } from '@angular/router';
 import { CURRENT_LANG } from '../../../core/i18n/current-lang';
 import { RoutePathPipe } from '../../../shared/pipes/route-path.pipe';
 import { BookingStore } from '../booking.store';
-import { categoryName, extraLineText, formatDate, nightsLabel, partyLabel } from '../booking-texts';
+import {
+  categoryName,
+  extraLineText,
+  extraName,
+  formatDate,
+  lineDays,
+  nightsLabel,
+  partyLabel,
+} from '../booking-texts';
 
 /**
  * Récapitulatif (`aside.res-sum`) : photo et nom de l'hébergement choisi (liens vers sa fiche), dates,
@@ -49,18 +57,21 @@ export class BookingSummaryComponent {
     };
   });
 
-  /** Services cochés : montant de la ligne du devis, ou prix du catalogue en l'attendant. */
+  /**
+   * Services cochés (« Voiture avec chauffeur · 2 jours ») : montant de la ligne du devis, ou prix du
+   * catalogue en l'attendant. Les jours sont ceux du champ (à l'étape Merci : ceux de la demande).
+   */
   protected readonly extras = computed(() => {
     const lines = this.store.estimate()?.quote?.extras ?? [];
-    return this.store.selectedExtras().map((extra) => ({
-      code: extra.code,
-      name: extra.name[this.lang],
-      amount: extraLineText(
-        extra,
-        lines.find((line) => line.code === extra.code),
-        this.lang,
-      ),
-    }));
+    const finished = this.store.finished();
+    return this.store.chosenExtras().map(({ extra, days }) => {
+      const line = lines.find((item) => item.code === extra.code);
+      return {
+        code: extra.code,
+        name: extraName(extra.name[this.lang], finished && line ? lineDays(line) : days),
+        amount: extraLineText(extra, line, this.lang),
+      };
+    });
   });
 
   protected readonly total = computed(() => this.store.estimate()?.text ?? '–');

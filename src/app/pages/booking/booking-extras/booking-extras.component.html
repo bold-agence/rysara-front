@@ -4,18 +4,32 @@
 </p>
 <div class="svc-list">
   @for (item of items(); track item.code) {
-    <label class="svc" [attr.data-svc]="item.code"
-      ><input
-        type="checkbox"
-        [value]="item.code"
-        [checked]="item.checked"
-        (change)="toggle(item.code, $event)"
-      /><span class="svc__box" aria-hidden="true"></span
-      ><span class="svc__txt"
-        ><b>{{ item.name }}</b
-        ><small>{{ item.description }}</small></span
-      ><span class="svc__price">{{ item.price }}</span></label
-    >
+    <div class="svc-item">
+      <label class="svc" [attr.data-svc]="item.code"
+        ><input
+          type="checkbox"
+          [value]="item.code"
+          [checked]="item.checked"
+          (change)="toggle(item.code, $event)"
+        /><span class="svc__box" aria-hidden="true"></span
+        ><span class="svc__txt"
+          ><b>{{ item.name }}</b
+          ><small>{{ item.description }}</small></span
+        ><span class="svc__price">{{ item.price }}</span></label
+      >
+      @if (item.days; as days) {
+        <div class="svc-days" [attr.data-svc-days]="item.code">
+          <label [for]="'svcDays-' + item.code"
+            ><ng-container i18n="@@booking.extras.days">Jours</ng-container
+            ><span class="visually-hidden"> – {{ item.name }}</span></label
+          ><select [id]="'svcDays-' + item.code" (change)="setDays(item.code, $event)">
+            @for (choice of days.choices; track choice) {
+              <option [value]="choice" [selected]="choice === days.value">{{ choice }}</option>
+            }
+          </select>
+        </div>
+      }
+    </div>
   }
 </div>
 <p class="res-svc__note" i18n="@@booking.extras.note">

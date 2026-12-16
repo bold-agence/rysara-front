@@ -37,6 +37,25 @@ export function nightsLabel(count: number): string {
     : $localize`:@@booking.nights.other:${count}:count: nuits`;
 }
 
+export function daysLabel(count: number): string {
+  return count === 1
+    ? $localize`:@@booking.days.one:${count}:count: jour`
+    : $localize`:@@booking.days.other:${count}:count: jours`;
+}
+
+/**
+ * Nom d'un service, avec ses jours pour un service facturé par jour (`days` null sinon) :
+ * « Voiture avec chauffeur · 2 jours ».
+ */
+export function extraName(name: string, days: number | null): string {
+  return days === null ? name : `${name} · ${daysLabel(days)}`;
+}
+
+/** Jours d'une ligne du devis ou de la demande : sa quantité, pour un service par jour seulement. */
+export function lineDays(line: Pick<StayExtraLine, 'billing' | 'quantity'>): number | null {
+  return line.billing === 'PER_DAY' ? line.quantity : null;
+}
+
 export function roomsLabel(count: number): string {
   return count === 1
     ? $localize`:@@booking.rooms.one:${count}:count: chambre`

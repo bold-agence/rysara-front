@@ -6,9 +6,12 @@ import {
   cardPrice,
   countDetails,
   countText,
+  daysLabel,
   emptyCategoryTexts,
   extraLineText,
+  extraName,
   extraPrice,
+  lineDays,
   formatDate,
   money,
   partyLabel,
@@ -129,6 +132,31 @@ describe('booking texts', () => {
       expect(extraLineText(extra(), { ...line, unitPrice: null, amount: null }, 'fr')).toBe(
         'Sur demande',
       );
+    });
+    it('names a per-day service with its days, whatever its code', () => {
+      expect(daysLabel(1)).toBe('1 jour');
+      expect(daysLabel(2)).toBe('2 jours');
+      expect(extraName('Voiture avec chauffeur', 2)).toBe('Voiture avec chauffeur · 2 jours');
+      expect(extraName('Navette golf', 1)).toBe('Navette golf · 1 jour');
+      expect(extraName('Transfert aéroport', null)).toBe('Transfert aéroport');
+      expect(lineDays({ billing: 'PER_DAY', quantity: 2 })).toBe(2);
+      expect(lineDays({ billing: 'PER_DAY', quantity: null })).toBeNull();
+      expect(lineDays({ billing: 'PER_NIGHT', quantity: 3 })).toBeNull();
+      expect(lineDays({ billing: 'FLAT', quantity: 1 })).toBeNull();
+    });
+
+    it('gives the quote line of a per-day service with its days', () => {
+      const chauffeur = extra({ code: 'chauffeur', billing: 'PER_DAY' });
+      const line = {
+        code: 'chauffeur',
+        name: { fr: '', en: '' },
+        billing: 'PER_DAY' as const,
+        unitPrice: 25_000,
+        quantity: 2,
+        amount: 50_000,
+      };
+      expect(extraLineText(chauffeur, line, 'fr')).toBe(`+ 50${N}000${N}FCFA (2 × 25${N}000)`);
+      expect(extraLineText(chauffeur, undefined, 'fr')).toBe(`25${N}000${N}FCFA / jour`);
     });
   });
 

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { HOTEL_CONTACT } from '../../../core/constants/hotel.constants';
 import { CURRENT_LANG } from '../../../core/i18n/current-lang';
 import { RoutePathPipe } from '../../../shared/pipes/route-path.pipe';
-import { money, onQuoteText } from '../booking-texts';
+import { extraName, lineDays, money, onQuoteText } from '../booking-texts';
 import { BookingStore } from '../booking.store';
 
 /**
@@ -30,6 +30,14 @@ export class DoneStepComponent {
   });
 
   protected readonly reference = computed(() => this.store.done()?.result.reference ?? null);
+
+  /** Services de la demande, tels que l'API les a enregistrés (« … · 2 jours »), ou null. */
+  protected readonly services = computed(() => {
+    const lines = this.store.done()?.result.extras ?? [];
+    return lines.length
+      ? lines.map((line) => extraName(line.name[this.lang], lineDays(line))).join(', ')
+      : null;
+  });
 
   protected readonly amount = computed(() => {
     const amount = this.store.done()?.result.amount ?? null;
