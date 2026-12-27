@@ -2,7 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap, convertToParamMap } from '@angular/router';
 import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
-import { HOTEL_CONTACT } from '../../../core/constants/hotel.constants';
+import { HotelInfo } from '../../../core/data/settings/hotel-info';
+import { TEST_HOTEL_INFO, provideHotelInfo } from '../../../testing/hotel-info';
 import { ContactMessage, MessageReceipt } from '../../../core/data/message/message.model';
 import { MessageService } from '../../../core/data/message/message.service';
 import { ApiError } from '../../../core/http/api-error';
@@ -14,7 +15,7 @@ describe('ContactFormComponent', () => {
   let send: ReturnType<typeof vi.fn<(message: ContactMessage) => Observable<MessageReceipt>>>;
   let query: BehaviorSubject<ParamMap>;
 
-  function render(params: Record<string, string> = {}) {
+  function render(params: Record<string, string> = {}, hotel: HotelInfo | null = TEST_HOTEL_INFO) {
     send = vi.fn<(message: ContactMessage) => Observable<MessageReceipt>>(() =>
       of({ received: true }),
     );
@@ -24,6 +25,7 @@ describe('ContactFormComponent', () => {
         { provide: CURRENT_LANG, useValue: 'fr' },
         { provide: MessageService, useValue: { send } },
         { provide: ActivatedRoute, useValue: { queryParamMap: query } },
+        provideHotelInfo(hotel),
       ],
     });
     const fixture = TestBed.createComponent(ContactFormComponent);
@@ -194,7 +196,7 @@ describe('ContactFormComponent', () => {
     fill();
     submit();
     expect(error()).toContain('le service est momentanément indisponible');
-    expect(error()).toContain(HOTEL_CONTACT.phone.display);
+    expect(error()).toContain(TEST_HOTEL_INFO.phone.display);
     expect(button().disabled).toBe(false);
   });
 
@@ -205,7 +207,24 @@ describe('ContactFormComponent', () => {
     submit();
     expect(error()).toBe(
       "La connexion a été interrompue pendant l'envoi : votre message est peut-être parti. " +
-        `En cas de doute, renvoyez-le ou appelez-nous au ${HOTEL_CONTACT.phone.display}.`,
+        `En cas de doute, renvoyez-le ou appelez-nous au ${TEST_HOTEL_INFO.phone.display}.`,
+    );
+  });
+
+  it('without the API phone, the error messages do not quote any number', () => {
+    const { fill, submit, error } = render({}, null);
+    send.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+    fill();
+    submit();
+    expect(error()).toBe(
+      "Votre message n'a pas pu être envoyé : le service est momentanément indisponible. " +
+        'Réessayez dans quelques instants.',
+    );
+    send.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    submit();
+    expect(error()).toBe(
+      "La connexion a été interrompue pendant l'envoi : votre message est peut-être parti. " +
+        'En cas de doute, renvoyez-le.',
     );
   });
 

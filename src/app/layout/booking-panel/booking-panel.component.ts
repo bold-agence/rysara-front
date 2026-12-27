@@ -15,7 +15,7 @@ import {
   Accommodation,
   AccommodationCategory,
 } from '../../core/data/accommodation/accommodation.model';
-import { HOTEL_CONTACT } from '../../core/constants/hotel.constants';
+import { HotelInfoStore } from '../../core/data/settings/hotel-info.store';
 import { CURRENT_LANG } from '../../core/i18n/current-lang';
 import { routerPath } from '../../core/i18n/route-paths';
 import { OverlayService } from '../../core/navigation/overlay.service';
@@ -61,7 +61,8 @@ const CHILD_CHOICES = [0, 1, 2] as const;
 })
 export class BookingPanelComponent {
   protected readonly overlay = inject(OverlayService);
-  protected readonly phone = HOTEL_CONTACT.phone;
+  /** Téléphone de l'API ; sans lui, pas de ligne « Une question ? ». */
+  protected readonly hotel = inject(HotelInfoStore).info;
   private readonly motion = inject(MotionPreferencesService);
   private readonly router = inject(Router);
   private readonly lang = inject(CURRENT_LANG);

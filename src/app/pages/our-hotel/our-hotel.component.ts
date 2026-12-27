@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { HOTEL_CONTACT } from '../../core/constants/hotel.constants';
+import { Component, computed, inject } from '@angular/core';
+import { HOTEL_MAPS_URL } from '../../core/constants/hotel.constants';
+import { HotelInfoStore } from '../../core/data/settings/hotel-info.store';
 import { ContactCtaComponent } from '../../shared/components/contact-cta/contact-cta.component';
 import { FeatureBannerComponent } from '../../shared/components/feature-banner/feature-banner.component';
 import { HeroComponent } from '../../shared/components/hero/hero.component';
@@ -39,14 +40,22 @@ export class OurHotelComponent {
     text: $localize`:@@ourHotel.location.text:Le quartier d'affaires et historique de Dakar. Rendez-vous professionnels, découverte de la capitale ou détente en bord de mer : tout est à portée de main, dans un environnement calme où il fait bon se reposer après une journée bien remplie.`,
     action: {
       label: $localize`:@@ourHotel.location.map:Voir le plan d'accès`,
-      href: HOTEL_CONTACT.mapsUrl,
+      href: HOTEL_MAPS_URL,
       external: true,
     } satisfies PageLink,
   };
 
+  private readonly hotel = inject(HotelInfoStore).info;
+  /** Accroche du bloc contact : rue et ville de l'API (« 8, Avenue des Jambaars · Dakar »). */
+  protected readonly contactKicker = computed(() => {
+    const hotel = this.hotel();
+    return hotel
+      ? [hotel.street, hotel.city].filter(Boolean).join(' · ')
+      : $localize`:@@ourHotel.contact.kickerNoAddress:Rysara Hôtel · Dakar`;
+  });
+
   protected readonly contact = {
     imageAlt: $localize`:@@ourHotel.contact.imageAlt:Accueil d'un client à la réception`,
-    kicker: $localize`:@@ourHotel.contact.kicker:8, avenue des Jambaars · Dakar`,
     heading: $localize`:@@ourHotel.contact.title:Notre équipe est à votre écoute`,
     text: $localize`:@@ourHotel.contact.text:De votre arrivée à votre départ, la réception vous accueille 24 h/24 pour faire de votre séjour une expérience inoubliable.`,
     action: {

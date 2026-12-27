@@ -4,5 +4,7 @@
   @if (fixLabel(); as label) {
     <button type="button" class="btn label" (click)="fix.emit(reason())">{{ label }}</button>
   }
-  <a [href]="phone.href" class="label link">{{ callText }}</a>
+  @if (call(); as call) {
+    <a [href]="call.href" class="label link">{{ call.text }}</a>
+  }
 </div>

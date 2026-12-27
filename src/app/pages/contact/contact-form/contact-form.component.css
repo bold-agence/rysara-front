@@ -39,3 +39,17 @@
 .cform__done[hidden] {
   display: none;
 }
+/* Ajout du site (absent du template) : « Vos informations servent uniquement à répondre à votre
+   demande. » tient sur une ligne, le bouton passant dessous s'il manque de place. Retour à la ligne
+   sur téléphone (640 px et moins) et de 901 à 1023 px, où la colonne du formulaire est trop étroite
+   (deux colonnes) : la phrase y prend deux lignes, toujours en 13,5 px. */
+@media (min-width: 641px) {
+  .cform__legal {
+    max-width: none;
+  }
+}
+@media (min-width: 641px) and (max-width: 900px), (min-width: 1024px) {
+  .cform__legal {
+    white-space: nowrap;
+  }
+}

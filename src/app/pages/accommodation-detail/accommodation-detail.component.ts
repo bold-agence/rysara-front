@@ -24,7 +24,7 @@ import { CATEGORY_FEATURES } from '../../core/data/accommodation/accommodation-t
 import { Accommodation, StayPackages } from '../../core/data/accommodation/accommodation.model';
 import { IconShape, parseIconShapes } from '../../core/data/icon/icon-shapes';
 import { IconService } from '../../core/data/icon/icon.service';
-import { HOTEL_CONTACT } from '../../core/constants/hotel.constants';
+import { HotelInfoStore } from '../../core/data/settings/hotel-info.store';
 import { CURRENT_LANG } from '../../core/i18n/current-lang';
 import { absolutePath } from '../../core/i18n/route-paths';
 import { SeoService } from '../../core/seo/seo.service';
@@ -83,7 +83,8 @@ const PACKAGE_KEYS: readonly (keyof StayPackages)[] = [
 export class AccommodationDetailComponent {
   protected readonly lang = inject(CURRENT_LANG);
   private readonly seo = inject(SeoService);
-  protected readonly phone = HOTEL_CONTACT.phone;
+  /** Téléphone de l'API ; sans lui, la note s'arrête au prix estimatif. */
+  protected readonly hotel = inject(HotelInfoStore).info;
   protected readonly sectionIds = CATEGORY_SECTION_IDS;
 
   protected readonly labels = {

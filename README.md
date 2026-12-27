@@ -166,11 +166,15 @@ séparée (`@angular/localize`) ; les adresses finissent par une barre (`/notre-
 
 Mode de rendu de chaque route : `src/app/app.routes.server.ts`.
 
-| Route (FR et EN)                                                          | Mode         |
-| ------------------------------------------------------------------------- | ------------ |
-| Accueil, Nos hébergements, fiches, Réservation                            | Serveur      |
-| Notre hôtel, Restaurant, Séminaires, Contact, pages légales, Confirmation | Pré-rendu    |
-| Toute autre adresse                                                       | Serveur, 404 |
+| Route (FR et EN)    | Mode         |
+| ------------------- | ------------ |
+| Toutes les pages    | Serveur      |
+| Toute autre adresse | Serveur, 404 |
+
+Aucune page n'est pré-rendue : coordonnées et horaires (GET /api/settings, sur toutes les pages),
+prix (GET /api/extras, FAQ et CGV) et hébergements viennent de l'API à chaque rendu (cache serveur
+de 60 s). Sans réponse de l'API, une page s'affiche sans coordonnées ni montants plutôt qu'avec des
+valeurs fausses (les pages qui ne peuvent pas s'en passer affichent la 503).
 
 Une page qui ne peut pas charger ses données affiche, **sous la même adresse**, la page 404
 (hébergement inconnu ou masqué) ou la page « service momentanément indisponible » (statut 503,
@@ -180,10 +184,6 @@ n'a pas le bloc « Paiement sur place », comme la 404 du template.
 Dans le navigateur, Angular reprend la page rendue par le serveur sans la refaire (hydratation,
 `withI18nSupport()` dans `app.config.ts` : sans lui, les textes traduits empêchent l'hydratation et
 toute la page est détruite puis recréée au démarrage).
-
-Les pages pré-rendues (`dist/rysara-front/browser/**/index.html`) passent elles aussi par le
-rendu Angular du serveur, qui les sert telles quelles : nonce et adresse du site y sont posés à
-chaque requête.
 
 ## Captures (comparaison avec le template)
 

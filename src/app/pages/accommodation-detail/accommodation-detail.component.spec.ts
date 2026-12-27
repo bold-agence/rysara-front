@@ -6,7 +6,9 @@ import { Accommodation } from '../../core/data/accommodation/accommodation.model
 import { IconService } from '../../core/data/icon/icon.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { PageSeo } from '../../core/seo/seo.model';
+import { HotelInfo } from '../../core/data/settings/hotel-info';
 import { testRoom, testStudio } from '../../testing/accommodations';
+import { TEST_HOTEL_INFO, provideHotelInfo } from '../../testing/hotel-info';
 import { AccommodationDetailComponent } from './accommodation-detail.component';
 
 const ICONS = [
@@ -15,7 +17,11 @@ const ICONS = [
   { code: 'unsafe', label: 'Script', svg: '<script>alert(1)</script>' },
 ];
 
-function render(accommodation: Accommodation, online = of([accommodation, testStudio()])) {
+function render(
+  accommodation: Accommodation,
+  online = of([accommodation, testStudio()]),
+  hotel: HotelInfo | null = TEST_HOTEL_INFO,
+) {
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   // jsdom n'a pas ResizeObserver (carrousel « Nos autres hébergements »).
   vi.stubGlobal(
@@ -33,6 +39,7 @@ function render(accommodation: Accommodation, online = of([accommodation, testSt
       { provide: AccommodationCatalogService, useValue: { online: () => online } },
       { provide: IconService, useValue: { list: () => of(ICONS) } },
       { provide: SeoService, useValue: seo },
+      provideHotelInfo(hotel),
     ],
   });
   const fixture = TestBed.createComponent(AccommodationDetailComponent);
@@ -120,7 +127,11 @@ describe('AccommodationDetailComponent', () => {
     expect(data.page).toEqual({ key: 'accommodationDetail', params: { slug: 'chambre-test' } });
     expect(data.image).toBe('/assets/g/test-1.webp');
     expect(data.imageAlt).toBe('Photo 1');
-    const [breadcrumb] = data.jsonLd!({ siteUrl: 'https://www.example.com', lang: 'fr' }) as {
+    const [breadcrumb] = data.jsonLd!({
+      siteUrl: 'https://www.example.com',
+      lang: 'fr',
+      hotel: null,
+    }) as {
       itemListElement: { name: string; item: string }[];
     }[];
     expect(breadcrumb.itemListElement.map((item) => item.item)).toEqual([
@@ -128,5 +139,19 @@ describe('AccommodationDetailComponent', () => {
       'https://www.example.com/nos-hebergements/',
       'https://www.example.com/accommodation/chambre-test/',
     ]);
+  });
+
+  it('« Une question ? » with the API phone, nothing about it without', () => {
+    let { page } = render(testRoom());
+    let note = page.querySelector('.room-card__note')!;
+    expect(note.querySelector('a[href="tel:+221301234567"]')!.textContent).toBe(
+      TEST_HOTEL_INFO.phone.display,
+    );
+    expect(note.textContent).toContain('Une question ?');
+    TestBed.resetTestingModule();
+    ({ page } = render(testRoom(), undefined, null));
+    note = page.querySelector('.room-card__note')!;
+    expect(note.querySelector('a')).toBeNull();
+    expect(note.textContent!.trim()).toBe('* Prix estimatif, variable selon les saisons.');
   });
 });

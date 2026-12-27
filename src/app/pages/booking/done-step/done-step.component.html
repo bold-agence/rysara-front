@@ -2,9 +2,12 @@
 <h2 class="res-step__title display" id="t5" tabindex="-1">{{ title() }}</h2>
 <p class="body" i18n="@@booking.done.text">
   Notre équipe vérifie la disponibilité et vous confirme votre séjour par e-mail dans les plus brefs
-  délais. Pour toute question :
-  <a [href]="contact.phone.href" class="link">{{ contact.phone.display }}</a> ·
-  <a [href]="contact.email.href" class="link">{{ contact.email.display }}</a>
+  délais.
+  @if (hotel(); as contact) {
+    Pour toute question :
+    <a [href]="contact.phone.href" class="link">{{ contact.phone.display }}</a> ·
+    <a [href]="contact.email.href" class="link">{{ contact.email.display }}</a>
+  }
 </p>
 <dl class="recap">
   @if (reference(); as reference) {

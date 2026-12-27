@@ -4,6 +4,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { RuntimeConfigService } from '../config/runtime-config.service';
+import { HotelInfoStore } from '../data/settings/hotel-info.store';
 import { CURRENT_LANG } from '../i18n/current-lang';
 import { pageOf } from '../i18n/localized-route.service';
 import { LANGS, Lang, absolutePath } from '../i18n/route-paths';
@@ -33,6 +34,7 @@ export class SeoService {
   private readonly router = inject(Router);
   private readonly config = inject(RuntimeConfigService);
   private readonly lang = inject(CURRENT_LANG);
+  private readonly hotel = inject(HotelInfoStore);
   private readonly renderer: Renderer2 = inject(RendererFactory2).createRenderer(null, null);
   /** Numéro de la dernière mise à jour : une réponse tardive de /config.json ne l'écrase pas. */
   private generation = 0;
@@ -107,7 +109,11 @@ export class SeoService {
     this.setMeta('property', 'og:url', canonical);
     this.setMeta('property', 'og:image', absoluteImageUrl(siteUrl, seo.image ?? DEFAULT_SEO_IMAGE));
     this.setMeta('property', 'og:image:alt', seo.imageAlt ?? null);
-    this.setJsonLd(seo.jsonLd ? serializeJsonLd(seo.jsonLd({ siteUrl, lang: this.lang })) : null);
+    this.setJsonLd(
+      seo.jsonLd
+        ? serializeJsonLd(seo.jsonLd({ siteUrl, lang: this.lang, hotel: this.hotel.info() }))
+        : null,
+    );
   }
 
   /** Écrit (ou retire, avec `null`) une balise <meta>. */

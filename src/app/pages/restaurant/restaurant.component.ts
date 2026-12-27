@@ -1,6 +1,6 @@
-import { Component, inject, viewChild } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HOTEL_CONTACT } from '../../core/constants/hotel.constants';
+import { HotelInfoStore } from '../../core/data/settings/hotel-info.store';
 import { CURRENT_LANG } from '../../core/i18n/current-lang';
 import { FeatureBannerComponent } from '../../shared/components/feature-banner/feature-banner.component';
 import { HeroComponent } from '../../shared/components/hero/hero.component';
@@ -36,7 +36,8 @@ import { RoutePathPipe } from '../../shared/pipes/route-path.pipe';
   styleUrl: './restaurant.component.css',
 })
 export class RestaurantComponent {
-  protected readonly contact = HOTEL_CONTACT;
+  /** Téléphone et WhatsApp de l'API ; sans eux, ni bouton d'appel ni numéro dans le texte. */
+  protected readonly hotel = inject(HotelInfoStore).info;
   /**
    * Langue du menu PDF : il n'existe qu'en français. Sur le site anglais, le lien le signale
    * (« (in French) » et hreflang), en attendant une version anglaise fournie par l'hôtel.
@@ -80,11 +81,12 @@ export class RestaurantComponent {
       $localize`:@@restaurant.table.titleLine1:Réservez`,
       $localize`:@@restaurant.table.titleLine2:votre table`,
     ],
-    action: {
-      label: HOTEL_CONTACT.phone.display,
-      href: HOTEL_CONTACT.phone.href,
-    } satisfies PageLink,
   };
+  /** Bouton du bandeau « Réservez votre table » : le numéro de l'hôtel, s'il est connu. */
+  protected readonly tableAction = computed<PageLink | null>(() => {
+    const phone = this.hotel()?.phone;
+    return phone ? { label: phone.display, href: phone.href } : null;
+  });
 
   private readonly lightbox = viewChild.required(LightboxComponent);
 

@@ -1,5 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
-import { HOTEL_CONTACT } from '../../../core/constants/hotel.constants';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { HotelInfoStore } from '../../../core/data/settings/hotel-info.store';
 import { AccommodationCategory } from '../../../core/data/accommodation/accommodation.model';
 import { EmptyReason } from '../booking-list';
 import {
@@ -35,8 +35,17 @@ export class BookingEmptyComponent {
   /** Clic sur la correction proposée. */
   readonly fix = output<BookingEmptyReason>();
 
-  protected readonly phone = HOTEL_CONTACT.phone;
-  protected readonly callText = $localize`:@@booking.empty.call:Appeler l'hôtel · ${HOTEL_CONTACT.phone.display}:phone:`;
+  /** « Appeler l'hôtel · +221… » : seulement si l'API donne le téléphone. */
+  protected readonly call = computed(() => {
+    const phone = this.hotel()?.phone;
+    return phone
+      ? {
+          href: phone.href,
+          text: $localize`:@@booking.empty.call:Appeler l'hôtel · ${phone.display}:phone:`,
+        }
+      : null;
+  });
+  private readonly hotel = inject(HotelInfoStore).info;
 
   protected readonly texts = computed<EmptyTexts>(() => {
     switch (this.reason()) {

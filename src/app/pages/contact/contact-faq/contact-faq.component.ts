@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { HotelInfoStore } from '../../../core/data/settings/hotel-info.store';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { FaqItem, faqIntro } from '../contact-texts';
 
@@ -17,5 +18,6 @@ import { FaqItem, faqIntro } from '../contact-texts';
 export class ContactFaqComponent {
   readonly items = input.required<readonly FaqItem[]>();
 
-  protected readonly intro = faqIntro();
+  private readonly hotel = inject(HotelInfoStore).info;
+  protected readonly intro = computed(() => faqIntro(this.hotel()));
 }

@@ -4,7 +4,8 @@ import { ROUTE_PATHS, RouteKey } from './core/i18n/route-paths';
 import { RouteSeo } from './core/seo/seo.model';
 import { serverRoutes } from './app.routes.server';
 import { routes } from './app.routes';
-import { contactPricesResolver } from './pages/contact/contact.resolver';
+import { extraPricesResolver } from './core/data/extra/extra-prices.resolver';
+import { hotelInfoResolver } from './core/data/settings/hotel-info.resolver';
 
 const pages = routes[0].children ?? [];
 const route = (key: RouteKey): Route | undefined =>
@@ -37,7 +38,11 @@ describe('routes', () => {
   it('gives the indexed pages a breadcrumb with absolute addresses', () => {
     for (const key of WITH_BREADCRUMB) {
       expect(seoOf(key).noindex, key).toBeUndefined();
-      const [breadcrumb] = seoOf(key).jsonLd!({ siteUrl: 'https://www.example.com', lang: 'en' });
+      const [breadcrumb] = seoOf(key).jsonLd!({
+        siteUrl: 'https://www.example.com',
+        lang: 'en',
+        hotel: null,
+      });
       const items = breadcrumb['itemListElement'] as { item: string }[];
       expect(items.map((item) => item.item)).toEqual([
         'https://www.example.com/en/',
@@ -46,15 +51,22 @@ describe('routes', () => {
     }
   });
 
-  it('prerenders the fixed pages and renders on demand the pages with API amounts', () => {
+  it('renders every page on demand: coordinates and amounts come from the API', () => {
     const mode = (key: RouteKey) =>
       serverRoutes.find((serverRoute) => serverRoute.path === ROUTE_PATHS[key].fr)?.renderMode;
-    expect(mode('home')).toBe(RenderMode.Server);
-    // Contact : montants de la navette et du chauffeur lus dans l'API à chaque rendu.
-    expect(mode('contact')).toBe(RenderMode.Server);
-    expect(route('contact')!.resolve).toEqual({ prices: contactPricesResolver });
-    for (const key of [...PRESENTATION, ...NOT_INDEXED]) {
-      expect(mode(key), key).toBe(RenderMode.Prerender);
+    for (const key of Object.keys(ROUTE_PATHS) as RouteKey[]) {
+      expect(mode(key), key).toBe(RenderMode.Server);
     }
+    expect(
+      serverRoutes.some((serverRoute) => serverRoute.renderMode === RenderMode.Prerender),
+    ).toBe(false);
+    // Montants des services : FAQ de Contact et CGV.
+    expect(route('contact')!.resolve).toEqual({ prices: extraPricesResolver });
+    expect(route('terms')!.resolve).toEqual({ prices: extraPricesResolver });
+  });
+
+  it('reads the hotel coordinates on every navigation, from the root route', () => {
+    expect(routes[0].resolve).toEqual({ hotel: hotelInfoResolver });
+    expect(routes[0].runGuardsAndResolvers).toBe('always');
   });
 });

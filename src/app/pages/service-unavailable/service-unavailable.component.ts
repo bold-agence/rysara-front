@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HOTEL_CONTACT } from '../../core/constants/hotel.constants';
+import { HotelInfoStore } from '../../core/data/settings/hotel-info.store';
 import { setResponseStatus } from '../../core/navigation/status-pages';
 import { SimpleHeroComponent } from '../../shared/components/simple-hero/simple-hero.component';
 import { RoutePathPipe } from '../../shared/pipes/route-path.pipe';
@@ -24,7 +24,8 @@ export class ServiceUnavailableComponent {
   };
 
   private readonly document = inject(DOCUMENT);
-  protected readonly contact = HOTEL_CONTACT;
+  /** Téléphone de l'API, souvent absent ici (API en panne) : la phrase s'en passe alors. */
+  protected readonly hotel = inject(HotelInfoStore).info;
 
   constructor() {
     setResponseStatus(503);

@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TimeoutError, timeout } from 'rxjs';
-import { HOTEL_CONTACT } from '../../../core/constants/hotel.constants';
+import { HotelInfoStore } from '../../../core/data/settings/hotel-info.store';
 import { MessageSubject } from '../../../core/data/message/message.model';
 import { MessageService } from '../../../core/data/message/message.service';
 import { ApiError, toApiError } from '../../../core/http/api-error';
@@ -73,6 +73,8 @@ export class ContactFormComponent {
   private readonly messages = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  /** Téléphone cité par les messages d'erreur d'envoi (sans lui, le message ne le cite pas). */
+  private readonly hotel = inject(HotelInfoStore).info;
   private readonly host = inject<ElementRef<HTMLFormElement>>(ElementRef);
 
   protected readonly subjects = SUBJECTS;
@@ -200,7 +202,7 @@ export class ContactFormComponent {
   private onError(error: unknown): void {
     this.sending.set(false);
     if (error instanceof TimeoutError) {
-      this.message.set(uncertainText());
+      this.message.set(uncertainText(this.hotel()?.phone.display ?? null));
       return;
     }
     const apiError = error instanceof ApiError ? error : toApiError(error);
@@ -216,10 +218,13 @@ export class ContactFormComponent {
         return;
     }
     if (apiError.status === 0) {
-      this.message.set(uncertainText());
+      this.message.set(uncertainText(this.hotel()?.phone.display ?? null));
     } else if (apiError.status >= 500) {
+      const phone = this.hotel()?.phone.display;
       this.message.set(
-        $localize`:@@contact.error.unavailable:Votre message n'a pas pu être envoyé : le service est momentanément indisponible. Réessayez dans quelques instants, ou appelez-nous au ${HOTEL_CONTACT.phone.display}:phone:.`,
+        phone
+          ? $localize`:@@contact.error.unavailable:Votre message n'a pas pu être envoyé : le service est momentanément indisponible. Réessayez dans quelques instants, ou appelez-nous au ${phone}:phone:.`
+          : $localize`:@@contact.error.unavailableNoPhone:Votre message n'a pas pu être envoyé : le service est momentanément indisponible. Réessayez dans quelques instants.`,
       );
     } else {
       this.message.set(apiErrorMessage(apiError));
@@ -274,6 +279,8 @@ function problemsMessage(
 }
 
 /** Coupure réseau ou délai dépassé : le message a pu arriver (renvoi sans risque). */
-function uncertainText(): string {
-  return $localize`:@@contact.error.uncertain:La connexion a été interrompue pendant l'envoi : votre message est peut-être parti. En cas de doute, renvoyez-le ou appelez-nous au ${HOTEL_CONTACT.phone.display}:phone:.`;
+function uncertainText(phone: string | null): string {
+  return phone
+    ? $localize`:@@contact.error.uncertain:La connexion a été interrompue pendant l'envoi : votre message est peut-être parti. En cas de doute, renvoyez-le ou appelez-nous au ${phone}:phone:.`
+    : $localize`:@@contact.error.uncertainNoPhone:La connexion a été interrompue pendant l'envoi : votre message est peut-être parti. En cas de doute, renvoyez-le.`;
 }

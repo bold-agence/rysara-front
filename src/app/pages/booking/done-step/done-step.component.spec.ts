@@ -2,18 +2,21 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CURRENT_LANG } from '../../../core/i18n/current-lang';
+import { TEST_HOTEL_INFO, provideHotelInfo } from '../../../testing/hotel-info';
 import { testQuote } from '../../../testing/stays';
+import { HotelInfo } from '../../../core/data/settings/hotel-info';
 import { BookingStore, DoneBooking } from '../booking.store';
 import { DoneStepComponent } from './done-step.component';
 
 describe('DoneStepComponent', () => {
   const done = signal<DoneBooking | null>(null);
 
-  function render(value: DoneBooking): HTMLElement {
+  function render(value: DoneBooking, hotel: HotelInfo | null = TEST_HOTEL_INFO): HTMLElement {
     done.set(value);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        provideHotelInfo(hotel),
         { provide: CURRENT_LANG, useValue: 'fr' },
         { provide: BookingStore, useValue: { done } },
       ],
@@ -37,7 +40,27 @@ describe('DoneStepComponent', () => {
     });
     expect(text(element.querySelector('h2'))).toBe('Merci, Awa');
     expect(recap(element)).toEqual(['Référence : RY-0042', 'Estimation : 435 000 FCFA']);
-    expect(element.querySelector('.body a[href^="tel:"]')).not.toBeNull();
+    const body = element.querySelector('.body')!;
+    expect(body.querySelector('a[href^="tel:"]')!.textContent).toBe(TEST_HOTEL_INFO.phone.display);
+    expect(body.querySelector('a[href^="mailto:"]')!.textContent).toBe(
+      TEST_HOTEL_INFO.email.display,
+    );
+    expect(text(body)).toContain('Pour toute question :');
+  });
+
+  it('without the API settings: no phone, no e-mail, no « Pour toute question »', () => {
+    const element = render(
+      {
+        firstName: 'Awa',
+        result: { ...testQuote({ amount: 435_000 }), reference: 'RY-0042', status: 'PENDING' },
+      },
+      null,
+    );
+    const body = element.querySelector('.body')!;
+    expect(body.querySelector('a')).toBeNull();
+    expect(text(body)).toBe(
+      'Notre équipe vérifie la disponibilité et vous confirme votre séjour par e-mail dans les plus brefs délais.',
+    );
   });
 
   it('lists the services of the request, a per-day one with its days', () => {

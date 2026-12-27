@@ -22,7 +22,8 @@ export class FeatureBannerComponent {
   readonly kicker = input.required<string>();
   readonly headingLines = input.required<readonly string[]>();
   readonly text = input<string | null>(null);
-  readonly action = input.required<PageLink>();
+  /** null : pas de bouton (Restaurant sans téléphone de l'API). */
+  readonly action = input.required<PageLink | null>();
   /**
    * Bouton placé directement sous le titre (accueil) plutôt que dans `.feature__actions`
    * (pages Notre hôtel et Restaurant), comme dans le template.

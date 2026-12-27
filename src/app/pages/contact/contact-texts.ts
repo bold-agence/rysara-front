@@ -1,13 +1,13 @@
 /**
  * Textes de la page Contact qui citent un montant ou une coordonnée : bandeau « Accès » et FAQ. Les
  * montants viennent de l'API (contact-prices.ts) ; sans montant, la phrase s'en passe et renvoie
- * vers le contact. Les coordonnées viennent de HOTEL_CONTACT et HOTEL_LOCATION (seule source du
- * site). Fonctions pures, testées à part.
+ * vers le contact. Coordonnées et horaires viennent aussi de l'API (GET /api/settings, HotelInfo) ;
+ * sans elle, chaque phrase a sa version sans coordonnée. Fonctions pures, testées à part.
  */
-import { HOTEL_CONTACT, HOTEL_LOCATION } from '../../core/constants/hotel.constants';
 import { formatAmount } from '../../core/data/accommodation/accommodation-display';
+import { HotelInfo, hourText } from '../../core/data/settings/hotel-info';
 import { Lang } from '../../core/i18n/route-paths';
-import { ContactPrices } from './contact-prices';
+import { ExtraPrices } from '../../core/data/extra/extra-prices';
 
 export interface FaqItem {
   readonly question: string;
@@ -23,7 +23,7 @@ function amount(value: number, lang: Lang): string {
 }
 
 /** Bandeau « Accès » : la plage, le centre-ville et la navette depuis l'aéroport. */
-export function accessText(prices: ContactPrices, lang: Lang): string {
+export function accessText(prices: ExtraPrices, lang: Lang): string {
   const intro = $localize`:@@contact.access.text:À quelques mètres de la plage et à quelques minutes du centre-ville.`;
   const transfer =
     prices.transfer === null
@@ -33,8 +33,8 @@ export function accessText(prices: ContactPrices, lang: Lang): string {
 }
 
 /** Réponse « navette » de la FAQ : montants de l'API, ou renvoi vers le contact. */
-function shuttleAnswer(prices: ContactPrices, lang: Lang): string {
-  const phone = HOTEL_CONTACT.phone.display;
+function shuttleAnswer(prices: ExtraPrices, hotel: HotelInfo | null, lang: Lang): string {
+  const phone = hotel?.phone.display;
   const sentences = [
     prices.transfer === null
       ? $localize`:@@contact.faq.shuttle.transferNoPrice:Oui, nous organisons votre transfert depuis l'aéroport AIBD.`
@@ -46,26 +46,44 @@ function shuttleAnswer(prices: ContactPrices, lang: Lang): string {
   ];
   if (prices.transfer === null || prices.driver === null) {
     sentences.push(
-      $localize`:@@contact.faq.shuttle.askPrice:Pour les tarifs, contactez-nous au ${phone}:phone: ou avec le formulaire de cette page.`,
+      phone
+        ? $localize`:@@contact.faq.shuttle.askPrice:Pour les tarifs, contactez-nous au ${phone}:phone: ou avec le formulaire de cette page.`
+        : $localize`:@@contact.faq.shuttle.askPriceNoPhone:Pour les tarifs, contactez-nous avec le formulaire de cette page.`,
     );
   }
   return sentences.join(' ');
 }
 
 /** Phrase d'en-tête de la FAQ. */
-export function faqIntro(): string {
-  return $localize`:@@contact.faq.intro:Vous ne trouvez pas votre réponse ? Appelez-nous au ${HOTEL_CONTACT.phone.display}:phone: ou écrivez-nous sur WhatsApp.`;
+export function faqIntro(hotel: HotelInfo | null): string {
+  const phone = hotel?.phone.display;
+  if (!phone) {
+    return $localize`:@@contact.faq.introNoContact:Vous ne trouvez pas votre réponse ? Écrivez-nous avec le formulaire de cette page.`;
+  }
+  return hotel.whatsapp
+    ? $localize`:@@contact.faq.intro:Vous ne trouvez pas votre réponse ? Appelez-nous au ${phone}:phone: ou écrivez-nous sur WhatsApp.`
+    : $localize`:@@contact.faq.introPhone:Vous ne trouvez pas votre réponse ? Appelez-nous au ${phone}:phone: ou écrivez-nous avec le formulaire de cette page.`;
+}
+
+/** « Comment réserver ? » : site, puis téléphone et WhatsApp s'ils sont connus. */
+function bookAnswer(hotel: HotelInfo | null): string {
+  const phone = hotel?.phone.display;
+  const whatsapp = hotel?.whatsapp?.display;
+  if (!phone) {
+    return $localize`:@@contact.faq.book.aNoContact:Sur notre site, en choisissant vos dates et le nombre de personnes, ou avec le formulaire de cette page.`;
+  }
+  return whatsapp
+    ? $localize`:@@contact.faq.book.a:Sur notre site, en choisissant vos dates et le nombre de personnes, ou par téléphone au ${phone}:phone: et sur WhatsApp au ${whatsapp}:whatsapp:.`
+    : $localize`:@@contact.faq.book.aPhone:Sur notre site, en choisissant vos dates et le nombre de personnes, ou par téléphone au ${phone}:phone:.`;
 }
 
 /** Les 13 questions du template, dans son ordre. */
-export function faqItems(prices: ContactPrices, lang: Lang): FaqItem[] {
-  const phone = HOTEL_CONTACT.phone.display;
-  const whatsapp = HOTEL_CONTACT.whatsapp.display;
-  const street = HOTEL_LOCATION.streetAddress;
+export function faqItems(prices: ExtraPrices, hotel: HotelInfo | null, lang: Lang): FaqItem[] {
+  const street = hotel?.street;
   return [
     {
       question: $localize`:@@contact.faq.book.q:Comment réserver une chambre ou un studio ?`,
-      answer: $localize`:@@contact.faq.book.a:Sur notre site, en choisissant vos dates et le nombre de personnes, ou par téléphone au ${phone}:phone: et sur WhatsApp au ${whatsapp}:whatsapp:.`,
+      answer: bookAnswer(hotel),
     },
     {
       question: $localize`:@@contact.faq.confirmed.q:Ma réservation est-elle confirmée tout de suite ?`,
@@ -81,15 +99,19 @@ export function faqItems(prices: ContactPrices, lang: Lang): FaqItem[] {
     },
     {
       question: $localize`:@@contact.faq.times.q:À quelle heure peut-on arriver et partir ?`,
-      answer: $localize`:@@contact.faq.times.a:Arrivée à partir de 15 h, départ avant 12 h. Notre réception est ouverte 24 h/24 : vous pouvez arriver à toute heure.`,
+      answer: hotel
+        ? $localize`:@@contact.faq.times.a:Arrivée à partir de ${hourText(hotel.checkInTime, lang)}:checkIn:, départ avant ${hourText(hotel.checkOutTime, lang)}:checkOut:. Notre réception est ouverte 24 h/24 : vous pouvez arriver à toute heure.`
+        : $localize`:@@contact.faq.times.aNoHours:Notre réception est ouverte 24 h/24 : vous pouvez arriver à toute heure.`,
     },
     {
       question: $localize`:@@contact.faq.where.q:Où êtes-vous situés ?`,
-      answer: $localize`:@@contact.faq.where.a:Au ${street}:street:, dans le quartier du Plateau, au cœur de Dakar.`,
+      answer: street
+        ? $localize`:@@contact.faq.where.a:Au ${street}:street:, dans le quartier du Plateau, au cœur de Dakar.`
+        : $localize`:@@contact.faq.where.aNoAddress:Dans le quartier du Plateau, au cœur de Dakar.`,
     },
     {
       question: $localize`:@@contact.faq.shuttle.q:Proposez-vous une navette depuis l'aéroport ?`,
-      answer: shuttleAnswer(prices, lang),
+      answer: shuttleAnswer(prices, hotel, lang),
     },
     {
       question: $localize`:@@contact.faq.studio.q:Quelle différence entre une chambre et un studio ?`,

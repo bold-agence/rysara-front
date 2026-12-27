@@ -9,7 +9,8 @@ import { breadcrumbJsonLd, hotelJsonLd } from './core/seo/structured-data';
 import { accommodationResolver } from './pages/accommodation-detail/accommodation.resolver';
 import { accommodationsResolver } from './pages/accommodations/accommodations.resolver';
 import { bookingResolver } from './pages/booking/booking.resolver';
-import { contactPricesResolver } from './pages/contact/contact.resolver';
+import { extraPricesResolver } from './core/data/extra/extra-prices.resolver';
+import { hotelInfoResolver } from './core/data/settings/hotel-info.resolver';
 
 const paths = {
   home: ROUTE_PATHS.home[BUILD_LANG],
@@ -70,12 +71,16 @@ const notFoundRoute = {
  * (le français à la racine, l'anglais sous /en/). Chaque page déclare sa clé (`data.routeKey`) : elle
  * sert au lien vers l'autre langue, au lien actif du menu et à l'adresse canonique ; ses balises de
  * référencement sont dans `data.seo` (ou posées par la page quand elles dépendent de l'API).
- * La route parente fait tomber le rideau avant chaque changement de page.
+ * La route parente fait tomber le rideau avant chaque changement de page et lit les coordonnées de
+ * l'hôtel (GET /api/settings) : attendues par le serveur, redemandées en arrière-plan par le
+ * navigateur s'il ne les a pas (à chaque changement de page, d'où `always`).
  */
 export const routes: Routes = [
   {
     path: '',
     canActivateChild: [pageTransitionGuard],
+    resolve: { hotel: hotelInfoResolver },
+    runGuardsAndResolvers: 'always',
     children: [
       {
         path: paths.home,
@@ -152,12 +157,12 @@ export const routes: Routes = [
           'contact',
           {
             title: $localize`:@@contact.pageTitle:Contact · Rysara Hôtel Dakar`,
-            description: $localize`:@@contact.metaDescription:Téléphone, WhatsApp, e-mail et adresse du Rysara Hôtel, 8 avenue des Jambaars à Dakar. Questions fréquentes.`,
+            description: $localize`:@@contact.metaDescription:Téléphone, WhatsApp, e-mail et adresse du Rysara Hôtel, au Plateau à Dakar. Questions fréquentes.`,
             crumb: $localize`:@@contact.crumb:Contact`,
           },
           () => import('./pages/contact/contact.component').then((m) => m.ContactComponent),
         ),
-        resolve: { prices: contactPricesResolver },
+        resolve: { prices: extraPricesResolver },
       },
       staticPage(
         'legalNotice',
@@ -171,15 +176,20 @@ export const routes: Routes = [
             (m) => m.LegalNoticeComponent,
           ),
       ),
-      staticPage(
-        'terms',
-        {
-          title: $localize`:@@terms.pageTitle:Conditions générales · Rysara Hôtel Dakar`,
-          description: $localize`:@@terms.metaDescription:Conditions générales de réservation du site du Rysara Hôtel, Dakar.`,
-          noindex: true,
-        },
-        () => import('./pages/legal/terms/terms.component').then((m) => m.TermsComponent),
-      ),
+      {
+        // Montants des services (navette, chauffeur, lit supplémentaire) lus dans l'API ; sans elle,
+        // la page s'affiche sans montant (jamais de page 503).
+        ...staticPage(
+          'terms',
+          {
+            title: $localize`:@@terms.pageTitle:Conditions générales · Rysara Hôtel Dakar`,
+            description: $localize`:@@terms.metaDescription:Conditions générales de réservation du site du Rysara Hôtel, Dakar.`,
+            noindex: true,
+          },
+          () => import('./pages/legal/terms/terms.component').then((m) => m.TermsComponent),
+        ),
+        resolve: { prices: extraPricesResolver },
+      },
       staticPage(
         'privacyPolicy',
         {
