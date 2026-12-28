@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CONTACT_FORM_ANCHOR } from '../../../core/navigation/anchors';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { RoutePathPipe } from '../../../shared/pipes/route-path.pipe';
 
@@ -11,7 +12,8 @@ interface Excursion {
 
 /**
  * Quartier et excursions (`.excu`) : quatre lieux ; le survol ou le clic sur un nom change la photo.
- * Sous chaque photo, un fond « Photo à venir » reste visible si le fichier manque.
+ * Sous chaque photo, un fond « Photo à venir » reste visible si le fichier manque. « Contactez-nous »
+ * mène au formulaire de Contact, sujet « Un séjour » choisi (?sujet=sejour#formulaire).
  */
 @Component({
   selector: 'section[ry-excursions]',
@@ -21,6 +23,8 @@ interface Excursion {
   host: { class: 'section excu', id: 'excursions' },
 })
 export class ExcursionsComponent {
+  protected readonly contactQuery = { sujet: 'sejour' };
+  protected readonly formAnchor = CONTACT_FORM_ANCHOR;
   protected readonly excursions: readonly Excursion[] = [
     {
       name: $localize`:@@home.excursions.bandia.name:Réserve de Bandia`,

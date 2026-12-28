@@ -154,8 +154,10 @@
         </div>
       </fieldset>
     </form>
-    <p class="booking__note" i18n="@@layout.booking.question">
-      Une question ? <a [href]="phone.href">{{ phone.display }}</a>
-    </p>
+    @if (hotel(); as contact) {
+      <p class="booking__note" i18n="@@layout.booking.question">
+        Une question ? <a [href]="contact.phone.href">{{ contact.phone.display }}</a>
+      </p>
+    }
   </div>
 </aside>

@@ -76,8 +76,11 @@
       >{{ isRoom() ? labels.bookRoom : labels.bookStudio }}</a
     >
     <p class="room-card__note" i18n="@@accommodation.card.note">
-      * Prix estimatif, variable selon les saisons.<br />Une question ?
-      <a [href]="phone.href">{{ phone.display }}</a>
+      * Prix estimatif, variable selon les saisons.
+      @if (hotel(); as contact) {
+        <br />Une question ?
+        <a [href]="contact.phone.href">{{ contact.phone.display }}</a>
+      }
     </p>
   </aside>
 </section>

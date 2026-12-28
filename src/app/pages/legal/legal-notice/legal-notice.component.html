@@ -33,16 +33,21 @@
           Forme juridique : Société à responsabilité limitée (SARL)
         </li>
         <li i18n="@@legalNotice.s1.li3">Capital social : 5 000 000 FCFA</li>
-        <li i18n="@@legalNotice.s1.li4">
-          Siège social : 8, Avenue des Jambaars, Plateau, Dakar, Sénégal
-        </li>
+        @let contact = hotel();
+        @if (contact) {
+          <li i18n="@@legalNotice.s1.li4">Siège social : {{ contact.address }}, Sénégal</li>
+        }
         <li i18n="@@legalNotice.s1.li5">NINEA : 004165058</li>
         <li i18n="@@legalNotice.s1.li6">RCCM : SN-DKR-2010-B-1838</li>
-        <li i18n="@@legalNotice.s1.li7">Téléphone : +221 33 822 60 60</li>
-        <li i18n="@@legalNotice.s1.li8">WhatsApp : +221 78 392 45 45</li>
-        <li i18n="@@legalNotice.s1.li9">
-          E-mail : <a href="mailto:info@rysarahotel.sn">info@rysarahotel.sn</a>
-        </li>
+        @if (contact) {
+          <li i18n="@@legalNotice.s1.li7">Téléphone : {{ contact.phone.display }}</li>
+          @if (contact.whatsapp; as whatsapp) {
+            <li i18n="@@legalNotice.s1.li8">WhatsApp : {{ whatsapp.display }}</li>
+          }
+          <li i18n="@@legalNotice.s1.li9">
+            E-mail : <a [href]="contact.email.href">{{ contact.email.display }}</a>
+          </li>
+        }
       </ul>
     </section>
     <section class="legal__sec reveal" ryReveal id="s2">

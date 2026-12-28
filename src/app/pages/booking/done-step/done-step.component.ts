@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HOTEL_CONTACT } from '../../../core/constants/hotel.constants';
+import { HotelInfoStore } from '../../../core/data/settings/hotel-info.store';
 import { CURRENT_LANG } from '../../../core/i18n/current-lang';
 import { RoutePathPipe } from '../../../shared/pipes/route-path.pipe';
 import { extraName, lineDays, money, onQuoteText } from '../booking-texts';
@@ -22,7 +22,8 @@ export class DoneStepComponent {
   private readonly store = inject(BookingStore);
   private readonly lang = inject(CURRENT_LANG);
 
-  protected readonly contact = HOTEL_CONTACT;
+  /** Téléphone et e-mail de l'API ; sans eux, pas de « Pour toute question ». */
+  protected readonly hotel = inject(HotelInfoStore).info;
 
   protected readonly title = computed(() => {
     const firstName = this.store.done()?.firstName ?? '';

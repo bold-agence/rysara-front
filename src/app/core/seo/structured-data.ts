@@ -1,4 +1,5 @@
-import { HOTEL_CONTACT, HOTEL_LOCATION, HOTEL_SOCIAL_LINKS } from '../constants/hotel.constants';
+import { HOTEL_LOCATION, HOTEL_MAPS_URL, HOTEL_SOCIAL_LINKS } from '../constants/hotel.constants';
+import { HotelInfo } from '../data/settings/hotel-info';
 import { absolutePath } from '../i18n/route-paths';
 import { JsonLd, JsonLdContext } from './seo.model';
 import { homeDescription, siteName } from './site-texts';
@@ -6,8 +7,25 @@ import { homeDescription, siteName } from './site-texts';
 /** Photo de l'hôtel utilisée pour le partage et les données structurées. */
 export const DEFAULT_SEO_IMAGE = '/assets/facade.webp';
 
-/** L'hôtel (schema.org Hotel), sur la page d'accueil. */
-export function hotelJsonLd({ siteUrl, lang }: JsonLdContext): JsonLd {
+/**
+ * Adresse postale de l'API : la rue, puis le quartier et la ville (« 8, Avenue des Jambaars »,
+ * « Plateau », « Dakar »).
+ */
+function postalAddress(hotel: HotelInfo): JsonLd {
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: hotel.street,
+    ...(hotel.city ? { addressLocality: hotel.city } : {}),
+    ...(hotel.district ? { addressRegion: hotel.district } : {}),
+    addressCountry: HOTEL_LOCATION.addressCountry,
+  };
+}
+
+/**
+ * L'hôtel (schema.org Hotel), sur la page d'accueil. Téléphone, e-mail, adresse et horaires viennent
+ * de l'API ; sans elle, ils sont absents (jamais de valeur écrite dans le site).
+ */
+export function hotelJsonLd({ siteUrl, lang, hotel }: JsonLdContext): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'Hotel',
@@ -15,23 +33,23 @@ export function hotelJsonLd({ siteUrl, lang }: JsonLdContext): JsonLd {
     description: homeDescription(),
     url: siteUrl + absolutePath('home', lang),
     image: siteUrl + DEFAULT_SEO_IMAGE,
-    telephone: HOTEL_CONTACT.phone.href.replace('tel:', ''),
-    email: HOTEL_CONTACT.email.display,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: HOTEL_LOCATION.streetAddress,
-      addressLocality: HOTEL_LOCATION.addressLocality,
-      addressRegion: HOTEL_LOCATION.addressRegion,
-      addressCountry: HOTEL_LOCATION.addressCountry,
-    },
+    ...(hotel
+      ? {
+          telephone: hotel.phone.href.replace('tel:', ''),
+          email: hotel.email.display,
+          address: postalAddress(hotel),
+          checkinTime: hotel.checkInTime,
+          checkoutTime: hotel.checkOutTime,
+        }
+      : {}),
     geo: {
       '@type': 'GeoCoordinates',
       latitude: HOTEL_LOCATION.latitude,
       longitude: HOTEL_LOCATION.longitude,
     },
-    hasMap: HOTEL_CONTACT.mapsUrl,
+    hasMap: HOTEL_MAPS_URL,
     starRating: { '@type': 'Rating', ratingValue: HOTEL_LOCATION.starRating },
-    sameAs: HOTEL_SOCIAL_LINKS.filter((link) => link.label !== 'WhatsApp').map((link) => link.href),
+    sameAs: HOTEL_SOCIAL_LINKS.map((link) => link.href),
   };
 }
 

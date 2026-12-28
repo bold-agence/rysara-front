@@ -13,16 +13,19 @@
 @if (text(); as text) {
   <p class="body">{{ text }}</p>
 }
-@if (bareAction()) {
-  <ng-container *ngTemplateOutlet="actionLink; context: { $implicit: 'margin-top:10px' }" />
-} @else {
-  <div class="feature__actions">
-    <ng-container *ngTemplateOutlet="actionLink; context: { $implicit: null }" />
-  </div>
+@if (action(); as link) {
+  @if (bareAction()) {
+    <ng-container
+      *ngTemplateOutlet="actionLink; context: { $implicit: 'margin-top:10px', link: link }"
+    />
+  } @else {
+    <div class="feature__actions">
+      <ng-container *ngTemplateOutlet="actionLink; context: { $implicit: null, link: link }" />
+    </div>
+  }
 }
 
-<ng-template #actionLink let-style>
-  @let link = action();
+<ng-template #actionLink let-style let-link="link">
   @if (link.route) {
     <a
       [routerLink]="link.route | routePath"

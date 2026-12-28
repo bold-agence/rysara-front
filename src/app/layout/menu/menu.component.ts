@@ -1,7 +1,8 @@
-import { Component, ElementRef, PLATFORM_ID, effect, inject } from '@angular/core';
+import { Component, ElementRef, PLATFORM_ID, computed, effect, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { HOTEL_CONTACT, HOTEL_SOCIAL_LINKS } from '../../core/constants/hotel.constants';
+import { HOTEL_MAPS_URL, socialLinks } from '../../core/constants/hotel.constants';
+import { HotelInfoStore } from '../../core/data/settings/hotel-info.store';
 import { LocalizedRouteService } from '../../core/i18n/localized-route.service';
 import { RouteKey } from '../../core/i18n/route-paths';
 import { OverlayService } from '../../core/navigation/overlay.service';
@@ -35,8 +36,10 @@ export class MenuComponent {
   protected readonly overlay = inject(OverlayService);
   private readonly localizedRoute = inject(LocalizedRouteService);
   protected readonly languageLinks = this.localizedRoute.languageLinks;
-  protected readonly contact = HOTEL_CONTACT;
-  protected readonly socialLinks = HOTEL_SOCIAL_LINKS;
+  protected readonly mapsUrl = HOTEL_MAPS_URL;
+  /** WhatsApp seulement si l'API donne son numéro. */
+  private readonly hotel = inject(HotelInfoStore).info;
+  protected readonly socialLinks = computed(() => socialLinks(this.hotel()));
 
   protected readonly items: readonly MenuItem[] = [
     { key: 'ourHotel', label: $localize`:@@layout.menu.ourHotel:Notre hôtel` },

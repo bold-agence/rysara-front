@@ -34,10 +34,12 @@
     <section class="legal__sec reveal" ryReveal id="s1">
       <h2 i18n="@@privacy.s1.h2">1. Responsable du traitement</h2>
       <p i18n="@@privacy.s1.p">
-        Rysara Hotels SARL, représentée par sa gérante, Madame Ryana DALLANK<br />8, Avenue des
-        Jambaars, Plateau, Dakar, Sénégal<br />E-mail :
-        <a href="mailto:info@rysarahotel.sn">info@rysarahotel.sn</a><br />Téléphone : +221 33 822 60
-        60
+        Rysara Hotels SARL, représentée par sa gérante, Madame Ryana DALLANK
+        @if (hotel(); as contact) {
+          <br />{{ contact.address }}, Sénégal<br />E-mail :
+          <a [href]="contact.email.href">{{ contact.email.display }}</a><br />Téléphone :
+          {{ contact.phone.display }}
+        }
       </p>
     </section>
     <section class="legal__sec reveal" ryReveal id="s2">
@@ -152,11 +154,19 @@
           conservation.
         </li>
       </ul>
-      <p i18n="@@privacy.s8.p2">
-        Pour exercer ces droits, écrivez-nous à
-        <a href="mailto:info@rysarahotel.sn">info@rysarahotel.sn</a> en précisant votre demande.
-        Nous vous répondrons dans un délai de 30 jours maximum.
-      </p>
+      @if (hotel(); as contact) {
+        <p i18n="@@privacy.s8.p2">
+          Pour exercer ces droits, écrivez-nous à
+          <a [href]="contact.email.href">{{ contact.email.display }}</a> en précisant votre demande.
+          Nous vous répondrons dans un délai de 30 jours maximum.
+        </p>
+      } @else {
+        <p i18n="@@privacy.s8.p2NoEmail">
+          Pour exercer ces droits, écrivez-nous depuis la page
+          <a [routerLink]="'contact' | routePath">Contact</a> en précisant votre demande. Nous vous
+          répondrons dans un délai de 30 jours maximum.
+        </p>
+      }
       <p i18n="@@privacy.s8.p3">
         Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la Commission de
         Protection des Données Personnelles du Sénégal (CDP) : www.cdp.sn.

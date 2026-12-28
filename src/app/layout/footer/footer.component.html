@@ -63,13 +63,15 @@
         alt="Rysara Hôtel"
       />
     </div>
-    <p>{{ contact.address }}</p>
-    <p>
-      <a [href]="contact.phone.href">{{ contact.phone.display }}</a>
-    </p>
-    <p>
-      <a [href]="contact.email.href">{{ contact.email.display }}</a>
-    </p>
+    @if (hotel(); as contact) {
+      <p>{{ address() }}</p>
+      <p>
+        <a [href]="contact.phone.href">{{ contact.phone.display }}</a>
+      </p>
+      <p>
+        <a [href]="contact.email.href">{{ contact.email.display }}</a>
+      </p>
+    }
   </div>
   <div>
     <h4 class="label" i18n="@@layout.footer.hotel">L'hôtel</h4>
@@ -120,7 +122,7 @@
   <div>
     <h4 class="label" i18n="@@layout.footer.follow">Suivez-nous</h4>
     <ul>
-      @for (social of socialLinks; track social.href) {
+      @for (social of socialLinks(); track social.href) {
         <li>
           <a [href]="social.href" target="_blank" rel="noopener">{{ social.label }}</a>
         </li>

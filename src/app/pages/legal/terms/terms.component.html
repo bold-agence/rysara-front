@@ -68,8 +68,10 @@
     <section class="legal__sec reveal" ryReveal id="s4">
       <h2 i18n="@@terms.s4.h2">4. Arrivée et départ</h2>
       <ul>
-        <li i18n="@@terms.s4.li">Arrivée : à partir de 15h00.</li>
-        <li i18n="@@terms.s4.li2">Départ : avant 12h00.</li>
+        @if (hours(); as hours) {
+          <li i18n="@@terms.s4.li">Arrivée : à partir de {{ hours.checkIn }}.</li>
+          <li i18n="@@terms.s4.li2">Départ : avant {{ hours.checkOut }}.</li>
+        }
         <li i18n="@@terms.s4.li3">
           Une arrivée anticipée ou un départ tardif peut être accordé selon les disponibilités, sur
           demande auprès de la réception.
@@ -85,20 +87,26 @@
         Les conditions d’annulation et de modification vous sont précisées par l’hôtel :
         contactez-nous avant toute annulation ou modification.
       </p>
-      <p i18n="@@terms.s5.p2">
-        Pour annuler ou modifier une réservation, contactez-nous le plus tôt possible à
-        <a href="mailto:info@rysarahotel.sn">info@rysarahotel.sn</a> ou au +221 33 822 60 60.
-      </p>
+      @if (hotel(); as contact) {
+        <p i18n="@@terms.s5.p2">
+          Pour annuler ou modifier une réservation, contactez-nous le plus tôt possible à
+          <a [href]="contact.email.href">{{ contact.email.display }}</a> ou au
+          {{ contact.phone.display }}.
+        </p>
+      } @else {
+        <p i18n="@@terms.s5.p2NoContact">
+          Pour annuler ou modifier une réservation, contactez-nous le plus tôt possible depuis la
+          page <a [routerLink]="'contact' | routePath">Contact</a>.
+        </p>
+      }
     </section>
     <section class="legal__sec reveal" ryReveal id="s6">
       <h2>6. Services</h2>
       <ul>
-        <li i18n="@@terms.s6.li">
-          Navette aéroport (AIBD) : 35 000 FCFA par trajet (aller simple) et par chambre, sur
-          réservation.
-        </li>
-        <li i18n="@@terms.s6.li2">Voiture avec chauffeur dans Dakar : 25 000 FCFA par jour.</li>
-        <li i18n="@@terms.s6.li3">Lit supplémentaire : 25 000 FCFA par nuit.</li>
+        <!-- Montants de l'API (GET /api/extras) ; sans eux, les phrases s'en passent. -->
+        @for (line of serviceLines(); track $index) {
+          <li>{{ line }}</li>
+        }
         <li i18n="@@terms.s6.li4">Pressing, demi-pension et pension complète : sur demande.</li>
         <li i18n="@@terms.s6.li5">Service de chambre disponible pour les clients de l’hôtel.</li>
       </ul>
@@ -126,11 +134,19 @@
     </section>
     <section class="legal__sec reveal" ryReveal id="s8">
       <h2>8. Contact</h2>
-      <p i18n="@@terms.s8.p">
-        Hôtel Rysara – 8, Avenue des Jambaars, Plateau, Dakar, Sénégal<br />Téléphone : +221 33 822
-        60 60 – WhatsApp : +221 78 392 45 45<br />E-mail :
-        <a href="mailto:info@rysarahotel.sn">info@rysarahotel.sn</a>
-      </p>
+      @if (hotel(); as contact) {
+        <p i18n="@@terms.s8.p">
+          Hôtel Rysara – {{ contact.address }}, Sénégal<br />Téléphone : {{ contact.phone.display }}
+          @if (contact.whatsapp; as whatsapp) {
+            – WhatsApp : {{ whatsapp.display }}
+          }
+          <br />E-mail : <a [href]="contact.email.href">{{ contact.email.display }}</a>
+        </p>
+      } @else {
+        <p i18n="@@terms.s8.pNoContact">
+          Écrivez-nous depuis la page <a [routerLink]="'contact' | routePath">Contact</a>.
+        </p>
+      }
     </section>
     <section class="legal__sec reveal" ryReveal id="s9">
       <h2 i18n="@@terms.s9.h2">9. Droit applicable</h2>

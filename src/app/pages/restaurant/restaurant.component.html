@@ -137,9 +137,12 @@
       pays.
     </p>
     <div class="chapter__actions reveal" ryReveal>
-      <a [href]="contact.phone.href" class="btn label" i18n="@@restaurant.restaurant.book"
-        >Réserver une table</a
-      ><a href="#carte" class="label link" i18n="@@restaurant.restaurant.menu">Voir le menu</a>
+      @if (hotel(); as contact) {
+        <a [href]="contact.phone.href" class="btn label" i18n="@@restaurant.restaurant.book"
+          >Réserver une table</a
+        >
+      }
+      <a href="#carte" class="label link" i18n="@@restaurant.restaurant.menu">Voir le menu</a>
     </div>
   </div>
 </section>
@@ -328,11 +331,24 @@
   <div class="menu-card__text reveal" ryReveal>
     <span class="label muted" i18n="@@restaurant.menu.kicker">Mis à jour régulièrement</span>
     <h2 class="display h2" i18n="@@restaurant.menu.title">Notre menu</h2>
-    <p class="body" i18n="@@restaurant.menu.text">
-      Entrées, plats, pâtes, snacks et desserts : touchez une page pour l'agrandir, ou ouvrez le
-      menu complet. Pour réserver une table : {{ contact.phone.display }} ou sur WhatsApp au
-      {{ contact.whatsapp.display }}.
-    </p>
+    @let contact = hotel();
+    @if (contact?.whatsapp; as whatsapp) {
+      <p class="body" i18n="@@restaurant.menu.text">
+        Entrées, plats, pâtes, snacks et desserts : touchez une page pour l'agrandir, ou ouvrez le
+        menu complet. Pour réserver une table : {{ contact?.phone?.display }} ou sur WhatsApp au
+        {{ whatsapp.display }}.
+      </p>
+    } @else if (contact) {
+      <p class="body" i18n="@@restaurant.menu.textPhone">
+        Entrées, plats, pâtes, snacks et desserts : touchez une page pour l'agrandir, ou ouvrez le
+        menu complet. Pour réserver une table : {{ contact.phone.display }}.
+      </p>
+    } @else {
+      <p class="body" i18n="@@restaurant.menu.textNoContact">
+        Entrées, plats, pâtes, snacks et desserts : touchez une page pour l'agrandir, ou ouvrez le
+        menu complet.
+      </p>
+    }
     <div class="chapter__actions menu-card__actions">
       <a
         href="/assets/menu-rysara.pdf"
@@ -342,9 +358,12 @@
         class="btn label"
         i18n="@@restaurant.menu.pdf"
         >Voir le menu</a
-      ><a [href]="contact.phone.href" class="label link" i18n="@@restaurant.menu.call"
-        >Appeler le restaurant</a
       >
+      @if (contact) {
+        <a [href]="contact.phone.href" class="label link" i18n="@@restaurant.menu.call"
+          >Appeler le restaurant</a
+        >
+      }
     </div>
   </div>
   <div class="menu-card__pages">
@@ -368,7 +387,7 @@
   [image]="'/assets/p/re-33.webp'"
   [kicker]="table.kicker"
   [headingLines]="table.headingLines"
-  [action]="table.action"
+  [action]="tableAction()"
 ></section>
 
 <div ry-lightbox [items]="menuPages" [document]="true"></div>

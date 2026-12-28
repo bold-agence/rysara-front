@@ -5,21 +5,25 @@
   <span class="label reveal" ryReveal>{{ kicker() }}</span>
   <h2 class="display reveal" ryReveal>{{ heading() }}</h2>
   <p class="reveal" ryReveal>{{ text() }}</p>
-  <ul class="cta2__contacts reveal" ryReveal>
-    <li>
-      <span class="label">{{ labels.phone }}</span><a [href]="contact.phone.href">{{
-        contact.phone.display
-      }}</a>
-    </li>
-    <li>
-      <span class="label">{{ labels.whatsapp }}</span><a
-        [href]="contact.whatsapp.href"
-        target="_blank"
-        rel="noopener"
-        >{{ contact.whatsapp.display }}</a
-      >
-    </li>
-  </ul>
+  @if (hotel(); as contact) {
+    <ul class="cta2__contacts reveal" ryReveal>
+      <li>
+        <span class="label">{{ labels.phone }}</span><a [href]="contact.phone.href">{{
+          contact.phone.display
+        }}</a>
+      </li>
+      @if (contact.whatsapp; as whatsapp) {
+        <li>
+          <span class="label">{{ labels.whatsapp }}</span><a
+            [href]="whatsapp.href"
+            target="_blank"
+            rel="noopener"
+            >{{ whatsapp.display }}</a
+          >
+        </li>
+      }
+    </ul>
+  }
   @let link = action();
   @if (link.route) {
     <a

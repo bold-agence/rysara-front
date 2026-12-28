@@ -16,12 +16,7 @@
   </nav>
   <div class="menu__small label">
     <a [routerLink]="'contact' | routePath" class="link" i18n="@@layout.menu.contact">Contact</a>
-    <a
-      [href]="contact.mapsUrl"
-      target="_blank"
-      rel="noopener"
-      class="link"
-      i18n="@@layout.menu.location"
+    <a [href]="mapsUrl" target="_blank" rel="noopener" class="link" i18n="@@layout.menu.location"
       >Emplacement</a
     >
     <span class="menu__lang"
@@ -45,7 +40,7 @@
     >
   </div>
   <div class="menu__social label">
-    @for (social of socialLinks; track social.href) {
+    @for (social of socialLinks(); track social.href) {
       <a [href]="social.href" target="_blank" rel="noopener">{{ social.label }}</a>
     }
   </div>

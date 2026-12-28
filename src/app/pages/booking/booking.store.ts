@@ -41,7 +41,7 @@ import {
   Accommodation,
   AccommodationCategory,
 } from '../../core/data/accommodation/accommodation.model';
-import { HOTEL_CONTACT } from '../../core/constants/hotel.constants';
+import { HotelInfoStore } from '../../core/data/settings/hotel-info.store';
 import { StayAvailability } from '../../core/data/availability/availability.model';
 import { AvailabilityService } from '../../core/data/availability/availability.service';
 import { Extra } from '../../core/data/extra/extra.model';
@@ -196,6 +196,8 @@ export class BookingStore {
   private readonly reservationApi = inject(ReservationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly lang = inject(CURRENT_LANG);
+  /** Téléphone cité par les messages d'erreur d'envoi (sans lui, le message ne le cite pas). */
+  private readonly hotel = inject(HotelInfoStore).info;
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly today = todayInDakar();
 
@@ -729,7 +731,7 @@ export class BookingStore {
   /** Erreur de la demande : le visiteur est ramené là où il peut corriger, avec un message. */
   private onSendError(error: unknown): void {
     if (error instanceof TimeoutError) {
-      this.reviewMessage.set(uncertainSendText());
+      this.reviewMessage.set(uncertainSendText(this.hotel()?.phone.display ?? null));
       return;
     }
     const apiError = toApiError(error);
@@ -748,10 +750,13 @@ export class BookingStore {
     }
     if (apiError.status === 0) {
       // Réseau coupé : la demande a pu arriver (pas de clé d'idempotence, choix validé).
-      this.reviewMessage.set(uncertainSendText());
+      this.reviewMessage.set(uncertainSendText(this.hotel()?.phone.display ?? null));
     } else if (apiError.status >= 500) {
+      const phone = this.hotel()?.phone.display;
       this.reviewMessage.set(
-        $localize`:@@booking.error.sendUnavailable:Votre demande n'a pas pu être envoyée : le service est momentanément indisponible. Réessayez dans quelques instants, ou appelez l'hôtel au ${HOTEL_CONTACT.phone.display}:phone:.`,
+        phone
+          ? $localize`:@@booking.error.sendUnavailable:Votre demande n'a pas pu être envoyée : le service est momentanément indisponible. Réessayez dans quelques instants, ou appelez l'hôtel au ${phone}:phone:.`
+          : $localize`:@@booking.error.sendUnavailableNoPhone:Votre demande n'a pas pu être envoyée : le service est momentanément indisponible. Réessayez dans quelques instants.`,
       );
     } else {
       this.reviewMessage.set(apiErrorMessage(apiError));
@@ -1226,8 +1231,10 @@ function detailsMessage(problems: Partial<Record<GuestField, DetailsProblem>>): 
 }
 
 /** Coupure réseau ou délai dépassé pendant l'envoi (choix validé : pas de clé d'idempotence). */
-function uncertainSendText(): string {
-  return $localize`:@@booking.error.sendUncertain:La connexion a été interrompue pendant l'envoi : votre demande est peut-être partie. Avant de l'envoyer de nouveau, vérifiez si vous avez reçu un e-mail de notre part, ou appelez l'hôtel au ${HOTEL_CONTACT.phone.display}:phone:.`;
+function uncertainSendText(phone: string | null): string {
+  return phone
+    ? $localize`:@@booking.error.sendUncertain:La connexion a été interrompue pendant l'envoi : votre demande est peut-être partie. Avant de l'envoyer de nouveau, vérifiez si vous avez reçu un e-mail de notre part, ou appelez l'hôtel au ${phone}:phone:.`
+    : $localize`:@@booking.error.sendUncertainNoPhone:La connexion a été interrompue pendant l'envoi : votre demande est peut-être partie. Avant de l'envoyer de nouveau, vérifiez si vous avez reçu un e-mail de notre part.`;
 }
 
 /** Jours relus de sessionStorage : seulement des entiers d'au moins 1 (bornés ensuite aux nuits). */

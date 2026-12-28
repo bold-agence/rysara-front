@@ -3,7 +3,7 @@
     <span class="label muted" i18n="@@contact.faq.kicker">Questions fréquentes</span>
     <h2 class="display h2" style="margin-top: 12px" i18n="@@contact.faq.title">FAQ</h2>
   </div>
-  <p class="body">{{ intro }}</p>
+  <p class="body">{{ intro() }}</p>
 </div>
 <div class="faq__list">
   @for (item of items(); track $index) {

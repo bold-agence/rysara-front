@@ -18,6 +18,7 @@ import {
   GUEST,
   open,
   reachReview,
+  plain,
   recapRows,
   recordQuotes,
   recordRequests,
@@ -25,6 +26,7 @@ import {
   simulateRequest,
   stay,
 } from '../support/booking';
+import { apiSettings } from '../support/hotel-info';
 
 const UNCERTAIN = 'votre demande est peut-être partie';
 
@@ -91,6 +93,11 @@ test.describe('Demande réelle', () => {
       'Services : Transfert aéroport → hôtel',
     ]);
     expect(sent).toHaveLength(1);
+    // « Pour toute question » : téléphone et e-mail lus dans l'API (GET /api/settings).
+    const settings = await apiSettings();
+    expect(plain(await page.locator('.res-done > .body').first().textContent())).toContain(
+      `Pour toute question : ${settings.phone} · ${settings.email}`,
+    );
 
     // Aucune coordonnée gardée dans l'onglet.
     const saved = await page.evaluate(() => JSON.stringify({ ...sessionStorage }));

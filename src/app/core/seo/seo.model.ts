@@ -1,9 +1,12 @@
+import { HotelInfo } from '../data/settings/hotel-info';
 import { Lang, RouteKey, RouteParams } from '../i18n/route-paths';
 
 /** Ce qu'il faut pour construire les données structurées d'une page (adresses absolues). */
 export interface JsonLdContext {
   readonly siteUrl: string;
   readonly lang: Lang;
+  /** Coordonnées et horaires de l'API ; null si elle n'a pas répondu (données sans eux). */
+  readonly hotel: HotelInfo | null;
 }
 
 /** Objet schema.org (JSON-LD). */

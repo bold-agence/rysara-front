@@ -25,7 +25,7 @@
     ><span class="rf__val" [class.is-empty]="!checkOut()">{{ checkOutText() }}</span>
   </button>
   <div class="rf">
-    <label for="qbQty" i18n="@@home.quickBooking.rooms">Chambres</label
+    <label for="qbQty" i18n="@@home.quickBooking.rooms">Nombre</label
     ><select id="qbQty" (change)="rooms.set(readNumber($event))">
       @for (choice of roomChoices; track choice) {
         <option [value]="choice" [selected]="choice === rooms()">{{ choice }}</option>

@@ -1,17 +1,40 @@
+import { TEST_HOTEL_INFO } from '../../testing/hotel-info';
 import { breadcrumbJsonLd, hotelJsonLd, serializeJsonLd } from './structured-data';
 
 describe('structured data', () => {
-  it('describes the hotel with absolute addresses', () => {
-    const hotel = hotelJsonLd({ siteUrl: 'https://www.example.com', lang: 'en' });
+  it('describes the hotel with absolute addresses and the API coordinates and hours', () => {
+    const hotel = hotelJsonLd({
+      siteUrl: 'https://www.example.com',
+      lang: 'en',
+      hotel: TEST_HOTEL_INFO,
+    });
     expect(hotel).toMatchObject({
       '@context': 'https://schema.org',
       '@type': 'Hotel',
       url: 'https://www.example.com/en/',
       image: 'https://www.example.com/assets/facade.webp',
-      address: { '@type': 'PostalAddress', addressLocality: 'Dakar', addressCountry: 'SN' },
+      telephone: '+221301234567',
+      email: 'contact@example.com',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '1, Rue de l’Essai',
+        addressRegion: 'Quartier Test',
+        addressLocality: 'Ville Test',
+        addressCountry: 'SN',
+      },
+      checkinTime: '14:30',
+      checkoutTime: '11:00',
       starRating: { '@type': 'Rating', ratingValue: 4 },
     });
-    expect(hotel['telephone']).toMatch(/^\+\d+$/);
+    expect(hotel['sameAs']).not.toContainEqual(expect.stringContaining('wa.me'));
+  });
+
+  it('leaves out the coordinates and hours when the API gave none', () => {
+    const hotel = hotelJsonLd({ siteUrl: 'https://www.example.com', lang: 'fr', hotel: null });
+    for (const key of ['telephone', 'email', 'address', 'checkinTime', 'checkoutTime']) {
+      expect(hotel[key], key).toBeUndefined();
+    }
+    expect(hotel['geo']).toBeDefined();
   });
 
   it('numbers the breadcrumb items from 1', () => {
